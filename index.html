@@ -381,6 +381,11 @@
         <button class="btn-granate" id="btn-ir-cola" style="min-height:68px;font-size:20px">▶ Continuar todo lo pendiente</button>
         <p class="ayuda">Un toque y a trabajar: escribe lo que falta y revisa lo pendiente de todos tus libros, en orden, sin rehacer nada ya hecho.</p>
         <div id="mensaje-continuar-todo"></div>
+        <p class="ayuda">🌙 Para dejarlo trabajando de noche: deja esta ventana delante, sin minimizar, con el PC enchufado; la pantalla puede apagarse, el programa sigue.</p>
+
+        <div class="hueco"></div>
+        <button class="btn-dorado" id="btn-como-va-inicio" style="min-height:64px;font-size:19px">📋 ¿Cómo va?</button>
+        <p class="ayuda">El resumen en llano de lo que estoy haciendo: qué libro, qué capítulo, cuánto llevo y a qué ritmo. Con «Copiar resumen» lo pegas en el chat y te contesto sobre la marcha (esta copia no puede enviarme nada sola: sus datos viven en tu navegador).</p>
 
         <div class="hueco"></div>
         <button class="btn-dorado" id="btn-ir-crear" style="min-height:64px;font-size:19px">➕ Crear libro nuevo</button>
@@ -774,6 +779,7 @@
             <button class="btn-granate" id="btn-cola-seguir" style="min-height:56px">▶ Empezar / Seguir</button>
             <button id="btn-cola-pausar" style="min-height:56px">⏸ Pausar</button>
           </div>
+          <p class="ayuda">🌙 Para dejarlo trabajando de noche: deja esta ventana delante, sin minimizar, con el PC enchufado; la pantalla puede apagarse, el programa sigue.</p>
           <div id="mensaje-cola"></div>
           <details>
             <summary style="min-height:44px;padding:10px 0;font-size:17px;font-weight:700;cursor:pointer">Más: ritmo de escritura</summary>
@@ -783,6 +789,18 @@
             </div>
             <p class="ayuda">El ritmo se guarda con la cola (y viaja en el ❄ Hibernar) y se puede cambiar a mitad, sin perder nada. En «Capítulo a capítulo», cuando un libro se completa la revisión de ese libro corre de una vez, y la cola sigue con el siguiente al tocar «Seguir».</p>
           </details>
+        </div>
+        <div class="panel">
+          <h3 style="margin-top:0">Orden de trabajo</h3>
+          <p>Elige cómo se ponen a trabajar los libros de la cola. Al tocar una opción, la lista de abajo se reordena al momento, numerada, para que veas cómo queda antes de darle a «Empezar». El orden elegido se guarda con la cola: se respeta al pausar, al recargar la página y en el ❄ Hibernar, y la cola trabaja en ese orden también al reanudar.</p>
+          <div class="checks" id="radio-orden-cola">
+            <label><input type="radio" name="orden-cola" value="adelantado" /> 🚀 El más adelantado primero: el que tiene más capítulos escritos va delante</label>
+            <label><input type="radio" name="orden-cola" value="falta-menos" /> 🏁 Al que le falta menos primero: el que tiene menos capítulos pendientes va delante</label>
+            <label><input type="radio" name="orden-cola" value="falta-mas" /> 🐘 Al que le falta más primero: el que tiene más capítulos pendientes va delante</label>
+            <label><input type="radio" name="orden-cola" value="alfabetico" /> 🔤 Alfabético: de la A a la Z por el título</label>
+            <label><input type="radio" name="orden-cola" value="manual" /> ✋ A mi manera: yo subo y bajo cada libro con las flechas ↑ ↓ de la lista</label>
+          </div>
+          <p class="ayuda">«Capítulos pendientes» = capítulos sin texto o aún sin medir en la revisión. Con «A mi manera», cada libro de la lista lleva sus flechas grandes ↑ ↓: súbelo o bájalo y ese será el orden. Si entra un libro nuevo en la cola, se coloca según la opción elegida (en «A mi manera», al final) y queda anotado en el registro en vivo.</p>
         </div>
         <h3>La cola, en orden</h3>
         <div id="lista-cola"></div>
@@ -1172,6 +1190,7 @@
         <div class="barra"><div id="bp-barra"></div></div>
         <div class="estado" id="bp-estado">Trabajando</div>
         <div class="wake-estado" id="bp-despierto" style="font-size:13px;color:var(--dorado-claro);min-width:120px">Modo despierto: desactivado</div>
+        <button class="btn-pequeno estrecho" id="bp-como-va">📋 ¿Cómo va?</button>
         <button class="btn-pequeno estrecho" id="bp-parar">Parar</button>
       </div>
     </div>
@@ -1282,6 +1301,77 @@ function uiDe(datos){
   var ui = (datos && datos.ui && typeof datos.ui === "object") ? datos.ui : {};
   return { enCursoPlegado: !!ui.enCursoPlegado, terminadosPlegado: !!ui.terminadosPlegado };
 }
+/* ============ Orden de trabajo de la cola ============
+   La cola guarda su orden en colaContinuar.orden: una de estas
+   claves. Las automáticas reordenan librosIds al elegirlas, al
+   crear la cola y cuando entra un libro nuevo; la manual deja
+   librosIds tal cual y se cambia con las flechas ↑ ↓ de la lista.
+   Como el orden vive en librosIds, viaja en el guardado y en el
+   ❄ Hibernar y la cola (y su reanudación) lo respeta sin más. */
+var ORDENES_COLA = ["adelantado", "falta-menos", "falta-mas", "alfabetico", "manual"];
+var NOMBRES_ORDEN_COLA = {
+  "adelantado": "el más adelantado primero",
+  "falta-menos": "al que le falta menos primero",
+  "falta-mas": "al que le falta más primero",
+  "alfabetico": "alfabético",
+  "manual": "a mi manera (manual)"
+};
+/* Avance de un libro a ojos de la cola: % de capítulos con texto y
+   cuántos capítulos le quedan pendientes (sin texto o sin medir). */
+function avanceLibroCola(l){
+  if (!l || !l.capitulos || !l.capitulos.length) return { conTexto: 0, total: 0, pctTexto: 0, pendientes: 0 };
+  var conTexto = 0, pendientes = 0;
+  l.capitulos.forEach(function(c){
+    var tiene = palabras(c.texto) > 0;
+    if (tiene) conTexto++;
+    if (!tiene || typeof c.nota !== "number") pendientes++;
+  });
+  return { conTexto: conTexto, total: l.capitulos.length, pctTexto: Math.round(conTexto / l.capitulos.length * 100), pendientes: pendientes };
+}
+/* Reordena cola.librosIds según la opción automática elegida.
+   Desempates: «adelantado» → menos pendientes; «falta-menos» →
+   más % escrito; «falta-mas» → menos % escrito; y al final, la
+   posición que ya tenía (orden estable, sin sorpresas). */
+function ordenarIdsCola(cola){
+  if (!cola || !Array.isArray(cola.librosIds)) return;
+  var orden = cola.orden;
+  if (!orden || orden === "manual" || ORDENES_COLA.indexOf(orden) < 0) return;
+  var datos = cola.librosIds.map(function(id, i){
+    var l = estado.libros.find(function(x){ return x.id === id; });
+    return { id: id, i: i, av: avanceLibroCola(l), titulo: l ? (l.titulo || "Sin título") : "" };
+  });
+  datos.sort(function(a, b){
+    var d = 0;
+    if (orden === "adelantado") d = (b.av.pctTexto - a.av.pctTexto) || (a.av.pendientes - b.av.pendientes);
+    else if (orden === "falta-menos") d = (a.av.pendientes - b.av.pendientes) || (b.av.pctTexto - a.av.pctTexto);
+    else if (orden === "falta-mas") d = (b.av.pendientes - a.av.pendientes) || (a.av.pctTexto - b.av.pctTexto);
+    else if (orden === "alfabetico") d = a.titulo.localeCompare(b.titulo, "es");
+    return d || (a.i - b.i);
+  });
+  cola.librosIds = datos.map(function(x){ return x.id; });
+}
+/* La lista de la cola como frase numerada, para el registro. */
+function fraseOrdenCola(cola){
+  return cola.librosIds.map(function(id, i){
+    var l = estado.libros.find(function(x){ return x.id === id; });
+    return (i + 1) + ". «" + (l ? (l.titulo || "Sin título") : "libro borrado") + "»";
+  }).join(" · ");
+}
+/* Mete libros nuevos en la cola colocándolos según la regla
+   activa (automática: donde diga la regla; manual: al final) y
+   anota en el registro dónde queda cada uno. */
+function anadirLibrosACola(cola, librosNuevos){
+  var anadidos = [];
+  librosNuevos.forEach(function(l){
+    if (cola.librosIds.indexOf(l.id) < 0){ cola.librosIds.push(l.id); anadidos.push(l); }
+  });
+  if (!anadidos.length) return;
+  if (cola.orden && cola.orden !== "manual") ordenarIdsCola(cola);
+  anadidos.forEach(function(l){
+    var pos = cola.librosIds.indexOf(l.id) + 1;
+    registroAnadir("Entra en la cola «" + (l.titulo || "Sin título") + "»: queda el " + pos + "º de " + cola.librosIds.length + " (orden: " + (NOMBRES_ORDEN_COLA[cola.orden] || NOMBRES_ORDEN_COLA.manual) + ")");
+  });
+}
 function prepararEstado(datos){
   var vacio = estadoVacio();
   if (!datos || !Array.isArray(datos.libros)) return vacio;
@@ -1291,6 +1381,9 @@ function prepararEstado(datos){
   datos.sagas.forEach(normalizarSaga);
   if (!datos.colaContinuar || !Array.isArray(datos.colaContinuar.librosIds)) datos.colaContinuar = null;
   if (datos.colaContinuar && datos.colaContinuar.ritmo !== "capitulo" && datos.colaContinuar.ritmo !== "todos") datos.colaContinuar.ritmo = "todos";
+  /* Orden de trabajo: si la cola viene de una copia anterior sin
+     orden guardado, queda «manual» (su orden actual, intacto). */
+  if (datos.colaContinuar && ORDENES_COLA.indexOf(datos.colaContinuar.orden) < 0) datos.colaContinuar.orden = "manual";
   if (datos.colaContinuar){
     if (typeof datos.colaContinuar.enMarcha !== "boolean") datos.colaContinuar.enMarcha = false;
     if (typeof datos.colaContinuar.motivoPausa !== "string") datos.colaContinuar.motivoPausa = "";
@@ -1824,16 +1917,34 @@ function dibujarModelos(){
    vuelve a pedir al volver a verla, mientras el trabajo siga
    marcado como «quiere despierto». En pantalla se ve siempre
    «Modo despierto: …» en la barra de progreso y en cada panel
-   de registro, junto a los medidores de trabajo. */
+   de registro, junto a los medidores de trabajo.
+   Refuerzo para la noche: si el navegador lo suelta o lo deniega
+   mientras hay trabajo que lo quiere, se vuelve a pedir solo (al
+   volver la página a visible, en el propio «release» si sigue
+   visible, y con un reintento a los 3 s si la petición falla); si
+   el navegador no lo permite en absoluto, el indicador lo dice en
+   llano: «sin protección». */
 var wakeLockObj = null;
 var wakeLockQuiere = false;
 var wakeLockSoltarTimer = null;
+var wakeLockReintentoTimer = null;
+/* El último texto pintado, para que el resumen de «¿Cómo va?»
+   pueda decir cómo está el modo despierto sin inventarlo. */
+var wakeLockTexto = "desactivado";
 function pintarWakeLock(texto){
+  wakeLockTexto = texto;
   document.querySelectorAll(".wake-estado").forEach(function(el){ el.textContent = "Modo despierto: " + texto; });
+}
+function wakeLockReintentar(){
+  if (wakeLockReintentoTimer) return;
+  wakeLockReintentoTimer = setTimeout(function(){
+    wakeLockReintentoTimer = null;
+    if (wakeLockQuiere && !wakeLockObj && document.visibilityState === "visible") wakeLockPedir();
+  }, 3000);
 }
 async function wakeLockPedir(){
   if (!("wakeLock" in navigator) || !navigator.wakeLock || typeof navigator.wakeLock.request !== "function"){
-    pintarWakeLock("este navegador no lo permite");
+    pintarWakeLock("sin protección (este navegador no permite el modo despierto)");
     return;
   }
   if (wakeLockObj) { pintarWakeLock("activado"); return; }
@@ -1842,11 +1953,12 @@ async function wakeLockPedir(){
     pintarWakeLock("activado");
     wakeLockObj.addEventListener("release", function(){
       wakeLockObj = null;
-      pintarWakeLock(wakeLockQuiere ? "soltado por el navegador; se volverá a pedir al volver a la pestaña" : "desactivado");
+      pintarWakeLock(wakeLockQuiere ? "soltado por el navegador; se vuelve a pedir solo" : "desactivado");
       if (wakeLockQuiere && document.visibilityState === "visible") wakeLockPedir();
     });
   } catch (e) {
-    pintarWakeLock("no se ha podido activar");
+    pintarWakeLock("sin protección (el navegador lo ha denegado)");
+    if (wakeLockQuiere) wakeLockReintentar();
   }
 }
 function wakeLockIniciar(){
@@ -1857,6 +1969,7 @@ function wakeLockIniciar(){
 function wakeLockSoltar(){
   wakeLockQuiere = false;
   if (wakeLockSoltarTimer){ clearTimeout(wakeLockSoltarTimer); wakeLockSoltarTimer = null; }
+  if (wakeLockReintentoTimer){ clearTimeout(wakeLockReintentoTimer); wakeLockReintentoTimer = null; }
   if (wakeLockObj){ try { wakeLockObj.release(); } catch (e) {} wakeLockObj = null; }
   pintarWakeLock("desactivado");
 }
@@ -1871,6 +1984,66 @@ function wakeLockSoltarProgramado(){
 document.addEventListener("visibilitychange", function(){
   if (document.visibilityState === "visible" && wakeLockQuiere) wakeLockPedir();
 });
+
+/* ================= Vigía de siestas del navegador =================
+   Chrome puede congelar una pestaña oculta o con la pantalla
+   apagada: los temporizadores se paran y, al despertar, parece que
+   la IA ha estado «en silencio» mucho tiempo, cuando en realidad
+   era la pestaña la que dormía. Este vigía late cada segundo; si
+   entre dos latidos pasa un salto grande (más de 90 s), lo anota
+   como siesta. Si había trabajo en marcha, el registro lo dice
+   («El navegador me tuvo dormida X min (pantalla/pestaña); reanudo
+   donde iba») y se vuelve a pedir el modo despierto. Y lo clave:
+   los relojes de silencio de las peticiones (leerRespuestaStreaming
+   y peticionLMReal) DESCUENTAN ese tiempo dormido de sus cuentas,
+   así que la congelación no se confunde con un corte de la IA: la
+   pieza sigue por donde iba, sin cortarse ni pedirse dos veces.
+   Sin trucos de audio ni nada que consuma recursos: solo este
+   latido, el Wake Lock de arriba y la reanudación de siempre. */
+var UMBRAL_SIESTA_MS = 90000;
+var latidoVigia = { ultimo: Date.now(), intervalo: null, siestas: [] };
+function siestaAjusteMs(desde, hasta){
+  var total = 0;
+  for (var i = 0; i < latidoVigia.siestas.length; i++){
+    var s = latidoVigia.siestas[i];
+    var ini = Math.max(desde, s.desde), fin = Math.min(hasta, s.hasta);
+    if (fin > ini) total += fin - ini;
+  }
+  return total;
+}
+function hayTrabajoEnCurso(){
+  if (typeof motorVivo !== "undefined" && motorVivo && motorVivo.activo) return true;
+  if (typeof registroVivo !== "undefined" && registroVivo && registroVivo.activo) return true;
+  if (typeof estado !== "undefined" && estado){
+    if (estado.trabajoEnMarcha) return true;
+    if (estado.colaContinuar && estado.colaContinuar.enMarcha) return true;
+  }
+  return false;
+}
+function vigiaLatido(ahora){
+  ahora = (typeof ahora === "number") ? ahora : Date.now();
+  var anterior = latidoVigia.ultimo;
+  var salto = ahora - anterior;
+  latidoVigia.ultimo = ahora;
+  if (salto > UMBRAL_SIESTA_MS){
+    latidoVigia.siestas.push({ desde: anterior, hasta: ahora });
+    if (latidoVigia.siestas.length > 60) latidoVigia.siestas = latidoVigia.siestas.slice(-60);
+    if (hayTrabajoEnCurso()){
+      var min = Math.max(1, Math.round(salto / 60000));
+      registroAnadir("El navegador me tuvo dormida " + min + " min (pantalla/pestaña); reanudo donde iba.");
+      if (wakeLockQuiere && document.visibilityState === "visible") wakeLockPedir();
+    }
+  }
+}
+function vigiaIniciar(){
+  if (latidoVigia.intervalo) return;
+  latidoVigia.ultimo = Date.now();
+  latidoVigia.intervalo = setInterval(function(){ vigiaLatido(Date.now()); }, 1000);
+}
+document.addEventListener("visibilitychange", function(){
+  if (document.visibilityState === "visible") vigiaLatido(Date.now());
+});
+vigiaIniciar();
 
 /* ================= Trabajo en marcha (reanudación) =================
    Todo trabajo largo marca aquí —y en la propia cola— que está
@@ -2002,6 +2175,10 @@ function registroVivoTerminar(){
    pantallas de trabajo; en estrecha se abre con «📊 Motor».
    El registro en vivo sigue siendo el relato con horas; esto es
    solo el cuadro de números. */
+/* Palabras generadas en esta sesión (desde que se abrió la
+   página): se suman al cerrar cada pieza con las palabras que de
+   verdad llegaron. Alimenta el resumen de «📋 ¿Cómo va?». */
+var sesionRitmo = { palabras: 0, piezas: 0 };
 var motorVivo = { activo: false, modelo: "", inicioPeticion: 0, inicioGen: 0, tokens: 0, marcas: [], palabras: 0, ultimo: null, intervalo: null };
 function motorVivoIniciar(modelo){
   motorVivo.activo = true;
@@ -2038,6 +2215,7 @@ function motorVivoTerminar(){
     segs: Math.max(0, Math.round((Date.now() - motorVivo.inicioPeticion) / 1000)),
     tg: (segsGen > 0 && motorVivo.tokens) ? motorVivo.tokens / segsGen : null
   };
+  if (motorVivo.ultimo.palabras > 0){ sesionRitmo.palabras += motorVivo.ultimo.palabras; sesionRitmo.piezas++; }
   motorVivoPintar();
 }
 function motorVivoPintar(){
@@ -2126,13 +2304,14 @@ function crearPanelesRegistro(){
     if (!sec || sec.querySelector(".registro-panel")) return;
     var panel = document.createElement("div");
     panel.className = "registro-panel";
-    panel.innerHTML = '<div class="registro-cab"><h3>📟 Registro en vivo</h3><button type="button" class="btn-pequeno registro-borrar">Borrar registro</button></div>' +
+    panel.innerHTML = '<div class="registro-cab"><h3>📟 Registro en vivo</h3><button type="button" class="btn-pequeno registro-como-va">📋 ¿Cómo va?</button><button type="button" class="btn-pequeno registro-borrar">Borrar registro</button></div>' +
       '<p class="ayuda">Lo que tu LM Studio va haciendo, segundo a segundo, estilo los registros de Bionic. Sin llamadas extra: solo enseña lo que ya está pasando.</p>' +
       '<p class="registro-despierto wake-estado">Modo despierto: desactivado</p>' +
       '<p class="modelo-estado" style="font-weight:700;margin:4px 0">Modelo: sin comprobar</p>' +
       '<div class="registro-vivo oculto" aria-live="polite"></div>' +
       '<div class="registro-lineas"></div>';
     panel.querySelector(".registro-borrar").addEventListener("click", registroBorrar);
+    panel.querySelector(".registro-como-va").addEventListener("click", abrirComoVa);
     var ref = d.antes ? $(d.antes) : null;
     if (ref && ref.parentNode === sec) sec.insertBefore(panel, ref);
     else if (d.scr === "scr-cola" || d.scr === "scr-saga-ver"){
@@ -2145,6 +2324,118 @@ function crearPanelesRegistro(){
   });
   registroPintar();
 }
+/* ================= «📋 ¿Cómo va?»: el resumen en llano =================
+   Botón grande en el inicio, en la barra de progreso y en cada
+   panel de registro de las pantallas de trabajo. Abre un resumen
+   del momento en lenguaje sencillo, sin tecnicismos: el estado en
+   una frase, qué libro y qué capítulo, el % grande, la cola con su
+   orden si la hay, las palabras generadas en esta sesión, la
+   velocidad de la última pieza (la del panel del motor), el último
+   apunte del registro con su hora y cómo está el modo despierto.
+   «Copiar resumen» lo deja en el portapapeles para pegarlo en el
+   chat: esta copia no puede enviar nada sola (sus datos viven en
+   este navegador), así que el resumen viaja pegado por David. El
+   texto copiado es solo el resumen, sin adornos. */
+var LINEA_NOCHE = "Deja esta ventana delante, sin minimizar, con el PC enchufado; la pantalla puede apagarse, el programa sigue.";
+function pctLibroResumen(l){
+  if (!l || !l.capitulos || !l.capitulos.length) return 0;
+  var conTexto = l.capitulos.filter(function(c){ return palabras(c.texto) > 0; }).length;
+  var medidos = l.capitulos.filter(function(c){ return typeof c.nota === "number"; }).length;
+  return Math.round((conTexto + medidos) / (2 * l.capitulos.length) * 100);
+}
+function velocidadMotorResumen(){
+  /* La misma velocidad media que enseña el panel lateral del
+     motor: la de ahora si se está generando; si no, la de la
+     última pieza. */
+  if (motorVivo.activo && motorVivo.inicioGen){
+    var segsGen = (Date.now() - motorVivo.inicioGen) / 1000;
+    if (segsGen > 0.2 && motorVivo.tokens) return motorVivo.tokens / segsGen;
+    return null;
+  }
+  if (motorVivo.ultimo && typeof motorVivo.ultimo.tg === "number") return motorVivo.ultimo.tg;
+  return null;
+}
+function datosComoVa(){
+  var t = estado.trabajoEnMarcha || null;
+  var cola = estado.colaContinuar || null;
+  var generando = motorVivo.activo || registroVivo.activo;
+  var libroT = (t && t.libroId) ? (estado.libros.find(function(x){ return x.id === t.libroId; }) || null) : null;
+  var pCola = (cola && cola.librosIds && cola.librosIds.length) ? progresoCola() : null;
+  var frase;
+  if (cola && cola.enMarcha){
+    frase = generando ? "Estoy trabajando en la cola de libros pendientes." : "La cola está en marcha: ahora mismo estoy entre una pieza y otra.";
+  } else if (t){
+    if (t.tipo === "escribir") frase = generando ? "Estoy escribiendo." : "Estoy escribiendo: entre un capítulo y otro.";
+    else if (t.tipo === "revision") frase = generando ? "Estoy revisando." : "Estoy revisando: entre una pasada y otra.";
+    else if (t.tipo === "traduccion") frase = "Estoy traduciendo.";
+    else if (t.tipo === "saga") frase = "Estoy montando una saga.";
+    else if (t.tipo === "cola") frase = "Estoy trabajando en la cola de libros pendientes.";
+    else frase = "Estoy trabajando.";
+  } else if (cola && cola.pausada){
+    frase = "En pausa.";
+  } else {
+    frase = "Sin nada en marcha.";
+  }
+  var lineas = [frase];
+  var pct = null;
+  if (libroT){
+    lineas.push("Libro: «" + (libroT.titulo || "Sin título") + "».");
+    if (t.fase) lineas.push("Fase: " + t.fase + ".");
+    if (typeof t.capitulo === "number" && libroT.capitulos.length)
+      lineas.push("Capítulo " + (t.capitulo + 1) + " de " + libroT.capitulos.length + ".");
+    pct = pctLibroResumen(libroT);
+  }
+  if (pCola && !pCola.terminada){
+    lineas.push("Cola: libro " + pCola.actual + " de " + pCola.total + " («" + tituloLibroCola(pCola.actual) + "»), con el orden «" + (NOMBRES_ORDEN_COLA[cola.orden] || NOMBRES_ORDEN_COLA.manual) + "».");
+    pct = pCola.pct;
+    if (cola.pausada && cola.motivoPausa) lineas.push("Motivo de la pausa: " + cola.motivoPausa);
+  }
+  if (pct !== null) lineas.push("Llevo el " + pct + "%.");
+  if (sesionRitmo.palabras > 0)
+    lineas.push("Palabras generadas en esta sesión: " + sesionRitmo.palabras.toLocaleString("es-ES") + (sesionRitmo.piezas > 1 ? " (en " + sesionRitmo.piezas + " piezas)" : "") + ".");
+  else
+    lineas.push("En esta sesión aún no se ha generado ninguna pieza.");
+  var tg = velocidadMotorResumen();
+  if (tg)
+    lineas.push((motorVivo.activo ? "Velocidad ahora: " : "Velocidad media de la última pieza: ") + (Math.round(tg * 10) / 10).toString().replace(".", ",") + " tokens por segundo.");
+  var reg = Array.isArray(estado.registro) ? estado.registro : [];
+  if (reg.length){
+    var u = reg[reg.length - 1];
+    lineas.push("Último apunte del registro (" + (u.hora || "") + "): " + (u.texto || ""));
+  } else {
+    lineas.push("El registro está vacío: todavía no ha pasado nada.");
+  }
+  lineas.push("Modo despierto: " + wakeLockTexto + ".");
+  var ahora = new Date();
+  var texto = "¿Cómo va la Máquina de escribir de Iris? (" + ahora.toLocaleDateString("es-ES") + ", " + horaRegistro(ahora) + ")\n" + lineas.join("\n");
+  var htmlRes = '<p style="font-size:19px"><b>' + esc(frase) + "</b></p>" +
+    (pct !== null ? '<div class="medidor-numero">' + pct + "%</div>" : "") +
+    lineas.slice(1).map(function(l){ return "<p>" + esc(l) + "</p>"; }).join("") +
+    '<p class="ayuda">🌙 Para la noche: ' + esc(LINEA_NOCHE) + "</p>";
+  return { texto: texto, html: htmlRes };
+}
+function abrirComoVa(){
+  var d = datosComoVa();
+  $("modal-titulo").textContent = "📋 ¿Cómo va?";
+  $("modal-texto").innerHTML = d.html;
+  var zona = $("modal-botones");
+  zona.innerHTML = "";
+  var bCopiar = document.createElement("button");
+  bCopiar.className = "btn-dorado";
+  bCopiar.textContent = "📋 Copiar resumen";
+  bCopiar.addEventListener("click", async function(){
+    var ok = false;
+    try { await navigator.clipboard.writeText(d.texto); ok = true; } catch (e) {}
+    bCopiar.textContent = ok ? "¡Copiado! Pégalo en el chat" : "No se ha podido copiar solo: selecciona el texto de arriba y cópialo a mano";
+  });
+  zona.appendChild(bCopiar);
+  var bCerrar = document.createElement("button");
+  bCerrar.textContent = "Cerrar";
+  bCerrar.addEventListener("click", function(){ $("modal-fondo").classList.add("oculto"); });
+  zona.appendChild(bCerrar);
+  $("modal-fondo").classList.remove("oculto");
+}
+
 /* ================= Calentamiento del modelo =================
    DIAGNÓSTICO del «tarda mucho en comenzar estando bien conectado»:
    la primera petición de capítulo NO llevaba ninguna comprobación
@@ -2296,6 +2587,11 @@ async function leerRespuestaStreaming(resp, inicioMs){
   var crudo = "";
   var primerFragmento = false;
   var ultimoDato = inicioMs || Date.now();
+  /* La lectura en curso se guarda y se REESPERA si el temporizador
+     salta por una siesta del navegador: lanzar otro read() mientras
+     el anterior sigue pendiente haría que el trozo que le llegue a
+     la lectura abandonada se perdiera. */
+  var lecturaPendiente = null;
   function procesarLinea(linea){
     var t = String(linea || "").trim();
     if (!t) return;
@@ -2316,24 +2612,39 @@ async function leerRespuestaStreaming(resp, inicioMs){
   }
   while (true){
     var limiteMs = primerFragmento ? lim.corteMs : lim.sinFragmentoMs;
-    var restante = limiteMs - (Date.now() - ultimoDato);
+    /* El silencio se mide DESCONTANDO el tiempo que el navegador
+       tuvo la pestaña dormida (vigía de siestas): dormir no es un
+       corte de la IA. */
+    var restante = limiteMs - ((Date.now() - ultimoDato) - siestaAjusteMs(ultimoDato, Date.now()));
     if (restante <= 0){
       try { await reader.cancel(); } catch (eC) {}
       throw errorTimeoutLM(primerFragmento ? "corte" : "sin-fragmento", Math.round(limiteMs / 1000));
     }
     var temporizador = null;
     var leido;
+    if (!lecturaPendiente) lecturaPendiente = reader.read();
     try {
       leido = await Promise.race([
-        reader.read(),
+        lecturaPendiente,
         new Promise(function(res, rej){
           temporizador = setTimeout(function(){
             rej(errorTimeoutLM(primerFragmento ? "corte" : "sin-fragmento", Math.round(limiteMs / 1000)));
           }, restante);
         })
       ]);
+      lecturaPendiente = null;
     } catch (eT) {
       if (temporizador) clearTimeout(temporizador);
+      if (eT && eT.timeoutLM){
+        /* ¿Y si la «espera» era una siesta del navegador (pestaña
+           congelada con la pantalla apagada) y no un silencio de la
+           IA? Se comprueba el latido: si el tiempo dormido cubre la
+           espera, la pieza sigue por donde iba, sin cortarse ni
+           pedirse otra vez. */
+        vigiaLatido(Date.now());
+        var dormidoTras = siestaAjusteMs(ultimoDato, Date.now());
+        if (dormidoTras > 0 && (Date.now() - ultimoDato) - dormidoTras < limiteMs) continue;
+      }
       try { reader.cancel(); } catch (eC2) {}
       throw eT;
     }
@@ -2375,7 +2686,10 @@ async function peticionLMReal(base, modelo, mensajes, maxTokens, inicioMs){
   var temporizador = setInterval(function(){
     if (yaLlego){ clearInterval(temporizador); return; }
     if (typeof modeloEstado !== "undefined" && modeloEstado === "cargando"){ esperaDesde = Date.now(); return; }
-    if (Date.now() - esperaDesde > lim.sinFragmentoMs){ ctrl.abort(); clearInterval(temporizador); }
+    /* El tiempo que el navegador tuvo la pestaña dormida no es
+       silencio de la IA: se descuenta (vigía de siestas). */
+    vigiaLatido(Date.now());
+    if (Date.now() - esperaDesde - siestaAjusteMs(esperaDesde, Date.now()) > lim.sinFragmentoMs){ ctrl.abort(); clearInterval(temporizador); }
   }, 500);
   var resp;
   try {
@@ -2709,6 +3023,8 @@ $("btn-plegar-terminados").addEventListener("click", function(){
   guardarEstado();
   aplicarPlegados();
 });
+$("btn-como-va-inicio").addEventListener("click", abrirComoVa);
+$("bp-como-va").addEventListener("click", abrirComoVa);
 $("btn-ir-motor").addEventListener("click", function(){ ir("motor"); });
 $("btn-ir-crear").addEventListener("click", function(){ ir("crear"); });
 $("btn-ir-honestidad").addEventListener("click", function(){ ir("honestidad"); });
@@ -6272,9 +6588,7 @@ $("btn-ir-cola").addEventListener("click", function(){
   var pendientes = librosPendientes();
   if (estado.colaContinuar && estado.colaContinuar.librosIds.length && !progresoCola().terminada){
     var colaViva = estado.colaContinuar;
-    pendientes.forEach(function(l){
-      if (colaViva.librosIds.indexOf(l.id) < 0) colaViva.librosIds.push(l.id);
-    });
+    anadirLibrosACola(colaViva, pendientes);
     guardarEstado();
     ir("cola");
     ejecutarCola();
@@ -6285,9 +6599,10 @@ $("btn-ir-cola").addEventListener("click", function(){
     registroAnadir("Continuar todo lo pendiente: no hay nada pendiente, todo está escrito y revisado");
     return;
   }
-  estado.colaContinuar = { librosIds: pendientes.map(function(l){ return l.id; }), pausada: false, enMarcha: false, motivoPausa: "", libroActual: 0, capituloActual: 0, ritmo: "todos", creada: new Date().toLocaleString("es-ES") };
+  estado.colaContinuar = { librosIds: pendientes.map(function(l){ return l.id; }), pausada: false, enMarcha: false, motivoPausa: "", libroActual: 0, capituloActual: 0, ritmo: "todos", orden: "adelantado", creada: new Date().toLocaleString("es-ES") };
+  ordenarIdsCola(estado.colaContinuar);
   guardarEstado();
-  registroAnadir("Cola de todo lo pendiente creada con " + pendientes.length + " libro(s): " + pendientes.map(function(l){ return "«" + (l.titulo || "Sin título") + "»"; }).join(", "));
+  registroAnadir("Cola de todo lo pendiente creada con " + pendientes.length + " libro(s), orden «" + NOMBRES_ORDEN_COLA[estado.colaContinuar.orden] + "»: " + fraseOrdenCola(estado.colaContinuar));
   ir("cola");
   ejecutarCola();
 });
@@ -6324,6 +6639,11 @@ function dibujarCola(){
     var lab = r.closest("label");
     if (lab) lab.classList.toggle("marcada", r.checked);
   });
+  ponerRadio("orden-cola", ORDENES_COLA.indexOf(cola.orden) >= 0 ? cola.orden : "manual");
+  document.querySelectorAll('input[name="orden-cola"]').forEach(function(r){
+    var lab = r.closest("label");
+    if (lab) lab.classList.toggle("marcada", r.checked);
+  });
   zona.innerHTML = "";
   cola.librosIds.forEach(function(id, i){
     var l = estado.libros.find(function(x){ return x.id === id; });
@@ -6347,6 +6667,26 @@ function dibujarCola(){
       b.textContent = "Abrir el libro";
       b.addEventListener("click", function(){ window.__libroId = l.id; dibujarLibro(); ir("libro"); });
       div.appendChild(b);
+      /* Orden manual: flechas grandes ↑ ↓ para subir o bajar el
+         libro en la lista. Solo con el orden «A mi manera» y con
+         la cola parada: en marcha no se toca el orden. */
+      if (cola.orden === "manual" && !colaCorriendo){
+        var filaFlechas = document.createElement("div");
+        filaFlechas.className = "fila";
+        var bSube = document.createElement("button");
+        bSube.textContent = "↑ Subir";
+        bSube.style.minHeight = "56px";
+        bSube.disabled = (i === 0);
+        bSube.addEventListener("click", function(){ moverLibroCola(id, -1); });
+        var bBaja = document.createElement("button");
+        bBaja.textContent = "↓ Bajar";
+        bBaja.style.minHeight = "56px";
+        bBaja.disabled = (i === cola.librosIds.length - 1);
+        bBaja.addEventListener("click", function(){ moverLibroCola(id, 1); });
+        filaFlechas.appendChild(bSube);
+        filaFlechas.appendChild(bBaja);
+        div.appendChild(filaFlechas);
+      }
     }
     zona.appendChild(div);
   });
@@ -6365,6 +6705,40 @@ function actualizarMedidoresCola(){
   var e3 = $("cola-libro-de"); if (e3) e3.textContent = p.terminada ? "✓ Cola terminada: " + p.total + " libro(s)" : "Libro " + p.actual + " de " + p.total;
 }
 var colaCorriendo = false;
+/* Subir o bajar un libro en el orden manual: se intercambia con
+   su vecino, se guarda y se repinta la lista ya numerada. */
+function moverLibroCola(id, direccion){
+  var cola = estado.colaContinuar;
+  if (!cola || colaCorriendo) return;
+  var i = cola.librosIds.indexOf(id);
+  var j = i + direccion;
+  if (i < 0 || j < 0 || j >= cola.librosIds.length) return;
+  var tmp = cola.librosIds[i];
+  cola.librosIds[i] = cola.librosIds[j];
+  cola.librosIds[j] = tmp;
+  cola.orden = "manual";
+  guardarEstado();
+  var l = estado.libros.find(function(x){ return x.id === id; });
+  registroAnadir("Orden manual: «" + (l ? (l.titulo || "Sin título") : "libro") + "» " + (direccion < 0 ? "sube" : "baja") + " al puesto " + (j + 1) + " de " + cola.librosIds.length);
+  dibujarCola();
+}
+document.querySelectorAll('input[name="orden-cola"]').forEach(function(r){
+  r.addEventListener("change", function(){
+    var cola = estado.colaContinuar;
+    if (!cola) return;
+    var nuevo = radioValor("orden-cola") || "manual";
+    if (ORDENES_COLA.indexOf(nuevo) < 0) nuevo = "manual";
+    cola.orden = nuevo;
+    if (nuevo !== "manual"){
+      ordenarIdsCola(cola);
+      registroAnadir("Orden de la cola: «" + NOMBRES_ORDEN_COLA[nuevo] + "». La lista queda así: " + fraseOrdenCola(cola));
+    } else {
+      registroAnadir("Orden de la cola: «a mi manera (manual)». Sube y baja cada libro con las flechas ↑ ↓ de la lista.");
+    }
+    guardarEstado();
+    dibujarCola();
+  });
+});
 document.querySelectorAll('input[name="ritmo-cola"]').forEach(function(r){
   r.addEventListener("change", function(){
     if (!estado.colaContinuar) return;
@@ -6655,6 +7029,7 @@ $("archivo-respaldo").addEventListener("change", async function(){
     estado.sagas.forEach(normalizarSaga);
     if (!estado.colaContinuar || !Array.isArray(estado.colaContinuar.librosIds)) estado.colaContinuar = null;
     if (estado.colaContinuar && estado.colaContinuar.ritmo !== "capitulo" && estado.colaContinuar.ritmo !== "todos") estado.colaContinuar.ritmo = "todos";
+    if (estado.colaContinuar && ORDENES_COLA.indexOf(estado.colaContinuar.orden) < 0) estado.colaContinuar.orden = "manual";
     if (estado.colaContinuar){
       if (typeof estado.colaContinuar.enMarcha !== "boolean") estado.colaContinuar.enMarcha = false;
       if (typeof estado.colaContinuar.motivoPausa !== "string") estado.colaContinuar.motivoPausa = "";
