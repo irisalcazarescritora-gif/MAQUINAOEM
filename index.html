@@ -766,7 +766,7 @@
       <section id="scr-cola" class="oculto">
         <button class="btn-fantasma btn-pequeno volver" data-volver="inicio">← Volver</button>
         <h2>Continuar todo lo pendiente</h2>
-        <p>La cola, en su orden: coge todo lo pendiente de la biblioteca —los libros incompletos (capítulos sin texto por escribir) y los libros completos con la revisión Lector 0 + anti IA pendiente—. La copia escribe los capítulos que faltan de cada libro —<b>sin tocar los que ya tienen texto</b>— respetando su biblia, su canon y el capítulo anterior, con el tamaño +25 % de su formato, y revisa solo los capítulos aún sin medir. Si a un libro le falta personajes, biblia o escaleta, la cola lo <b>salta</b>, lo anota en el registro en vivo y sigue con el siguiente, sin atascarse. Al completar cada libro le prepara su pack de carátula + sinopsis en su ficha. Todo con tu LM Studio: deja esta pestaña abierta mientras trabaja.</p>
+        <p>La cola, en su orden: coge todo lo pendiente de la biblioteca —los libros incompletos (capítulos sin texto por escribir) y los libros completos con la revisión Lector 0 + anti IA pendiente—. La copia escribe los capítulos que faltan de cada libro —<b>sin tocar los que ya tienen texto</b>— respetando su biblia, su canon y el capítulo anterior, con el tamaño +25 % de su formato, y revisa solo los capítulos aún sin medir. Si a un libro le falta personajes, biblia o escaleta, la cola <b>crea lo que falte</b> con tu LM Studio, lo guarda y sigue con sus capítulos; solo lo salta si esa creación falla, y lo anota en el registro en vivo. Al completar cada libro le prepara su pack de carátula + sinopsis en su ficha. Todo con tu LM Studio: deja esta pestaña abierta mientras trabaja.</p>
         <div class="panel">
           <h3 style="margin-top:0">Medidor de la cola</h3>
           <div class="medidor-numero" id="cola-pct">0%</div>
@@ -6658,7 +6658,7 @@ function dibujarCola(){
       var faltaCola = fraseFaltaCandado(l);
       var soloRevision = conTexto >= l.capitulos.length && medidos < l.capitulos.length;
       var estadoTxt = hecho ? "✓ Hecho: escrito entero, revisado y con su pack de carátula + sinopsis en su ficha"
-        : (faltaCola && conTexto < l.capitulos.length ? "⏭ Se saltará: " + faltaCola + " (la cola lo anota y sigue con el siguiente)"
+        : (faltaCola && conTexto < l.capitulos.length ? "✎ La cola creará lo que falta: " + faltaCola + " y seguirá con los capítulos"
         : (!p.terminada && i + 1 === p.actual ? "● En curso" : "En espera"));
       div.innerHTML = "<b>" + (i + 1) + ". «" + esc(l.titulo || "Sin título") + "»</b>" +
         "<p class='suave'>" + estadoTxt + (soloRevision ? "<br>Solo le queda la revisión Lector 0 + anti IA." : "") + "<br>Capítulos con texto: " + conTexto + " de " + l.capitulos.length + " · medidos en la revisión: " + medidos + " de " + l.capitulos.length + "</p>";
@@ -6780,6 +6780,32 @@ $("btn-cola-quitar").addEventListener("click", function(){
    3) le deja preparado el pack de carátula + sinopsis, solo si falta.
    Cada capítulo se guarda al terminar: parar, cerrar o hibernar no
    pierde ni rehace nada. */
+/* Crear las fases que le faltan a un libro (personajes, biblia y/o
+   escaleta, en ese orden) con LM Studio y guardarlas, para que la
+   cola pueda seguir con sus capitulos. Orden de David 2026-12-21:
+   la cola ya no salta el libro sin fases: crea lo que falte y sigue.
+   Devuelve true si al terminar el libro tiene las tres fases.
+   Lanza el error de chatLM si una creacion falla. */
+async function crearFasesQueFaltan(libro){
+  var ordenFases = ["personajes", "biblia", "escaleta"];
+  for (var i = 0; i < ordenFases.length; i++){
+    if (window.__pararCola) return false;
+    var claveF = ordenFases[i];
+    if (String(libro[claveF] || "").trim()) continue;
+    registroAnadir("A \u00ab" + (libro.titulo || "Sin título") + "\u00bb le falta " + CANDADO_FASES[claveF].nombre + ": la creo con LM Studio\u2026");
+    var zc = $("cola-capitulo");
+    if (zc) zc.textContent = "Creando " + CANDADO_FASES[claveF].nombre + " de \u00ab" + (libro.titulo || "Sin título") + "\u00bb con LM Studio\u2026";
+    var textoF = await chatLM([
+      { role: "system", content: SISTEMA_ESCRITORA },
+      { role: "user", content: PASOS[claveF].encargo(libro) }
+    ], PASOS[claveF].maxTokens, { pedir: "\u00ab" + PASOS[claveF].titulo + "\u00bb de \u00ab" + (libro.titulo || "Sin título") + "\u00bb" });
+    libro[claveF] = String(textoF || "").trim();
+    if (!libro[claveF]) throw new Error("LM Studio ha devuelto vacío " + CANDADO_FASES[claveF].nombre + " de \u00ab" + (libro.titulo || "Sin título") + "\u00bb.");
+    guardarEstado();
+    registroAnadir("Creada " + CANDADO_FASES[claveF].nombre + " de \u00ab" + (libro.titulo || "Sin título") + "\u00bb (" + palabras(libro[claveF]).toLocaleString("es-ES") + " palabras) y guardada: sigo con el libro");
+  }
+  return !faseQueFaltaCandado(libro);
+}
 async function ejecutarCola(){
   if (colaCorriendo) return;
   var cola = estado.colaContinuar;
@@ -6800,24 +6826,34 @@ async function ejecutarCola(){
     if (window.__pararCola) break;
     var libro = estado.libros.find(function(l){ return l.id === cola.librosIds[bi]; });
     if (!libro || libroColaHecho(libro)) continue;
-    /* Candado de fases DENTRO de la cola: si a este libro le falta
-       personajes, biblia o escaleta Y todavía tiene capítulos por
-       escribir, la cola lo SALTA, lo anota en el registro y sigue
-       con el siguiente, sin atascarse. (Un libro completo al que
-       solo le queda la revisión no necesita el candado: revisar no
-       escribe capítulos.) */
+    /* Fases dentro de la cola (orden de David 2026-12-21): si a este
+       libro le falta personajes, biblia o escaleta Y todavía tiene
+       capítulos por escribir, la cola CREA lo que falte con LM Studio,
+       lo guarda y sigue con sus capítulos. Solo si la creación falla
+       se salta el libro y la cola sigue con el siguiente; y si el
+       fallo es de tiempo agotado, la cola entera se pausa como con
+       cualquier capítulo. (Un libro completo al que solo le queda la
+       revisión no necesita fases: revisar no escribe capítulos.) */
     var tieneSinTexto = libro.capitulos.some(function(c){ return palabras(c.texto) === 0; });
     if (tieneSinTexto && faseQueFaltaCandado(libro)){
-      var msgSalto = "Saltado «" + (libro.titulo || "Sin título") + "»: " + fraseFaltaCandado(libro);
-      registroAnadir(msgSalto);
-      if (!Array.isArray(cola.saltados)) cola.saltados = [];
-      if (cola.saltados.indexOf(libro.id) < 0) cola.saltados.push(libro.id);
-      guardarEstado();
-      $("cola-capitulo").textContent = msgSalto;
-      $("cola-estado").textContent = "Libro " + (bi + 1) + " de " + cola.librosIds.length + " saltado: " + fraseFaltaCandado(libro) + ". La cola sigue con el siguiente libro.";
-      continue;
+      try {
+        var fasesOk = await crearFasesQueFaltan(libro);
+        if (!fasesOk && !window.__pararCola) throw new Error(fraseFaltaCandado(libro));
+      } catch (eF) {
+        if (eF && eF.timeoutAgotado){ falloGlobal = "\u00ab" + (libro.titulo || "Sin título") + "\u00bb: " + eF.message; falloTimeout = eF.message; break; }
+        var msgSalto = "Saltado \u00ab" + (libro.titulo || "Sin título") + "\u00bb: no se ha podido crear lo que faltaba (" + (eF && eF.message ? eF.message : "error") + ")";
+        registroAnadir(msgSalto);
+        if (!Array.isArray(cola.saltados)) cola.saltados = [];
+        if (cola.saltados.indexOf(libro.id) < 0) cola.saltados.push(libro.id);
+        guardarEstado();
+        $("cola-capitulo").textContent = msgSalto;
+        $("cola-estado").textContent = "Libro " + (bi + 1) + " de " + cola.librosIds.length + " saltado. La cola sigue con el siguiente libro.";
+        continue;
+      }
+      if (window.__pararCola) break;
     }
     var falloLibro = "";
+    var candadoReintentos = 0;
     /* 1 · Escribir los capítulos sin texto, en orden */
     var pendientes = [];
     libro.capitulos.forEach(function(c, i){ if (palabras(c.texto) === 0) pendientes.push(i); });
@@ -6834,9 +6870,21 @@ async function ejecutarCola(){
         await escribirCapitulo(libro, idx);
       } catch (e) {
         if (e && e.candado){
-          /* El candado saltó a mitad (p. ej. se borró una fase con
-             la cola en marcha): este libro se salta y la cola sigue. */
-          registroAnadir("Saltado «" + (libro.titulo || "Sin título") + "»: " + fraseFaltaCandado(libro));
+          /* El candado saltó a mitad (p. ej. se borró una fase con la
+             cola en marcha): se crea lo que falte y se reintenta el
+             mismo capítulo (máximo 3 veces por libro). Solo si la
+             creación falla se salta el libro y la cola sigue. */
+          var reintentado = false;
+          if (candadoReintentos < 3){
+            candadoReintentos++;
+            try {
+              if (await crearFasesQueFaltan(libro)){ k--; reintentado = true; }
+            } catch (e3) {
+              if (e3 && e3.timeoutAgotado){ falloLibro = e3.message; falloTimeout = e3.message; break; }
+            }
+          }
+          if (reintentado) continue;
+          registroAnadir("Saltado \u00ab" + (libro.titulo || "Sin título") + "\u00bb: " + fraseFaltaCandado(libro));
           falloLibro = "__saltado__";
           break;
         }
@@ -7099,14 +7147,12 @@ function comprobarReanudacionAutomatica(){
     var hayAccionable = cola.librosIds.some(function(id){
       var l = estado.libros.find(function(x){ return x.id === id; });
       if (!l || libroColaHecho(l)) return false;
-      var sinTexto = l.capitulos.some(function(c){ return palabras(c.texto) === 0; });
-      if (!sinTexto) return true; /* solo revisión: no necesita candado */
-      return !faseQueFaltaCandado(l);
+      return true; /* aunque le falten fases: la cola las crea y sigue */
     });
     if (!hayAccionable){
       cola.pausada = true;
       cola.enMarcha = false;
-      cola.motivoPausa = "Todos los libros que quedan en la cola están saltados por el candado de fases: complétales personajes, biblia y escaleta y toca «Seguir».";
+      cola.motivoPausa = "No queda ningún libro accionable en la cola.";
       guardarEstado();
       ir("cola");
       return;
