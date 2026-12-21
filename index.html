@@ -296,6 +296,41 @@
       .registro-vacio{ padding:10px 12px; color:#b9cdc9; font-size:14px; margin:0; }
       .registro-despierto{ font-size:14px; color:#ffe9a8; margin:6px 0 0; font-weight:700; }
 
+      /* Panel lateral del motor (cuadro de mandos en vivo, estilo
+         registros DEBUG de Bionic: n_gen, tg y tg_3s del streaming) */
+      #panel-motor-lat{
+        position:fixed; top:0; right:0; width:302px; max-width:88vw; height:100dvh; z-index:70;
+        background:#0e1a1c; border-left:2px solid var(--dorado); color:#e6f0ee;
+        padding:16px; overflow-y:auto; transform:translateX(106%); transition:transform .25s ease;
+        font-family:ui-monospace,Consolas,monospace; box-shadow:-8px 0 24px rgba(0,0,0,.55);
+      }
+      #panel-motor-lat.abierto{ transform:none; }
+      #panel-motor-lat h3{ color:#e8c96a; margin:0; font-size:19px; }
+      .pm-cab{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+      .pm-cab button{ width:auto; flex:0 0 auto; }
+      .pm-ayuda{ color:#b9cdc9; font-size:13.5px; }
+      .pm-fila{
+        display:flex; justify-content:space-between; align-items:baseline; gap:12px;
+        padding:9px 2px; border-bottom:1px solid #1d3033; font-size:14.5px;
+      }
+      .pm-fila b{ color:#ffe9a8; font-size:16px; text-align:right; word-break:break-all; }
+      .pm-nota{ color:#b9cdc9; font-size:13.5px; }
+      #btn-motor-lat{
+        position:fixed; right:12px; bottom:96px; z-index:69; width:auto;
+        min-height:52px; font-weight:700; border:1px solid var(--dorado); color:var(--dorado-claro);
+        background:#0e1a1c; box-shadow:0 4px 16px rgba(0,0,0,.6); padding:10px 16px;
+      }
+      @media (min-width:1240px){
+        body.en-trabajo #panel-motor-lat{ transform:none; }
+        body.en-trabajo #pm-cerrar{ display:none; }
+        body.en-trabajo #btn-motor-lat{ display:none; }
+        body.en-trabajo{ padding-right:302px; }
+      }
+
+      /* Pack KDP: campos de la ficha, uno a uno con su Copiar */
+      .kdp-campo{ border-top:1px solid var(--borde); padding:12px 0 4px; }
+      .kdp-campo p{ margin:4px 0 6px; }
+
       /* Botón Eliminar grande y visible en cada ficha */
       .btn-eliminar{
         min-height:56px; font-size:18px; font-weight:700; width:100%;
@@ -844,6 +879,14 @@
           </div>
         </div>
 
+        <div class="panel" id="panel-kdp">
+          <h3 style="margin-top:0">📦 Pack KDP</h3>
+          <p class="suave">El pack de subida del libro terminado: el EPUB listo para Kindle y la ficha de KDP campo a campo, cada campo con su botón «Copiar». Se genera una vez y queda guardado con el libro: no se regenera solo ni gasta llamadas.</p>
+          <p class="ayuda"><b>Aviso honesto:</b> la subida la haces tú en kdp.amazon.com: Muse no puede entrar en KDP.</p>
+          <button class="btn-dorado" id="btn-pack-kdp">📦 Preparar para KDP</button>
+          <div id="pack-kdp-zona"></div>
+        </div>
+
         <div class="panel">
           <h3 style="margin-top:0">📋 Copiar para otra Máquina</h3>
           <p class="suave">Un toque y te llevas este libro entero en un texto ordenado con etiquetas, para pegarlo en otra Máquina de escribir y que ella lo coloque sola en sus sitios. Sin IA: 0 tokens.</p>
@@ -1104,6 +1147,24 @@
 
     </main>
 
+    <!-- Panel lateral del motor: cuadro de mandos en vivo (n_gen, tg, tg_3s) -->
+    <aside id="panel-motor-lat" aria-label="Actividad del motor en vivo">
+      <div class="pm-cab">
+        <h3>📊 Motor en vivo</h3>
+        <button type="button" class="btn-pequeno" id="pm-cerrar">Cerrar</button>
+      </div>
+      <p class="pm-ayuda">Como los registros DEBUG de Bionic, pero en un lateral: sale del streaming que ya llega. Sin llamadas extra: 0 tokens.</p>
+      <div class="pm-fila"><span>Modelo</span><b id="pm-modelo">—</b></div>
+      <div class="pm-fila"><span>Estado</span><b id="pm-estado">sin comprobar</b></div>
+      <div class="pm-fila"><span>Tokens · n_gen</span><b id="pm-tokens">0</b></div>
+      <div class="pm-fila"><span>Velocidad · tg</span><b id="pm-tg">—</b></div>
+      <div class="pm-fila"><span>Últimos 3 s · tg_3s</span><b id="pm-tg3">—</b></div>
+      <div class="pm-fila"><span>Palabras</span><b id="pm-palabras">0</b></div>
+      <div class="pm-fila"><span>Segundos en la pieza</span><b id="pm-segs">0 s</b></div>
+      <p class="pm-nota" id="pm-nota">Sin generación en curso: aquí se verá el resumen de la última pieza.</p>
+    </aside>
+    <button type="button" id="btn-motor-lat" class="oculto">📊 Motor</button>
+
     <!-- Barra de progreso fija -->
     <div id="barra-progreso" class="oculto">
       <div class="dentro">
@@ -1204,7 +1265,7 @@ function subgenerosDisponibles(generosMarcados){
    del estado, que se usa únicamente si el archivo no está disponible
    o el permiso ha caducado. localStorage solo se lee una vez, para
    migrar sin pérdida lo guardado por la versión anterior de la copia. */
-var CLAVE = "maquina-iris-casa-v1"; /* clave propia de ESTA copia en localStorage: nunca lee la de casa */
+var CLAVE = "maquina-iris-casa-v1"; /* clave antigua en localStorage: solo migración */
 var IDB_NOMBRE = "maquina-iris-casa";
 var IDB_TIENDA = "datos";
 var memoriaTemporal = null; /* último recurso si todo lo demás falla */
@@ -1448,6 +1509,7 @@ function normalizarLibro(l){
   if (typeof l.coverPrompt !== "string") l.coverPrompt = "";
   if (typeof l.sinopsis !== "string") l.sinopsis = "";
   if (typeof l.estadoLibro !== "string") l.estadoLibro = "En curso";
+  if (!("packKdp" in l)) l.packKdp = null;
   if (typeof l.ultimoRevisado !== "string") l.ultimoRevisado = "";
   if (typeof l.veredictoFinal !== "string") l.veredictoFinal = "";
   if (typeof l.idioma !== "string") l.idioma = "es";
@@ -1580,8 +1642,14 @@ function libroActual(){
 
 /* ================= Navegación: una cosa por pantalla ================= */
 var PANTALLAS = ["inicio", "motor", "crear", "saga-crear", "saga-ver", "cola", "libro", "paso", "capitulos", "capitulo", "revision", "exportar", "honestidad", "voz", "guia", "subir", "terminados", "pegar", "vivo"];
+/* Pantallas de trabajo: en ellas se ve el panel lateral del motor
+   (docked en pantalla ancha; con botón «📊 Motor» en estrecha). */
+var PANTALLAS_TRABAJO = ["paso", "capitulos", "capitulo", "revision", "cola", "saga-ver", "libro"];
 function ir(pantalla){
   PANTALLAS.forEach(function(p){ $("scr-" + p).classList.toggle("oculto", p !== pantalla); });
+  document.body.classList.toggle("en-trabajo", PANTALLAS_TRABAJO.indexOf(pantalla) >= 0);
+  var bml = $("btn-motor-lat");
+  if (bml) bml.classList.toggle("oculto", PANTALLAS_TRABAJO.indexOf(pantalla) < 0);
   window.scrollTo(0, 0);
   if (pantalla === "inicio") dibujarInicio();
   if (pantalla === "libro") dibujarLibro();
@@ -1919,6 +1987,127 @@ function registroVivoTerminar(){
     el.textContent = "";
   });
 }
+
+/* ================= Panel lateral del motor =================
+   El «cuadro de mandos» numérico de la generación, estilo los
+   registros DEBUG de Bionic («slot print_timing | n_gen = 398,
+   tg = 4.37 t/s, tg_3s = 4.48 t/s»): tokens generados (n_gen),
+   velocidad media desde el primer fragmento (tg), velocidad de
+   los últimos 3 segundos (tg_3s), palabras y segundos de la pieza,
+   con el modelo en uso y su estado. Todo sale del streaming que
+   YA llega a leerRespuestaStreaming (cada fragmento SSE ≈ 1 token;
+   si la respuesta trae «usage» al final, el conteo se corrige con
+   el dato real). Ninguna llamada extra: 0 tokens.
+   En pantallas anchas el lateral va fijo a la derecha en las
+   pantallas de trabajo; en estrecha se abre con «📊 Motor».
+   El registro en vivo sigue siendo el relato con horas; esto es
+   solo el cuadro de números. */
+var motorVivo = { activo: false, modelo: "", inicioPeticion: 0, inicioGen: 0, tokens: 0, marcas: [], palabras: 0, ultimo: null, intervalo: null };
+function motorVivoIniciar(modelo){
+  motorVivo.activo = true;
+  motorVivo.modelo = modelo || "";
+  motorVivo.inicioPeticion = Date.now();
+  motorVivo.inicioGen = 0;
+  motorVivo.tokens = 0;
+  motorVivo.marcas = [];
+  motorVivo.palabras = 0;
+  motorVivoPintar();
+}
+function motorVivoFragmento(acumulado){
+  if (!motorVivo.activo) return;
+  var ahora = Date.now();
+  if (!motorVivo.inicioGen) motorVivo.inicioGen = ahora;
+  motorVivo.tokens++;
+  motorVivo.marcas.push(ahora);
+  if (motorVivo.marcas.length > 6000) motorVivo.marcas.splice(0, motorVivo.marcas.length - 6000);
+  if (typeof acumulado === "string") motorVivo.palabras = palabras(acumulado);
+}
+function motorVivoUsage(n){
+  /* El total real que manda el servidor al final manda sobre el
+     conteo de fragmentos. */
+  if (typeof n === "number" && n > 0) motorVivo.tokens = n;
+}
+function motorVivoTerminar(){
+  if (!motorVivo.activo) return;
+  motorVivo.activo = false;
+  var segsGen = motorVivo.inicioGen ? (Date.now() - motorVivo.inicioGen) / 1000 : 0;
+  motorVivo.ultimo = {
+    modelo: motorVivo.modelo,
+    tokens: motorVivo.tokens,
+    palabras: motorVivo.palabras,
+    segs: Math.max(0, Math.round((Date.now() - motorVivo.inicioPeticion) / 1000)),
+    tg: (segsGen > 0 && motorVivo.tokens) ? motorVivo.tokens / segsGen : null
+  };
+  motorVivoPintar();
+}
+function motorVivoPintar(){
+  var eModelo = document.getElementById("pm-modelo");
+  if (!eModelo) return;
+  var eEstado = document.getElementById("pm-estado");
+  var eTok = document.getElementById("pm-tokens");
+  var eTg = document.getElementById("pm-tg");
+  var eTg3 = document.getElementById("pm-tg3");
+  var ePal = document.getElementById("pm-palabras");
+  var eSeg = document.getElementById("pm-segs");
+  var eNota = document.getElementById("pm-nota");
+  var fmt = function(x){ return (x === null || typeof x === "undefined") ? "—" : (Math.round(x * 100) / 100).toString().replace(".", ",") + " t/s"; };
+  var ahora = Date.now();
+  if (motorVivo.activo){
+    var segs = Math.floor((ahora - motorVivo.inicioPeticion) / 1000);
+    var segsGen = motorVivo.inicioGen ? (ahora - motorVivo.inicioGen) / 1000 : 0;
+    var tg = (segsGen > 0.2 && motorVivo.tokens) ? motorVivo.tokens / segsGen : null;
+    var corte = ahora - 3000, n3 = 0;
+    while (motorVivo.marcas.length && motorVivo.marcas[0] < corte - 3000) motorVivo.marcas.shift();
+    for (var i = 0; i < motorVivo.marcas.length; i++) if (motorVivo.marcas[i] >= corte) n3++;
+    var tg3 = motorVivo.inicioGen ? n3 / 3 : null;
+    eModelo.textContent = motorVivo.modelo || "—";
+    eEstado.textContent = "generando";
+    eTok.textContent = motorVivo.tokens.toLocaleString("es-ES");
+    eTg.textContent = fmt(tg);
+    eTg3.textContent = fmt(tg3);
+    ePal.textContent = motorVivo.palabras.toLocaleString("es-ES");
+    eSeg.textContent = segs + " s";
+    eNota.textContent = "Generando ahora: cada fragmento que llega cuenta como un token; si Bionic manda el total real al final, el conteo se corrige solo.";
+    return;
+  }
+  var estadoTxt = (typeof modeloEstado !== "undefined" && modeloEstado === "cargando") ? "cargando"
+    : (window.__parar || window.__pararCola) ? "en pausa"
+    : (typeof modeloEstado !== "undefined" && modeloEstado === "listo") ? "listo"
+    : (typeof modeloEstado !== "undefined" && modeloEstado === "sin-conexion") ? "sin conexión"
+    : "sin comprobar";
+  eModelo.textContent = (motorVivo.ultimo && motorVivo.ultimo.modelo) || (typeof estado !== "undefined" && estado.motor && estado.motor.modelo) || "—";
+  eEstado.textContent = estadoTxt;
+  if (motorVivo.ultimo){
+    eTok.textContent = motorVivo.ultimo.tokens.toLocaleString("es-ES");
+    eTg.textContent = fmt(motorVivo.ultimo.tg);
+    eTg3.textContent = "—";
+    ePal.textContent = motorVivo.ultimo.palabras.toLocaleString("es-ES");
+    eSeg.textContent = motorVivo.ultimo.segs + " s";
+    eNota.textContent = "Última pieza: " + motorVivo.ultimo.tokens.toLocaleString("es-ES") + " tokens en " + motorVivo.ultimo.segs + " s. Al generar la siguiente, el cuadro se pone en vivo.";
+  } else {
+    eTok.textContent = "0";
+    eTg.textContent = "—";
+    eTg3.textContent = "—";
+    ePal.textContent = "0";
+    eSeg.textContent = "0 s";
+    eNota.textContent = "Sin generación en curso: aquí se verá el resumen de la última pieza.";
+  }
+}
+function crearPanelMotorLateral(){
+  var btn = $("btn-motor-lat");
+  if (btn) btn.addEventListener("click", function(){
+    var p = $("panel-motor-lat");
+    if (p) p.classList.toggle("abierto");
+  });
+  var cerrar = $("pm-cerrar");
+  if (cerrar) cerrar.addEventListener("click", function(){
+    var p = $("panel-motor-lat");
+    if (p) p.classList.remove("abierto");
+  });
+  if (!motorVivo.intervalo) motorVivo.intervalo = setInterval(motorVivoPintar, 500);
+  motorVivoPintar();
+}
+
 /* Crea un panel de registro en cada pantalla de trabajo. Todos los
    paneles enseñan lo mismo (las mismas líneas y la misma línea
    viva): son espejos de un único registro guardado. */
@@ -2096,6 +2285,8 @@ async function leerRespuestaStreaming(resp, inicioMs){
     var datosJ = await resp.json();
     var textoJ = datosJ && datosJ.choices && datosJ.choices[0] && datosJ.choices[0].message ? datosJ.choices[0].message.content : "";
     if (textoJ) registroVivoActualizar(String(textoJ));
+    if (datosJ && datosJ.usage && typeof datosJ.usage.completion_tokens === "number") motorVivoUsage(datosJ.usage.completion_tokens);
+    if (textoJ && motorVivo.activo) motorVivo.palabras = palabras(String(textoJ));
     return String(textoJ || "");
   }
   var reader = resp.body.getReader();
@@ -2112,6 +2303,7 @@ async function leerRespuestaStreaming(resp, inicioMs){
     if (!datosTxt || datosTxt === "[DONE]") return;
     try {
       var j = JSON.parse(datosTxt);
+      if (j && j.usage && typeof j.usage.completion_tokens === "number") motorVivoUsage(j.usage.completion_tokens);
       var choice = j && j.choices && j.choices[0] ? j.choices[0] : null;
       var delta = "";
       if (choice){
@@ -2119,7 +2311,7 @@ async function leerRespuestaStreaming(resp, inicioMs){
         else if (choice.message && typeof choice.message.content === "string") delta = choice.message.content;
         else if (typeof choice.text === "string") delta = choice.text;
       }
-      if (delta){ acumulado += delta; registroVivoActualizar(acumulado); }
+      if (delta){ acumulado += delta; registroVivoActualizar(acumulado); motorVivoFragmento(acumulado); }
     } catch (e) { /* línea parcial o de control: se ignora */ }
   }
   while (true){
@@ -2170,7 +2362,7 @@ async function leerRespuestaStreaming(resp, inicioMs){
 /* Una petición completa a un modelo, con su límite para las
    cabeceras: si en 180 s no llega ni la respuesta inicial, el
    AbortController la corta y sale un error de tiempo límite. */
-async function peticionLM(base, modelo, mensajes, maxTokens, inicioMs){
+async function peticionLMReal(base, modelo, mensajes, maxTokens, inicioMs){
   var lim = limitesLM();
   var ctrl = new AbortController();
   var yaLlego = false;
@@ -2224,6 +2416,14 @@ async function peticionLM(base, modelo, mensajes, maxTokens, inicioMs){
      recibidas: el modelo está generando o en ello), no desde que
      se hizo la petición: la espera de carga queda fuera del corte. */
   return await leerRespuestaStreaming(resp, Date.now());
+}
+/* Envoltorio de la petición: alimenta el panel lateral del motor
+   (tokens, velocidad, palabras) con el streaming que ya llega, y
+   guarda el resumen de la pieza al terminar, salga bien o mal. */
+async function peticionLM(base, modelo, mensajes, maxTokens, inicioMs){
+  motorVivoIniciar(modelo);
+  try { return await peticionLMReal(base, modelo, mensajes, maxTokens, inicioMs); }
+  finally { motorVivoTerminar(); }
 }
 async function chatLM(mensajes, maxTokens, opciones){
   opciones = opciones || {};
@@ -2377,11 +2577,29 @@ function botonEliminarLibro(libro, alTerminar){
 function librosTerminadosPropios(){
   return estado.libros.filter(function(l){ return l.estadoLibro === "Listo para KDP" || l.estadoLibro === "Publicado"; });
 }
+function librosEnCurso(){
+  return estado.libros.filter(function(l){ return l.estadoLibro !== "Listo para KDP" && l.estadoLibro !== "Publicado"; });
+}
+/* Clasifica un libro recién leído de un archivo de importación:
+   completo = tiene capítulos y TODOS traen texto; terminado =
+   completo, o el archivo ya lo marca «Listo para KDP»/«Publicado»
+   (ese estado manda). «sinRevisar»: terminado sin ninguna nota
+   Lector 0 en sus capítulos (la revisión que traiga —notas por
+   capítulo o estadoRevision— se respeta tal cual: entra revisado). */
+function clasificarImportado(l){
+  var caps = l.capitulos || [];
+  var completo = caps.length > 0 && caps.every(function(c){ return palabras(c.texto) > 0; });
+  var estadoTraido = (l.estadoLibro === "Listo para KDP" || l.estadoLibro === "Publicado") ? l.estadoLibro : "";
+  var terminado = completo || !!estadoTraido;
+  var sinRevisar = terminado && !caps.some(function(c){ return typeof c.nota === "number"; });
+  return { completo: completo, terminado: terminado, sinRevisar: sinRevisar,
+           estadoFinal: estadoTraido || (terminado ? "Listo para KDP" : "En curso") };
+}
 function aplicarPlegados(){
   var ui = uiDe(estado);
   estado.ui = ui;
   var tituloCurso = $("titulo-en-curso");
-  if (tituloCurso) tituloCurso.textContent = "Mis libros en curso (" + estado.libros.length + ")";
+  if (tituloCurso) tituloCurso.textContent = "Mis libros en curso (" + librosEnCurso().length + ")";
   var bloqueCurso = $("bloque-en-curso");
   if (bloqueCurso) bloqueCurso.classList.toggle("oculto", !!ui.enCursoPlegado);
   var btnCurso = $("btn-plegar-curso");
@@ -2413,6 +2631,7 @@ function dibujarTerminadosInicio(){
     div.innerHTML = (l.portada ? '<img class="portada-mini" src="' + l.portada + '" alt="Portada de «' + esc(l.titulo || "Sin título") + '»" />' : "") +
       '<p class="titulo-libro">' + esc(l.titulo || "Sin título") + "</p>" +
       '<span class="etiqueta">' + esc(l.estadoLibro) + "</span>" +
+      (m.notaMedia === null ? '<span class="etiqueta">sin revisar</span>' : "") +
       (m.notaMedia !== null ? '<span class="etiqueta">Nota ' + (Math.round(m.notaMedia * 100) / 100).toString().replace(".", ",") + "/5</span>" : "") +
       (m.olorMedio !== null ? '<span class="etiqueta">Olor ' + Math.round(m.olorMedio) + "/100</span>" : "") +
       '<div class="hueco"></div>' +
@@ -2440,7 +2659,7 @@ function dibujarInicio(){
   var zona = $("lista-libros");
   zona.innerHTML = "";
   $("sin-libros").style.display = estado.libros.length ? "none" : "block";
-  estado.libros.forEach(function(libro){
+  librosEnCurso().forEach(function(libro){
     var totalPalabras = libro.capitulos.reduce(function(s, c){ return s + palabras(c.texto); }, 0);
     var conTexto = libro.capitulos.filter(function(c){ return palabras(c.texto) > 0; }).length;
     var notas = libro.capitulos.filter(function(c){ return typeof c.nota === "number"; });
@@ -3048,6 +3267,7 @@ function dibujarLibro(){
   dibujarPanelSagaLibro(libro);
   $("prompt-caratula").value = libro.coverPrompt || "";
   $("sinopsis-libro").value = libro.sinopsis || "";
+  dibujarPackKdp();
   dibujarZonaTraduccion(libro);
   var zona = $("portada-zona");
   zona.innerHTML = libro.portada
@@ -3305,13 +3525,12 @@ function encargoCapitulo(libro, indice){
     "\n\n" + resumenAnterior(libro, indice) +
     "\n\nTAREA: Escribe el capítulo " + (indice + 1) + " de " + libro.capitulos.length + ", el que toca según la escaleta.\n" +
     "Extensión: unas " + objetivoDe(libro) + " palabras (no te quedes corto: el capítulo debe quedar completo, con su escena entera y su gancho final).\n" +
-    "\n" + GUIA_POSITIVA + "\n" +
-    "Es decir: escribe el capítulo YA así, desde la primera frase —con algún detalle inútil pero verdadero de este mundo concreto, las voces de los personajes distinguibles sin acotación, alguna cifra fea y exacta si la escena la pide, y un cierre que termine donde termina, sin resumen ni postal—, no un texto correcto que luego haya que humanizar.\n" +
+    "Aplica desde la primera frase la guía anti IA que va en el sistema: detalle concreto, voces distinguibles sin acotación, cierre sin postal. Nada de texto correcto «para humanizar después».\n" +
     "FORMATO DE SALIDA, EXACTO:\nPrimera línea: TÍTULO: <título del capítulo>\nDespués, el texto del capítulo, sin comentarios ni explicaciones.";
 }
 function encargoRevision(libro, cap){
   var f = FORMATOS[libro.formato] || FORMATOS.novela;
-  return "Eres un lector cero cruel y honesto y un editor anti-IA. Tu trabajo: medir y reescribir un capítulo. El núcleo de tu criterio es la GUÍA ANTI IA de David, que va entera más abajo: ninguna señal por separado demuestra nada; lo que delata a la IA es la suma de muchas a la vez.\n\n" +
+  return "Tu trabajo: medir y reescribir un capítulo. Tu criterio es la GUÍA ANTI IA de David, entera más abajo: ninguna señal por separado demuestra nada; delata la suma de muchas a la vez.\n\n" +
     "CONTEXTO DEL LIBRO\n" + fichaLibro(libro) +
     "\n\nBIBLIA / CANON (el texto revisado debe respetarla):\n" + (libro.biblia || "(sin biblia)") +
     "\n\n" + VOZ_IRIS + "\n(Al medir el OLOR y al reescribir, juzga y corrige también con esta voz en la cabeza: que el capítulo suene a Iris sin pisar el género ni el canon.)" +
@@ -3322,8 +3541,8 @@ function encargoRevision(libro, cap){
     "\n\nQUÉ HACER, EN ESTE ORDEN\n" +
     "1) Pon NOTA al capítulo ORIGINAL como lector cero exigente: de 0 a 5, con un decimal si hace falta. Sé honesto: un 5 es casi imposible y un texto corriente ronda el 3.\n" +
     "2) CUENTA LAS SEÑALES: pasa las 14 señales de la guía, una a una, sobre el capítulo ORIGINAL y cuenta cuántas están presentes de verdad (no fuerces ninguna: si una señal solo aparece una vez y floja, no cuenta). El OLOR sale de ese conteo, con esta tabla: 0 señales → 0-7 · 1 → 8-14 · 2 → 15-21 · 3 → 22-28 · 4 → 29-35 · 5 → 36-42 · 6 → 43-49 · 7 → 50-56 · 8 → 57-64 · 9 → 65-71 · 10 → 72-78 · 11 → 79-85 · 12 → 86-92 · 13 → 93-96 · 14 → 97-100. Elige el número dentro del tramo según lo extendida que esté cada señal en el capítulo. En la línea SEÑALES escribe el conteo y CUÁLES son, con su nombre corto (por ejemplo: «4 de 14 — ritmo de metrónomo, conectores de manual, frases vacías, emociones con etiqueta»); si no hay ninguna, escribe «0 de 14 — ninguna».\n" +
-    "3) Aplica la PRUEBA DE LAS 5 PREGUNTAS al capítulo original: si sale SÍ, SÍ, SÍ, NO, NO, el capítulo huele aunque la nota sea buena, y la reescritura debe mover esas respuestas.\n" +
-    "4) Reescribe el capítulo entero aplicando la GUÍA DE REESCRITURA EN 8 PASOS EN ESE ORDEN (1 ritmo, 2 conectores —borra el 80 %—, 3 frases vacías por nombre/cifra/fecha o fuera, 4 listas de tres desmontadas, 5 etiquetas convertidas en gestos u objetos, 6 voz propia por personaje —muletilla, corte de frase y tema recurrente—, 7 una opinión clara o una duda real, 8 cierre de postal cortado), corrigiendo además lo flojo como lector cero. Conserva la historia, los personajes y los hechos del canon. No lo acortes sin motivo: debe quedar cerca de " + objetivoDe(libro) + " palabras y nunca por debajo de " + f.minimo + ". Y respeta el «lo que no hay que hacer» de la guía: NUNCA metas faltas de ortografía ni frases mal hechas a propósito, nunca cambies palabras por sinónimos raros y nunca suavices lo incómodo.\n\n" +
+    "3) Aplica la PRUEBA DE LAS 5 PREGUNTAS al capítulo original: si sale el patrón de olor, la reescritura debe mover esas respuestas.\n" +
+    "4) Reescribe el capítulo entero aplicando la GUÍA DE REESCRITURA EN 8 PASOS de arriba, en ese orden, y corrigiendo además lo flojo como lector cero (el «lo que no hay que hacer» va al final de esa misma guía). Conserva la historia, los personajes y los hechos del canon. No lo acortes sin motivo: debe quedar cerca de " + objetivoDe(libro) + " palabras y nunca por debajo de " + f.minimo + ".\n\n" +
     "FORMATO DE SALIDA, EXACTO Y SIN NADA MÁS:\n" +
     "NOTA: <número>/5\n" +
     "OLOR: <número>/100\n" +
@@ -3553,6 +3772,18 @@ function ritmoDeLibro(libro){
   if (libro.ritmo === "capitulo" || libro.ritmo === "todos") return libro.ritmo;
   return libro.todosDeGolpe === false ? "capitulo" : "todos";
 }
+/* Actualización ligera entre piezas al escribir todos los capítulos
+   de golpe: solo el resumen de arriba. La lista entera se redibuja
+   al terminar el trabajo, no entre capítulo y capítulo (redibujarla
+   costaba recorrer todos los textos y reconstruir 30 filas en cada
+   pieza, y eso retrasaba la petición siguiente). */
+function actualizarCapsResumen(libro){
+  var f = FORMATOS[libro.formato] || FORMATOS.novela;
+  var conTexto = libro.capitulos.filter(function(c){ return palabras(c.texto) > 0; }).length;
+  var z = $("caps-resumen");
+  if (z) z.textContent = conTexto + " de " + libro.capitulos.length + " capítulos escritos · objetivo " +
+    f.objetivo.toLocaleString("es-ES") + " palabras por capítulo (mínimo " + f.minimo.toLocaleString("es-ES") + ").";
+}
 function dibujarCapitulos(){
   var libro = libroActual(); if (!libro) return;
   var f = FORMATOS[libro.formato] || FORMATOS.novela;
@@ -3732,7 +3963,7 @@ $("btn-escribir-todos").addEventListener("click", async function(){
       fallo = e.message;
       break;
     }
-    dibujarCapitulos();
+    actualizarCapsResumen(libro);
   }
   limpiarTrabajoEnMarcha("escribir");
   progresoFin();
@@ -4103,6 +4334,7 @@ async function zipLeer(blob){
 function libroAJson(libro){
   return {
     titulo: libro.titulo || "",
+    estadoLibro: libro.estadoLibro || "En curso",
     autor: libro.autor || "",
     formato: libro.formato || "novela",
     genero: (libro.generos || []).join(", "),
@@ -4215,6 +4447,7 @@ function jsonALibro(obj){
     biblia: obj.biblia || obj.canon || "",
     escaleta: obj.escaleta || obj.outline || "",
     capitulos: caps,
+    estadoLibro: (obj.estadoLibro === "Listo para KDP" || obj.estadoLibro === "Publicado") ? obj.estadoLibro : "En curso",
     portada: (typeof obj.portada === "string" && obj.portada.indexOf("data:image") === 0) ? obj.portada : "",
     creado: hoy()
   };
@@ -4406,32 +4639,54 @@ $("archivo-importar").addEventListener("change", async function(){
     }
     var titulosExisten = {};
     estado.libros.forEach(function(l){ titulosExisten[String(l.titulo || "").trim().toLowerCase()] = true; });
-    var repetidos = nuevos.filter(function(l){ return titulosExisten[String(l.titulo || "").trim().toLowerCase()]; });
-    var limpios = nuevos.filter(function(l){ return !titulosExisten[String(l.titulo || "").trim().toLowerCase()]; });
-    var terminar = function(importarRepetidos){
-      var aImportar = limpios.slice();
-      if (importarRepetidos){
-        repetidos.forEach(function(l){
-          l.titulo = (l.titulo || "Sin título") + " (copia importada)";
-          aImportar.push(l);
-        });
-      }
+    /* Inventario previo a importar: cada libro entra con su
+       destino calculado de lo que trae (ver clasificarImportado).
+       Los terminados NO caen en «Mis libros en curso»: van a
+       «★ Libros terminados», con su portada, su nota/olor si los
+       trae y su EPUB descargable; los incompletos, a «En curso».
+       El aviso de duplicados funciona igual para ambos grupos. */
+    var clasificados = nuevos.map(function(l){
+      return { libro: l, clase: clasificarImportado(l), yaExiste: !!titulosExisten[String(l.titulo || "").trim().toLowerCase()] };
+    });
+    var hayRepetidos = clasificados.some(function(c){ return c.yaExiste; });
+    var terminar = function(modo){
+      /* modo "nuevos": sin los repetidos · "todos": también los
+         repetidos, con «(copia importada)» en el título. */
+      var aImportar = [];
+      clasificados.forEach(function(c){
+        if (c.yaExiste && modo !== "todos") return;
+        if (c.yaExiste) c.libro.titulo = (c.libro.titulo || "Sin título") + " (copia importada)";
+        c.libro.estadoLibro = c.clase.estadoFinal;
+        aImportar.push(c.libro);
+      });
       aImportar.forEach(normalizarLibro);
       aImportar.reverse().forEach(function(l){ estado.libros.unshift(l); });
       guardarEstado();
       dibujarInicio();
-      if (aImportar.length) aviso(zona, "ok", "<p>Importados " + aImportar.length + " libro(s). Ya están en «Mis libros».</p>");
-      else aviso(zona, "info", "<p>No se ha importado nada.</p>");
+      if (aImportar.length){
+        var nTerm = aImportar.filter(function(l){ return l.estadoLibro === "Listo para KDP" || l.estadoLibro === "Publicado"; }).length;
+        aviso(zona, "ok", "<p>Importados " + aImportar.length + " libro(s): " + nTerm + " a «★ Libros terminados» y " + (aImportar.length - nTerm) + " a «Mis libros en curso».</p>");
+      } else aviso(zona, "info", "<p>No se ha importado nada.</p>");
     };
-    if (repetidos.length){
-      mostrarModal("Hay títulos repetidos",
-        "Estos libros ya existen en esta copia: <b>" + repetidos.map(function(l){ return esc(l.titulo || "Sin título"); }).join(", ") + "</b>.<br><br>¿Los importo también, con «(copia importada)» en el título, o los salto?",
+    var filasInv = clasificados.map(function(c){
+      var etq = c.clase.terminado ? ("★ Terminado" + (c.clase.sinRevisar ? " (sin revisar)" : "")) : "En curso";
+      return "• «" + esc(c.libro.titulo || "Sin título") + "» → <b>" + etq + "</b>" + (c.yaExiste ? " · ya existe en esta copia" : "");
+    }).join("<br>");
+    if (hayRepetidos){
+      mostrarModal("Importar libros",
+        "Esto trae el archivo:<br><br>" + filasInv + "<br><br>Algunos títulos ya existen en esta copia. ¿Importo solo los nuevos, o también los repetidos con «(copia importada)» en el título?",
         [
-          { texto: "Saltar los repetidos", clase: "", accion: function(){ terminar(false); } },
-          { texto: "Importarlos como copia", clase: "btn-dorado", accion: function(){ terminar(true); } }
+          { texto: "Cancelar", clase: "" },
+          { texto: "Importar solo los nuevos", clase: "btn-dorado", accion: function(){ terminar("nuevos"); } },
+          { texto: "Importarlos todos como copia", clase: "", accion: function(){ terminar("todos"); } }
         ]);
     } else {
-      terminar(false);
+      mostrarModal("Importar libros",
+        "Esto trae el archivo:<br><br>" + filasInv + "<br><br>Los terminados irán directos a «★ Libros terminados», con su portada, su nota y su EPUB descargable.",
+        [
+          { texto: "Cancelar", clase: "" },
+          { texto: "Importar", clase: "btn-dorado", accion: function(){ terminar("nuevos"); } }
+        ]);
     }
   } catch (e) {
     aviso(zona, "mal", "<p>No se ha podido importar: " + esc(e.message) + "</p>");
@@ -4851,6 +5106,7 @@ function dibujarTerminados(){
     div.innerHTML = (l.portada ? '<img class="portada-mini" src="' + l.portada + '" alt="Portada de «' + esc(l.titulo || "Sin título") + '»" />' : '<p class="suave">Sin carátula todavía: prepárala con el pack de abajo y súbela en la ficha del libro.</p>') +
       '<p class="titulo-libro">' + esc(l.titulo || "Sin título") + "</p>" +
       '<span class="etiqueta">' + esc(l.estadoLibro) + '</span>' +
+      (m.notaMedia === null ? '<span class="etiqueta">sin revisar</span>' : "") +
       (m.notaMedia !== null ? '<span class="etiqueta">Nota ' + (Math.round(m.notaMedia * 100) / 100).toString().replace(".", ",") + "/5</span>" : "") +
       (m.olorMedio !== null ? '<span class="etiqueta">Olor ' + Math.round(m.olorMedio) + "/100</span>" : "") +
       '<div class="hueco"></div>';
@@ -4885,6 +5141,138 @@ function dibujarTerminados(){
   });
 }
 $("btn-ir-terminados").addEventListener("click", function(){ dibujarTerminados(); ir("terminados"); });
+
+
+/* ================= Pack KDP del libro terminado =================
+   En la ficha de cada libro terminado: el EPUB listo para Kindle
+   (el de siempre: carátula dentro, índice numerado, un archivo
+   por capítulo, metadatos con título y autores) y la ficha de
+   KDP campo a campo, cada campo con su «Copiar»: título, autores
+   «Iris Alcázar & David Fernández Espés», descripción con gancho
+   y sin spoilers desde la sinopsis/biblia guardadas, 7 palabras
+   clave y 2 categorías derivadas del género del libro, idioma
+   «Español» y los recordatorios fijos. El pack se genera UNA vez
+   y queda guardado con el libro (libro.packKdp); si el libro
+   cambia, el botón «↻ Rehacer pack» lo regenera. 0 tokens: todo
+   se monta en local desde los datos guardados. */
+var AUTORES_KDP = "Iris Alcázar & David Fernández Espés";
+var CATEGORIAS_KDP = {
+  "Comedia": ["Libros › Literatura y ficción › Humor y sátira", "Libros › Literatura y ficción › Ficción contemporánea"],
+  "Romance": ["Libros › Literatura y ficción › Romance", "Libros › Literatura y ficción › Ficción contemporánea"],
+  "Fantasía": ["Libros › Ciencia ficción y fantasía › Fantasía", "Libros › Literatura y ficción › Ficción contemporánea"],
+  "Ciencia ficción": ["Libros › Ciencia ficción y fantasía › Ciencia ficción", "Libros › Literatura y ficción › Ficción contemporánea"],
+  "Terror": ["Libros › Literatura y ficción › Terror", "Libros › Literatura y ficción › Ficción contemporánea"],
+  "Misterio": ["Libros › Policíaca, negra y suspense › Misterio", "Libros › Policíaca, negra y suspense › Suspense"],
+  "Thriller": ["Libros › Policíaca, negra y suspense › Suspense", "Libros › Policíaca, negra y suspense › Misterio"],
+  "Histórica": ["Libros › Literatura y ficción › Ficción histórica", "Libros › Literatura y ficción › Ficción contemporánea"],
+  "Juvenil": ["Libros › Libros infantiles y juveniles › Literatura juvenil", "Libros › Literatura y ficción › Ficción contemporánea"]
+};
+function palabrasClaveKdp(libro){
+  var claves = [];
+  function mete(s){
+    s = String(s || "").trim().toLowerCase();
+    if (!s || s.length > 50) return;
+    if (claves.indexOf(s) < 0) claves.push(s);
+  }
+  (libro.subgeneros || []).forEach(function(s){ mete("novela de " + s); });
+  (libro.generos || []).forEach(function(g){ mete(g + " en español"); });
+  (libro.tematicas || []).forEach(mete);
+  ["novela en español", "ficción en español", "literatura española", "libros en español", "novela contemporánea", "ficción contemporánea", "lectura en español"].forEach(mete);
+  return claves.slice(0, 7);
+}
+function categoriasKdp(libro){
+  var generos = libro.generos || [];
+  for (var i = 0; i < generos.length; i++){
+    if (CATEGORIAS_KDP[generos[i]]) return CATEGORIAS_KDP[generos[i]].slice();
+  }
+  return ["Libros › Literatura y ficción", "Libros › Literatura y ficción › Ficción contemporánea"];
+}
+function generarPackKdp(libro){
+  if (!libro.autor) libro.autor = AUTORES_KDP;
+  var descripcion = (libro.sinopsis && String(libro.sinopsis).trim()) ? libro.sinopsis : sinopsisDeLibro(libro);
+  libro.packKdp = {
+    titulo: libro.titulo || "Sin título",
+    autores: AUTORES_KDP,
+    descripcion: descripcion,
+    palabrasClave: palabrasClaveKdp(libro),
+    categorias: categoriasKdp(libro),
+    idioma: "Español",
+    recordatorios: "Contenido IA: declarar que sí · DRM: desactivado · Territorios: todo el mundo",
+    generado: new Date().toLocaleString("es-ES")
+  };
+  guardarEstado();
+  dibujarPackKdp();
+}
+function dibujarPackKdp(){
+  var zona = $("pack-kdp-zona");
+  var btn = $("btn-pack-kdp");
+  if (!zona || !btn) return;
+  var libro = libroActual();
+  if (!libro){ zona.innerHTML = ""; return; }
+  var pack = libro.packKdp;
+  btn.textContent = pack ? "📦 Pack KDP" : "📦 Preparar para KDP";
+  zona.innerHTML = "";
+  if (!pack) return;
+  var campos = [
+    ["Título", pack.titulo],
+    ["Autores", pack.autores],
+    ["Descripción (para la ficha de Amazon)", pack.descripcion],
+    ["7 palabras clave (una por línea: cada una va en su casilla de KDP)", (pack.palabrasClave || []).join("\n")],
+    ["Categorías sugeridas (2)", (pack.categorias || []).join("\n")],
+    ["Idioma", pack.idioma],
+    ["Recordatorios al subir", pack.recordatorios]
+  ];
+  var pFecha = document.createElement("p");
+  pFecha.className = "ayuda";
+  pFecha.textContent = "Pack generado el " + pack.generado + " y guardado con el libro. Si el libro cambia, toca «↻ Rehacer pack».";
+  zona.appendChild(pFecha);
+  var bEpub = document.createElement("button");
+  bEpub.className = "btn-dorado";
+  bEpub.textContent = "⬇ Descargar EPUB para KDP";
+  bEpub.addEventListener("click", function(){
+    if (!libro.portada){
+      mostrarModal("Este libro no tiene carátula guardada",
+        "«" + esc(libro.titulo || "Sin título") + "» todavía no tiene portada: el EPUB saldría sin carátula. Prepárala con el «🎨 Prompt para la carátula» de arriba, genérala en tu IA de imágenes y súbela en esta ficha.",
+        [
+          { texto: "Descargar el EPUB sin carátula igualmente", clase: "btn-dorado", accion: function(){ descargarEpubDeVerdad(libro); } },
+          { texto: "Cancelar", clase: "" }
+        ]);
+      return;
+    }
+    descargarEpubDeVerdad(libro);
+  });
+  zona.appendChild(bEpub);
+  campos.forEach(function(par){
+    var div = document.createElement("div");
+    div.className = "kdp-campo";
+    var h = document.createElement("h4");
+    h.style.margin = "0 0 4px";
+    h.textContent = par[0];
+    div.appendChild(h);
+    var p = document.createElement("p");
+    p.style.whiteSpace = "pre-wrap";
+    p.textContent = par[1];
+    div.appendChild(p);
+    var b = document.createElement("button");
+    b.className = "btn-pequeno";
+    b.textContent = "📋 Copiar";
+    b.addEventListener("click", function(){ copiarTexto(par[1], b); });
+    div.appendChild(b);
+    zona.appendChild(div);
+  });
+  var hueco = document.createElement("div");
+  hueco.className = "hueco";
+  zona.appendChild(hueco);
+  var bRe = document.createElement("button");
+  bRe.textContent = "↻ Rehacer pack";
+  bRe.addEventListener("click", function(){ generarPackKdp(libro); });
+  zona.appendChild(bRe);
+}
+$("btn-pack-kdp").addEventListener("click", function(){
+  var libro = libroActual(); if (!libro) return;
+  if (libro.packKdp) dibujarPackKdp();
+  else generarPackKdp(libro);
+});
 
 /* ================= Vista en vivo ================= */
 var vivoTab = "personajes";
@@ -5963,6 +6351,19 @@ function dibujarCola(){
     zona.appendChild(div);
   });
 }
+/* Actualización ligera entre piezas de la cola: solo los
+   medidores (%, barra y «Libro X de Y»). La lista entera de la cola
+   se redibuja al cambiar de libro o al terminar, no entre capítulo
+   y capítulo: redibujarla en cada pieza recorría todos los libros
+   y retrasaba la petición siguiente. */
+function actualizarMedidoresCola(){
+  var cola = estado.colaContinuar;
+  if (!cola || !cola.librosIds.length) return;
+  var p = progresoCola();
+  var e1 = $("cola-pct"); if (e1) e1.textContent = p.pct + "%";
+  var e2 = $("cola-barra"); if (e2) e2.style.width = p.pct + "%";
+  var e3 = $("cola-libro-de"); if (e3) e3.textContent = p.terminada ? "✓ Cola terminada: " + p.total + " libro(s)" : "Libro " + p.actual + " de " + p.total;
+}
 var colaCorriendo = false;
 document.querySelectorAll('input[name="ritmo-cola"]').forEach(function(r){
   r.addEventListener("change", function(){
@@ -6069,7 +6470,7 @@ async function ejecutarCola(){
         if (e && e.timeoutAgotado) falloTimeout = e.message;
         break;
       }
-      dibujarCola();
+      actualizarMedidoresCola();
       if (cola.ritmo === "capitulo"){
         /* Ritmo «Capítulo a capítulo»: se para aquí, se enseña el
            capítulo escrito y se espera a que David toque «Seguir». */
@@ -6099,7 +6500,7 @@ async function ejecutarCola(){
           if (e2 && e2.timeoutAgotado){ falloTimeout = e2.message; falloGlobal = "«" + (libro.titulo || "Sin título") + "»: " + e2.message; break; }
           fallosRev++;
         }
-        dibujarCola();
+        actualizarMedidoresCola();
       }
       if (fallosRev && !window.__pararCola){
         aviso($("mensaje-cola"), "info", "<p>«" + esc(libro.titulo || "Sin título") + "»: " + fallosRev + " capítulo(s) no se han podido medir en esta pasada. La cola sigue con el siguiente libro; al tocar «Seguir» otro día, esos capítulos se reintentan (los ya medidos no se rehacen).</p>");
@@ -6408,6 +6809,7 @@ function comprobarReanudacionAutomatica(){
     iniciarCrear();
     iniciarSagaCrear();
     crearPanelesRegistro();
+    crearPanelMotorLateral();
     dibujarInicio();
     dibujarRetomar();
     dibujarArchivo();
