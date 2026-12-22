@@ -766,7 +766,7 @@
       <section id="scr-cola" class="oculto">
         <button class="btn-fantasma btn-pequeno volver" data-volver="inicio">← Volver</button>
         <h2>Continuar todo lo pendiente</h2>
-        <p>La cola, en su orden: coge todo lo pendiente de la biblioteca —los libros incompletos (capítulos sin texto por escribir) y los libros completos con la revisión Lector 0 + anti IA pendiente—. La copia escribe los capítulos que faltan de cada libro —<b>sin tocar los que ya tienen texto</b>— respetando su biblia, su canon y el capítulo anterior, con el tamaño +25 % de su formato, y revisa solo los capítulos aún sin medir. Si a un libro le falta personajes, biblia o escaleta, la cola <b>crea lo que falte</b> con tu LM Studio, lo guarda y sigue con sus capítulos; solo lo salta si esa creación falla, y lo anota en el registro en vivo. Al completar cada libro le prepara su pack de carátula + sinopsis en su ficha. Todo con tu LM Studio: deja esta pestaña abierta mientras trabaja.</p>
+        <p>La cola, en su orden: coge todo lo pendiente de la biblioteca —los libros incompletos (capítulos sin texto por escribir) y los libros completos con la revisión Lector 0 + anti IA pendiente—. La copia escribe los capítulos que faltan de cada libro —<b>sin tocar los que ya tienen texto</b>— respetando su biblia, su canon y el capítulo anterior, con el tamaño +25 % de su formato, y revisa solo los capítulos aún sin medir. Después pasa el Corrector profesional a los capítulos que aún no estén limpios (erratas, ortografía, puntuación, concordancias y repeticiones): sin Corrector limpio (4,5/5) el libro no cuenta como terminado. Si a un libro le falta personajes, biblia o escaleta, la cola <b>crea lo que falte</b> con tu LM Studio, lo guarda y sigue con sus capítulos; solo lo salta si esa creación falla, y lo anota en el registro en vivo. Al completar cada libro le prepara su pack de carátula + sinopsis en su ficha. Todo con tu LM Studio: deja esta pestaña abierta mientras trabaja.</p>
         <div class="panel">
           <h3 style="margin-top:0">Medidor de la cola</h3>
           <div class="medidor-numero" id="cola-pct">0%</div>
@@ -1037,6 +1037,8 @@
         <div id="rev-medidores"></div>
         <div class="hueco"></div>
         <button class="btn-granate" id="btn-revisar">Revisar el libro entero</button>
+        <p class="ayuda">Dos pasadas distintas: el <b>Lector 0</b> juzga como lector (gancho, ritmo, aburrimiento) y el <b>Corrector profesional</b> juzga como corrector (erratas, ortografía, puntuación, concordancias, palabras repetidas cerca y frases rotas) y <b>corrige el texto</b>. Un capítulo no está listo para KDP si su Corrector no queda limpio (4,5/5 o más), aunque el Lector 0 sea alto.</p>
+        <button class="btn-granate" id="btn-corrector">✏️ Pasada de Corrector profesional</button>
         <div id="rev-avisos"></div>
         <div id="rev-resultados"></div>
         <div id="rev-final-zona"></div>
@@ -2947,6 +2949,7 @@ function dibujarTerminadosInicio(){
       '<span class="etiqueta">' + esc(l.estadoLibro) + "</span>" +
       (m.notaMedia === null ? '<span class="etiqueta">sin revisar</span>' : "") +
       (m.notaMedia !== null ? '<span class="etiqueta">Nota ' + (Math.round(m.notaMedia * 100) / 100).toString().replace(".", ",") + "/5</span>" : "") +
+      (m.notaCMedia !== null && m.notaCMedia !== undefined ? '<span class="etiqueta">Corrector ' + (Math.round(m.notaCMedia * 100) / 100).toString().replace(".", ",") + "/5</span>" : "") +
       (m.olorMedio !== null ? '<span class="etiqueta">Olor ' + Math.round(m.olorMedio) + "/100</span>" : "") +
       '<div class="hueco"></div>' +
       '<button class="btn-dorado btn-abrir-term-inicio">Abrir el libro</button>';
@@ -3406,6 +3409,7 @@ function metricasLibro(libro){
   var conTexto = libro.capitulos.filter(function(c){ return palabras(c.texto) > 0; });
   var notas = libro.capitulos.filter(function(c){ return typeof c.nota === "number"; });
   var olores = libro.capitulos.filter(function(c){ return typeof c.olor === "number"; });
+  var notasC = libro.capitulos.filter(function(c){ return typeof c.notaC === "number"; });
   var notasA = libro.capitulos.filter(function(c){ return typeof c.notaAntes === "number"; });
   var oloresA = libro.capitulos.filter(function(c){ return typeof c.olorAntes === "number"; });
   var media = function(xs, k){ return xs.length ? xs.reduce(function(s, c){ return s + c[k]; }, 0) / xs.length : null; };
@@ -3421,6 +3425,7 @@ function metricasLibro(libro){
     conTexto: conTexto.length,
     pct: libro.capitulos.length ? Math.round(revisados / libro.capitulos.length * 100) : 0,
     notaMedia: media(notas, "nota"), olorMedio: media(olores, "olor"),
+    notaCMedia: media(notasC, "notaC"),
     notaAntes: media(notasA, "notaAntes"), olorAntes: media(oloresA, "olorAntes"),
     quitadas: quitadas, anadidas: anadidas,
     ultimo: libro.ultimoRevisado || ""
@@ -3466,6 +3471,11 @@ function puntoContinuacion(libro){
     return { tipo: "escribir", indice: sinTexto, texto: "Sigue por escribir el capítulo " + (sinTexto + 1) + " de " + total };
   }
   if (sinMedir >= 0) return { tipo: "revisar", indice: sinMedir, texto: "Sigue por la revisión: capítulo " + (sinMedir + 1) + " de " + total };
+  var sinCorrector = -1;
+  (libro.capitulos || []).forEach(function(c, i){
+    if (palabras(c.texto) > 0 && typeof c.nota === "number" && !correctorLimpio(c) && sinCorrector < 0) sinCorrector = i;
+  });
+  if (sinCorrector >= 0) return { tipo: "revisar", indice: sinCorrector, texto: "Sigue por el Corrector: capítulo " + (sinCorrector + 1) + " de " + total + " aún no está limpio" };
   if (total > 0) return { tipo: "terminado", indice: -1, texto: "Completo y revisado" };
   return { tipo: "preparar", indice: -1, texto: "Abre el libro y sigue por su primera fase" };
 }
@@ -3567,6 +3577,7 @@ function dibujarLibro(){
     '<div class="medidor-numero">' + m.pct + "%</div>" +
     '<p class="centro">Revisados ' + libro.capitulos.filter(function(c){ return typeof c.nota === "number"; }).length + " de " + libro.capitulos.length + " " + f.unidad + "</p>" +
     "<p>Nota Lector 0 media: <b>" + fmtNota(m.notaMedia) + "/5</b>" + (m.notaAntes !== null ? " (antes: " + fmtNota(m.notaAntes) + "/5)" : "") + "</p>" +
+    "<p>Nota Corrector media: <b>" + fmtNota(m.notaCMedia) + "/5</b> (limpio: 4,5 o más; sin Corrector limpio, el capítulo no está listo para KDP)</p>" +
     "<p>Olor a IA medio: <b>" + fmtOlor(m.olorMedio) + "/100</b>" + (m.olorAntes !== null ? " (antes: " + fmtOlor(m.olorAntes) + "/100)" : "") + "</p>" +
     "<p>Palabras quitadas en la revisión: <b>" + m.quitadas.toLocaleString("es-ES") + "</b> · añadidas: <b>" + m.anadidas.toLocaleString("es-ES") + "</b></p>" +
     "<p>Último revisado: <b>" + (m.ultimo || "todavía ninguno") + "</b></p>";
@@ -4123,6 +4134,7 @@ function dibujarCapitulos(){
     var datos = n ? n.toLocaleString("es-ES") + " palabras" : "sin escribir";
     if (typeof cap.nota === "number") datos += " · nota " + String(cap.nota).replace(".", ",") + "/5";
     if (typeof cap.olor === "number") datos += " · olor " + cap.olor + "/100";
+    if (typeof cap.notaC === "number") datos += " · corrector " + String(cap.notaC).replace(".", ",") + "/5" + (correctorLimpio(cap) ? " ✓ limpio" : " · NO limpio");
     if (n && n < f.minimo) datos += " · ¡por debajo del mínimo!";
     var b = document.createElement("button");
     b.className = "cap-fila";
@@ -4368,6 +4380,7 @@ function dibujarRevMedidores(libro){
   $("rev-medidores").innerHTML = '<div class="panel"><p style="margin:2px 0">Nota Lector 0 media: <b>' + fmtNota(m.notaMedia) + "/5</b>" +
     (m.notaAntes !== null ? " (antes: " + fmtNota(m.notaAntes) + "/5)" : "") +
     " · Olor a IA medio: <b>" + fmtOlor(m.olorMedio) + "/100</b>" +
+    " · Corrector medio: <b>" + fmtNota(m.notaCMedia) + "/5</b>" +
     (m.olorAntes !== null ? " (antes: " + fmtOlor(m.olorAntes) + "/100)" : "") + "</p>" +
     '<p style="margin:2px 0">Palabras quitadas: <b>' + m.quitadas.toLocaleString("es-ES") + "</b> · añadidas: <b>" + m.anadidas.toLocaleString("es-ES") + "</b> · Último revisado: <b>" + (m.ultimo || "todavía ninguno") + "</b></p></div>";
 }
@@ -4419,6 +4432,131 @@ async function pasadaRevision(libro, i, estricto){
   guardarEstado();
   return r;
 }
+/* ================= Pasada de Corrector profesional =================
+   Encargo de David (2026-12-21): una pasada NUEVA y SEPARADA del
+   Lector 0. El Lector 0 juzga como lector (gancho, ritmo,
+   aburrimiento); el Corrector juzga como corrector profesional:
+   erratas, ortografía, puntuación, concordancias, repeticiones de la
+   misma palabra en la misma frase o en el párrafo cercano, y frases
+   gramaticalmente rotas. Y no solo anota: CORRIGE el texto, como la
+   revisión. Cada capítulo guarda las dos notas por separado
+   (nota/olor del Lector 0 y notaC/fallosC del Corrector), y un
+   capítulo NO está listo para KDP si su Corrector no queda limpio
+   (notaC >= 4,5), aunque el Lector 0 sea alto. */
+var UMBRAL_CORRECTOR = 4.5;
+function correctorLimpio(cap){
+  return !!cap && typeof cap.notaC === "number" && cap.notaC >= UMBRAL_CORRECTOR;
+}
+function encargoCorrector(libro, cap){
+  return "Tu trabajo: corregir UN capítulo como corrector profesional de una editorial. NO juzgas la historia ni el ritmo (eso es el Lector 0): juzgas la corrección del texto.\n\n" +
+    "CONTEXTO DEL LIBRO\n" + fichaLibro(libro) +
+    "\n\nBIBLIA / CANON (no la contradigas al corregir):\n" + (libro.biblia || "(sin biblia)") +
+    "\n\nCAPÍTULO A CORREGIR: \u00ab" + (cap.titulo || "sin título") + "\u00bb\n" + cap.texto +
+    "\n\nQUÉ BUSCAR Y CORREGIR, EN ESTE ORDEN\n" +
+    "1) Erratas y ortografía según la norma culta del español (RAE): acentos, b/v, g/j, h, mayúsculas, palabras mal escritas.\n" +
+    "2) Puntuación: comas que faltan o sobran, puntos, rayas de diálogo bien abiertas y cerradas, signos de interrogación y exclamación completos (¡! ¿?).\n" +
+    "3) Concordancias: género y número entre sujeto, verbo, adjetivos y pronombres; tiempos verbales que no salten sin motivo.\n" +
+    "4) Repeticiones: la misma palabra (o su familia) repetida en la misma frase o en el párrafo cercano; sustitúyela o reordena sin cambiar el sentido.\n" +
+    "5) Frases rotas: oraciones que no se sostienen, que quedan cojas, sin verbo o con la sintaxis torcida; reescríbelas mínimas para que se entiendan, conservando la voz del narrador y de los personajes.\n" +
+    "\nREGLAS DURAS: no cambies la historia, ni los hechos, ni los nombres, ni el estilo ni las voces; no añadas ni quites escenas; no acortes el capítulo (debe quedar con prácticamente las mismas palabras); si una frase está bien, no la toques.\n\n" +
+    "FORMATO DE SALIDA, EXACTO Y SIN NADA MÁS:\n" +
+    "NOTA_CORRECTOR: <número>/5 (la limpieza del capítulo YA CORREGIDO: 5 = ni una falta; 4,5 = limpio, listo para KDP; por debajo, aún queda suciedad)\n" +
+    "FALLOS: <número de fallos encontrados y corregidos>\n" +
+    "DETALLE: <los tipos de fallo corregidos, en una línea breve; si no había ninguno: ninguno>\n" +
+    "=== CAPÍTULO CORREGIDO ===\n" +
+    "<el capítulo corregido entero>\n" +
+    "=== FIN ===";
+}
+function parsearCorrector(respuesta){
+  if (!respuesta) return null;
+  var mNota = respuesta.match(/NOTA_CORRECTOR:\s*(\d+(?:[.,]\d+)?)\s*\/\s*5/i);
+  var mFallos = respuesta.match(/FALLOS:\s*(\d+)/i);
+  var mDet = respuesta.match(/DETALLE:\s*(.+)/i);
+  var ini = respuesta.indexOf("=== CAPÍTULO CORREGIDO ===");
+  var fin = respuesta.lastIndexOf("=== FIN ===");
+  if (!mNota || ini < 0 || fin <= ini) return null;
+  var texto = respuesta.slice(ini + "=== CAPÍTULO CORREGIDO ===".length, fin).trim();
+  if (!texto) return null;
+  return {
+    notaC: Math.max(0, Math.min(5, parseFloat(mNota[1].replace(",", ".")))),
+    fallosC: mFallos ? parseInt(mFallos[1], 10) : 0,
+    detalleC: mDet ? mDet[1].trim().replace(/\s+/g, " ") : "",
+    texto: texto
+  };
+}
+async function pasadaCorrector(libro, i){
+  var cap = libro.capitulos[i];
+  var maxTok = Math.min(8192, Math.max(2048, Math.round(palabras(cap.texto) * 1.7)));
+  var respuesta = await chatLM([
+    { role: "system", content: "Eres un corrector profesional de editorial, minucioso y fiel al texto. Obedece el formato de salida al pie de la letra." },
+    { role: "user", content: encargoCorrector(libro, cap) }
+  ], maxTok, {
+    pedir: "la corrección del capítulo " + (i + 1),
+    fin: function(textoFin, segsFin){ return "Corrección del capítulo " + (i + 1) + " recibida: " + palabras(textoFin).toLocaleString("es-ES") + " palabras en " + segsFin + " s"; }
+  });
+  var r = parsearCorrector(respuesta);
+  if (!r) throw new Error("la respuesta del Corrector no traía el formato cerrado (NOTA_CORRECTOR/marcadores)");
+  var antes = palabras(cap.texto);
+  var despues = palabras(r.texto);
+  if (despues < Math.round(antes * 0.8)) throw new Error("el Corrector devolvió un capítulo mucho más corto (" + despues + " palabras frente a " + antes + "): no lo guardo, el texto queda como estaba");
+  cap.texto = r.texto;
+  cap.notaC = r.notaC;
+  cap.fallosC = r.fallosC;
+  if (r.detalleC) cap.detalleC = r.detalleC;
+  registroAnadir("Corrector · capítulo " + (i + 1) + ": " + r.fallosC + " fallo(s) corregidos · nota del Corrector " + String(r.notaC).replace(".", ",") + "/5" + (correctorLimpio(cap) ? " · limpio ✓" : " · aún no limpio"));
+  guardarEstado();
+  return r;
+}
+$("btn-corrector").addEventListener("click", async function(){
+  var libro = libroActual(); if (!libro) return;
+  var pendientes = [];
+  libro.capitulos.forEach(function(c, i){ if (palabras(c.texto) > 0 && !correctorLimpio(c)) pendientes.push(i); });
+  if (!pendientes.length){
+    aviso($("rev-avisos"), "ok", "<p>El Corrector ya está limpio en todos los capítulos con texto de este libro (4,5/5 o más en cada uno). Nada que corregir.</p>");
+    return;
+  }
+  var btn = this;
+  btn.disabled = true;
+  window.__parar = false;
+  $("rev-resultados").innerHTML = "";
+  $("rev-avisos").innerHTML = "";
+  var hechosC = 0, fallosC2 = 0, motivoTimeoutC = "";
+  marcarTrabajoEnMarcha({ tipo: "corrector", libroId: libro.id, capitulo: pendientes[0], fase: "Corrector profesional" });
+  for (var k = 0; k < pendientes.length; k++){
+    if (pararProceso()) break;
+    var i = pendientes[k];
+    marcarTrabajoEnMarcha({ tipo: "corrector", libroId: libro.id, capitulo: i, fase: "Corrector profesional" });
+    var pct = hechosC / pendientes.length * 100;
+    $("rev-pct").textContent = Math.round(pct) + "%";
+    $("rev-barra").style.width = pct + "%";
+    $("rev-estado").textContent = "Corrector: capítulo " + (i + 1) + " de " + libro.capitulos.length + "\u2026";
+    progreso(pct, "Corrector " + (hechosC + 1) + " de " + pendientes.length);
+    try {
+      var rc = await pasadaCorrector(libro, i);
+      hechosC++;
+      var div = document.createElement("div");
+      div.className = "tarjeta";
+      div.innerHTML = "<b>Capítulo " + (i + 1) + "</b>: Corrector " + String(rc.notaC).replace(".", ",") + "/5 · " + rc.fallosC + " fallo(s) corregidos" + (rc.detalleC ? " (" + esc(rc.detalleC) + ")" : "") + (correctorLimpio(libro.capitulos[i]) ? " · <b>limpio ✓, listo para KDP</b>" : " · aún no limpio: otra pasada otro día puede terminarlo");
+      $("rev-resultados").appendChild(div);
+    } catch (e) {
+      fallosC2++;
+      if (e && e.timeoutAgotado){ motivoTimeoutC = e.message; break; }
+      var div2 = document.createElement("div");
+      div2.className = "tarjeta";
+      div2.innerHTML = "<b>Capítulo " + (i + 1) + "</b>: el Corrector no ha podido pasarlo (" + esc(e.message) + "). Queda pendiente.";
+      $("rev-resultados").appendChild(div2);
+    }
+    dibujarRevMedidores(libro);
+  }
+  $("rev-pct").textContent = "100%";
+  $("rev-barra").style.width = "100%";
+  $("rev-estado").textContent = motivoTimeoutC ? ("El Corrector se paró: " + motivoTimeoutC) : ("Corrector terminado: " + hechosC + " capítulo(s) corregidos" + (fallosC2 ? ", " + fallosC2 + " pendiente(s)" : "") + ".");
+  progreso(100, "Corrector terminado");
+  limpiarTrabajoEnMarcha("corrector");
+  dibujarRevMedidores(libro);
+  dibujarLibro();
+  btn.disabled = false;
+});
 /* Revisión final de la novela entera: la usan la pantalla de
    revisión y la cola de libros a medias. Devuelve el veredicto. */
 async function pedirVeredictoFinal(libro){
@@ -5424,6 +5562,7 @@ function dibujarTerminados(){
       '<span class="etiqueta">' + esc(l.estadoLibro) + '</span>' +
       (m.notaMedia === null ? '<span class="etiqueta">sin revisar</span>' : "") +
       (m.notaMedia !== null ? '<span class="etiqueta">Nota ' + (Math.round(m.notaMedia * 100) / 100).toString().replace(".", ",") + "/5</span>" : "") +
+      (m.notaCMedia !== null && m.notaCMedia !== undefined ? '<span class="etiqueta">Corrector ' + (Math.round(m.notaCMedia * 100) / 100).toString().replace(".", ",") + "/5</span>" : "") +
       (m.olorMedio !== null ? '<span class="etiqueta">Olor ' + Math.round(m.olorMedio) + "/100</span>" : "") +
       '<div class="hueco"></div>';
     var fila = document.createElement("div");
@@ -6542,11 +6681,12 @@ function fraseFaltaCandado(libro){
   return "falta " + nombre;
 }
 function libroColaHecho(l){
-  return !!l && l.capitulos.length > 0 && l.capitulos.every(function(c){ return palabras(c.texto) > 0 && typeof c.nota === "number"; });
+  return !!l && l.capitulos.length > 0 && l.capitulos.every(function(c){ return palabras(c.texto) > 0 && typeof c.nota === "number" && correctorLimpio(c); });
 }
-/* % de la cola: cada libro vale la mitad por escribirse entero y la
-   otra mitad por quedar medido en la revisión. Un libro borrado de la
-   biblioteca cuenta como saltado. */
+/* % de la cola: cada libro vale un tercio por escribirse entero,
+   otro por quedar medido en la revisión y otro por quedar limpio en
+   el Corrector. Un libro borrado de la biblioteca cuenta como
+   saltado. */
 function progresoCola(){
   var cola = estado.colaContinuar;
   if (!cola || !cola.librosIds.length) return { pct: 0, actual: 0, total: 0, terminada: true };
@@ -6558,7 +6698,8 @@ function progresoCola(){
       if (l.capitulos.length){
         var conTexto = l.capitulos.filter(function(c){ return palabras(c.texto) > 0; }).length;
         var medidos = l.capitulos.filter(function(c){ return typeof c.nota === "number"; }).length;
-        f = (conTexto + medidos) / (2 * l.capitulos.length);
+        var corregidos = l.capitulos.filter(function(c){ return correctorLimpio(c); }).length;
+        f = (conTexto + medidos + corregidos) / (3 * l.capitulos.length);
       }
     }
     suma += f;
@@ -6927,12 +7068,40 @@ async function ejecutarCola(){
       if (fallosRev && !window.__pararCola){
         aviso($("mensaje-cola"), "info", "<p>«" + esc(libro.titulo || "Sin título") + "»: " + fallosRev + " capítulo(s) no se han podido medir en esta pasada. La cola sigue con el siguiente libro; al tocar «Seguir» otro día, esos capítulos se reintentan (los ya medidos no se rehacen).</p>");
       }
+      /* 3 · Corrector profesional: corrige los capítulos que aún no
+         están limpios (sin notaC o por debajo de 4,5). Sin Corrector
+         limpio el libro no cuenta como hecho ni listo para KDP. */
+      if (!window.__pararCola){
+        var sinCorregir = [];
+        libro.capitulos.forEach(function(c, i){ if (palabras(c.texto) > 0 && !correctorLimpio(c)) sinCorregir.push(i); });
+        var fallosCorr = 0;
+        for (var q = 0; q < sinCorregir.length; q++){
+          if (window.__pararCola) break;
+          var qi = sinCorregir[q];
+          cola.libroActual = bi;
+          cola.capituloActual = qi;
+          marcarTrabajoEnMarcha({ tipo: "cola", libroId: libro.id, capitulo: qi, fase: "Cola: corrector" });
+          progreso(progresoCola().pct, "Corrigiendo libro " + (bi + 1) + " de " + cola.librosIds.length);
+          $("cola-capitulo").textContent = "Corrector \u00ab" + (libro.titulo || "Sin título") + "\u00bb \u00b7 capítulo " + (qi + 1) + " de " + libro.capitulos.length;
+          $("cola-estado").textContent = "Libro " + (bi + 1) + " de " + cola.librosIds.length + " \u00b7 Corrector profesional: quedan " + (sinCorregir.length - q) + " capítulo(s) por limpiar de este libro.";
+          try { await pasadaCorrector(libro, qi); }
+          catch (e4) {
+            if (e4 && e4.timeoutAgotado){ falloTimeout = e4.message; falloGlobal = "\u00ab" + (libro.titulo || "Sin título") + "\u00bb: " + e4.message; break; }
+            fallosCorr++;
+          }
+          actualizarMedidoresCola();
+        }
+        if (falloGlobal) break;
+        if (fallosCorr && !window.__pararCola){
+          aviso($("mensaje-cola"), "info", "<p>\u00ab" + esc(libro.titulo || "Sin título") + "\u00bb: " + fallosCorr + " capítulo(s) no se han podido corregir en esta pasada. La cola sigue con el siguiente libro; al tocar \u00abSeguir\u00bb otro día, esos capítulos se reintentan.</p>");
+        }
+      }
       /* Revisión final del conjunto, si el libro la lleva marcada */
       if (!window.__pararCola && libro.revisionFinal && !libro.veredictoFinal && libro.capitulos.length && libro.capitulos.every(function(c){ return typeof c.nota === "number"; })){
         $("cola-capitulo").textContent = "Revisión final de «" + (libro.titulo || "Sin título") + "» entera…";
         try { libro.veredictoFinal = await pedirVeredictoFinal(libro); guardarEstado(); } catch (e3) { /* opcional: el libro queda hecho igualmente */ }
       }
-      /* 3 · Pack de carátula + sinopsis (local, 0 tokens): solo si falta */
+      /* 4 · Pack de carátula + sinopsis (local, 0 tokens): solo si falta */
       if (!window.__pararCola && libroColaHecho(libro)){
         if (!libro.coverPrompt) libro.coverPrompt = promptDeLibro(libro);
         if (!libro.sinopsis) libro.sinopsis = sinopsisDeLibro(libro);
