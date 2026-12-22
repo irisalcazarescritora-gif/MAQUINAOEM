@@ -3,6 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="maquina-version" content="v6-2026-12-22" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>Máquina de escribir de Iris — PC de casa</title>
@@ -355,9 +356,21 @@
         display:flex; align-items:center; justify-content:center; padding:18px;
       }
       #modal-caja{ background:var(--panel); border:1px solid var(--dorado); border-radius:var(--radio); padding:20px; max-width:520px; width:100%; }
+      #aviso-version{ position:fixed; top:0; left:0; right:0; z-index:9998; background:#5d0a12; color:#fff; border-bottom:3px solid var(--dorado); padding:12px 14px; box-shadow:0 4px 18px rgba(0,0,0,.45); }
+      #aviso-version p{ margin:0 0 10px; font-size:17px; line-height:1.45; }
+      #aviso-version .fila{ display:flex; gap:10px; flex-wrap:wrap; }
+      #aviso-version button{ min-height:54px; font-size:17px; flex:1 1 150px; }
     </style>
   </head>
   <body>
+    <div id="aviso-version" class="oculto" role="alert">
+      <p id="aviso-version-texto">🆕 <b>Hay una versión nueva de la Máquina</b> en GitHub. Tu trabajo se guarda solo continuamente, pero antes de actualizar conviene guardar o hibernar: así, al pulsar F5, la página nueva entra con todo tu trabajo a salvo.</p>
+      <div class="fila">
+        <button class="btn-dorado" id="btn-ver-guardar">💾 Guardar mi trabajo ahora</button>
+        <button class="btn-granate" id="btn-ver-hibernar">❄ Hibernar</button>
+        <button class="btn-fantasma" id="btn-ver-luego">Luego</button>
+      </div>
+    </div>
     <main id="app">
 
       <!-- ============ PANTALLA: INICIO / MIS LIBROS ============ -->
@@ -464,7 +477,7 @@
           <p class="ayuda">El espíritu y el alma de la casa al escribir: el bloque de estilo fijo que viaja dentro de todos los encargos de escritura y de revisión que se le hacen a tu LM Studio. Ahí dentro está entero, tal cual se envía.</p>
           <div class="hueco"></div>
           <button id="btn-ir-guia">Guía anti IA</button>
-          <p class="ayuda">La guía de David «Cómo es un texto sin IA (y cómo se nota el que sí lo es)»: es el núcleo del anti IA de esta copia. Al escribir, sus reglas en positivo viajan dentro de cada encargo de capítulo; al revisar, la pasada aplica su reescritura en 8 pasos y su prueba de las 5 preguntas, y el olor se mide contando sus 14 señales. Aquí está entera, tal cual, para leerla cuando quieras.</p>
+          <p class="ayuda">La guía de David «Cómo es un texto sin IA (y cómo se nota el que sí lo es)»: es el núcleo del anti IA de esta copia. Al escribir, sus reglas en positivo viajan dentro de cada encargo de capítulo; al revisar, la pasada aplica su reescritura en 8 pasos y su prueba de las 5 preguntas, y el olor se mide contando sus 17 señales. Aquí está entera, tal cual, para leerla cuando quieras.</p>
           <p class="ayuda">Los libros se guardan en tu archivo de trabajo, en tu disco, con guardado automático tras cada cambio; en este navegador queda solo una copia de emergencia. Si cambias de aparato, lleva contigo el archivo de trabajo y elígelo al abrir la copia, o usa «❄ Hibernar» o exporta en JSON o ZIP.</p>
         </details>
       </section>
@@ -1020,7 +1033,7 @@
         <button class="btn-fantasma btn-pequeno volver" data-volver="libro">← Volver al libro</button>
         <h2>Revisión Lector 0 + anti IA</h2>
         <p>Tu LM Studio lee cada capítulo como un lector cero cruel y honesto: le pone <b>nota (0 a 5)</b> y <b>olor a IA (0 a 100)</b>, y devuelve el capítulo reescrito. La copia guarda siempre la mejor versión: solo sustituye el texto si la nueva medición es mejor (nota más alta, o misma nota y menos olor), y conserva el <b>antes → después</b> de cada capítulo (nota, olor y palabras quitadas/añadidas).</p>
-        <p>El anti IA de cada pasada es la <b>guía anti IA de David</b> (entera en «Más opciones → Guía anti IA»): el <b>olor se mide contando cuántas de sus 14 señales están presentes</b> en el capítulo —y el resultado de cada pasada te dice cuáles son—, la reescritura aplica su <b>guía de 8 pasos en ese orden</b> y el capítulo se juzga además con su <b>prueba de las 5 preguntas</b>. Y nunca se mete una falta ni un error a propósito para parecer humana: eso la guía lo prohíbe.</p>
+        <p>El anti IA de cada pasada es la <b>guía anti IA de David</b> (entera en «Más opciones → Guía anti IA»): el <b>olor se mide contando cuántas de sus 17 señales están presentes</b> en el capítulo —y el resultado de cada pasada te dice cuáles son—, la reescritura aplica su <b>guía de 8 pasos en ese orden</b> y el capítulo se juzga además con su <b>prueba de las 5 preguntas</b>. Y nunca se mete una falta ni un error a propósito para parecer humana: eso la guía lo prohíbe.</p>
         <label class="campo" for="rev-modo">Modo de revisión</label>
         <select id="rev-modo">
           <option value="rapido">1 pasada por capítulo (modo rápido)</option>
@@ -1121,7 +1134,7 @@
           <p id="voz-texto" style="white-space:pre-wrap;margin:0"></p>
         </div>
         <p>La voz <b>acompaña</b>: no pisa el canon de ningún libro ni el género ni el tono elegidos en su plantilla. Si algo de la voz choca con lo fijado en un libro, gana el libro —eso también va escrito en el propio bloque—.</p>
-        <p>Junto a la voz viaja la <b>guía anti IA</b> de David: sus reglas en positivo van dentro de cada encargo de capítulo y su reescritura en 8 pasos, con la prueba de las 5 preguntas y el conteo de sus 14 señales para el olor, dentro de cada revisión. Está entera en «Más opciones → Guía anti IA».</p>
+        <p>Junto a la voz viaja la <b>guía anti IA</b> de David: sus reglas en positivo van dentro de cada encargo de capítulo y su reescritura en 8 pasos, con la prueba de las 5 preguntas y el conteo de sus 17 señales para el olor, dentro de cada revisión. Está entera en «Más opciones → Guía anti IA».</p>
         <p class="suave">La inspiración declarada es la esencia de Patricia Esteban Erlés —ironía fina y lo fantástico dentro de lo cotidiano— como brújula de estilo, sin copiar textos de nadie.</p>
       </section>
 
@@ -1132,7 +1145,7 @@
         <p>La guía de David: <b>«Cómo es un texto sin IA (y cómo se nota el que sí lo es)»</b>. Es el <b>núcleo del anti IA</b> de esta copia, y trabaja en los dos sentidos, siempre con tu LM Studio (0 tokens):</p>
         <div class="panel">
           <p><b>Al escribir:</b> cada encargo de capítulo lleva sus reglas <b>en positivo</b> —ritmo roto, detalles concretos y verdaderos, cifras feas y exactas, voz propia para cada personaje, emociones enseñadas y cierres sin postal— para que el texto nazca ya sin olor, no solo se corrija después.</p>
-          <p><b>Al revisar:</b> cada pasada aplica su <b>guía de reescritura en 8 pasos, en ese orden</b>, y su <b>prueba de las 5 preguntas</b>. El <b>olor (0 a 100) se mide contando cuántas de las 14 señales están presentes</b> en el capítulo, y el resultado de cada pasada dice cuáles son, una a una.</p>
+          <p><b>Al revisar:</b> cada pasada aplica su <b>guía de reescritura en 8 pasos, en ese orden</b>, y su <b>prueba de las 5 preguntas</b>. El <b>olor (0 a 100) se mide contando cuántas de las 17 señales están presentes</b> en el capítulo, y el resultado de cada pasada dice cuáles son, una a una.</p>
           <p><b>Lo que nunca se hace:</b> meter faltas de ortografía ni frases mal hechas a propósito, cambiar palabras por sinónimos raros, suavizar lo incómodo ni fiarse de un detector como prueba. Parecer humano no es escribir mal: es escribir con dueño.</p>
         </div>
         <p>Aquí está la guía entera, tal cual la entregó David:</p>
@@ -1153,7 +1166,7 @@
           <p><b>Sin cuentas ni nube.</b> Los libros se guardan en tu archivo de trabajo: un archivo de tu disco duro que eliges una sola vez, y ahí se guarda todo automáticamente tras cada cambio y de ahí se lee al abrir. El navegador guarda solo el acceso a ese archivo y una copia de emergencia, que se usa únicamente si el archivo no está disponible o el permiso ha caducado (la copia te lo dice en llano y te deja reconectarlo con un botón). No hay sincronización: para mover los libros, lleva el archivo o exporta en JSON o ZIP.</p>
           <p><b>Sin acceso directo al Drive de Iris.</b> Una página suelta de GitHub Pages no puede entrar en el Google Drive de Iris sin montar una autorización de Google aparte (cuenta, consentimiento y claves), y esta copia no la monta: no te promete Drive porque no lo tiene. La segunda copia en Drive se hace a mano y funciona: el botón «Descargar respaldo completo (para Drive)», en «Más opciones», baja un JSON con todo; lo subes tú a la carpeta «Copias Máquina de escribir de Iris» y queda a salvo. Y «❄ Hibernar» descarga ese mismo respaldo completo.</p>
           <p><b>El espacio es el de tu disco.</b> El archivo de trabajo crece con tus libros y no tiene el límite pequeño del antiguo guardado del navegador: una biblioteca entera de 32 libros ocupa unos 17 MB y entra sin problema. Solo si el disco se llenara de verdad te avisaría la copia, diciendo cuánto ocupa la biblioteca y qué hacer.</p>
-          <p><b>Las notas son las de tu modelo.</b> La nota y el olor los pone tu LM Studio con el formato cerrado de la revisión. Son honestos en el sentido de que la copia no los infla ni los toca: guarda el número tal cual sale y conserva la mejor versión medida. El olor, además, ya no es una impresión suelta: sale de contar cuántas de las 14 señales de la guía anti IA están presentes en el capítulo, y cada pasada guarda cuáles son. Como dice la propia guía, ese número es la puntuación de un programa, no una demostración de autoría.</p>
+          <p><b>Las notas son las de tu modelo.</b> La nota y el olor los pone tu LM Studio con el formato cerrado de la revisión. Son honestos en el sentido de que la copia no los infla ni los toca: guarda el número tal cual sale y conserva la mejor versión medida. El olor, además, ya no es una impresión suelta: sale de contar cuántas de las 17 señales de la guía anti IA están presentes en el capítulo, y cada pasada guarda cuáles son. Como dice la propia guía, ese número es la puntuación de un programa, no una demostración de autoría.</p>
         </div>
         <h3>Publicarla en GitHub Pages, en corto</h3>
         <ol class="pasos">
@@ -1621,7 +1634,7 @@ function normalizarLibro(l){
     if (!("olorAntes" in c)) c.olorAntes = null;
     if (!("palabrasAntes" in c)) c.palabrasAntes = null;
     /* Señales de IA detectadas en la última pasada (guía anti IA):
-       texto «N de 14 — nombres» que explica de qué sale el olor. */
+       texto «N de 17 — nombres» que explica de qué sale el olor. */
     if (typeof c.senales !== "string") c.senales = "";
     if (!("senalesAntes" in c)) c.senalesAntes = null;
   });
@@ -3694,7 +3707,7 @@ var VOZ_IRIS = "VOZ DE IRIS (el espíritu y el alma de esta casa al escribir y a
      encargo de ESCRITURA de capítulo, para que el texto nazca sin olor.
    - La revisión aplica su GUÍA DE REESCRITURA EN 8 PASOS en ese
      orden y su PRUEBA DE LAS 5 PREGUNTAS, y el OLOR se mide
-     CONTANDO cuántas de las 14 señales están presentes, explicando
+     CONTANDO cuántas de las 17 señales están presentes, explicando
      cuáles en el resultado de cada pasada (línea SEÑALES).
    - GUIA_ANTI_IA_TEXTO: la guía entera, visible en la app en
      «Más opciones → Guía anti IA», junto a la Voz de Iris.
@@ -3709,6 +3722,9 @@ var GUIA_POSITIVA = "GUÍA ANTI IA — ESCRIBE COMO UNA PERSONA QUE ESTUVO ALLÍ
   "- Nada de listas de tres cosas con el mismo molde: deja dos, o desarrolla una mucho y nombra la otra de pasada. La vida no viene de tres en tres.\n" +
   "- Nada de frases que parecen decir mucho y no dicen nada, ni de generalidades («un lugar acogedor», «un ambiente agradable»): en su sitio, un nombre, una cifra, una fecha o un detalle que solo conoce quien estuvo allí.\n" +
   "- Cada idea, una sola vez y bien dicha; no la repitas con otras palabras ni cierres resumiendo lo ya contado.\n" +
+  "- Nada de antítesis de escaparate («no es X, es Y», «no era un martes cualquiera. Era el martes.»): di directamente lo que es, sin negar primero lo contrario para hacer efecto.\n" +
+  "- Nada de circunloquios: si algo tiene nombre, llámalo por su nombre; nada de rodeos ni perífrasis donde cabe la palabra directa.\n" +
+  "- Nada de discutir con nadie: no refutes objeciones que ningún personaje ha hecho («algunos dirán que exagero, pero…»); si nadie lo ha dicho en la escena, no se contesta.\n" +
   "- Adjetivos concretos, no grandes: «roto», «caro», «de los martes», «con olor a lejía» valen más que «fundamental», «esencial» o «imprescindible».\n" +
   "- Cada personaje habla a su manera: su muletilla, su forma de cortar las frases y un tema al que siempre vuelve. Que se le reconozca con los ojos cerrados. Diálogos con interrupciones y frases a medias cuando la escena lo pida.\n" +
   "- Emociones enseñadas, nunca con etiqueta: no «estaba nervioso», sino «se le cayó dos veces la misma cuchara». Gestos, objetos y silencios.\n" +
@@ -3716,7 +3732,7 @@ var GUIA_POSITIVA = "GUÍA ANTI IA — ESCRIBE COMO UNA PERSONA QUE ESTUVO ALLÍ
   "- Deja las asperezas naturales (un paréntesis, una frase que se desvía dos líneas y vuelve, una expresión propia de su tierra) y toma partido: una opinión clara o una duda real («no lo sé») por capítulo, sin neutralidad de folleto. Si algo es incómodo o feo, dilo tal cual, sin suavizar.\n" +
   "- PROHIBIDO PARA PARECER HUMANA: meter faltas de ortografía o frases mal hechas a propósito, y cambiar palabras por sinónimos raros. Escribir con dueño no es escribir mal.\n" +
   "Resumen de la guía: un texto sin IA no es el más correcto: es el que parece escrito por alguien que estuvo allí, pensó algo y lo dijo a su manera.";
-var GUIA_SENALES_14 = "LAS 14 SEÑALES DE QUE UN TEXTO HUELE A IA (cuéntalas una a una):\n" +
+var GUIA_SENALES_17 = "LAS 17 SEÑALES DE QUE UN TEXTO HUELE A IA (cuéntalas una a una):\n" +
   "1. Ritmo de metrónomo: todas las frases miden casi lo mismo, nada se corta ni se acelera.\n" +
   "2. Conectores de manual en cada párrafo: «además», «en definitiva», «cabe destacar», «por otro lado», «asimismo», «en este sentido», «por consiguiente», «no obstante», «es importante señalar que», «en conclusión».\n" +
   "3. Listas de tres cosas iguales: tres elementos con el mismo molde, una y otra vez.\n" +
@@ -3730,7 +3746,10 @@ var GUIA_SENALES_14 = "LAS 14 SEÑALES DE QUE UN TEXTO HUELE A IA (cuéntalas un
   "11. Estructura idéntica en todo: cada escena con la misma forma y cada cierre con su frase redonda o su moralina.\n" +
   "12. Demasiado correcto, sin una sola aspereza natural: ni una digresión, ni un inciso, ni una palabra de su tierra.\n" +
   "13. No se moja nunca: equilibra todas las opiniones, todo «depende», todo «por un lado y por otro».\n" +
-  "14. Datos inventados con buena cara: citas, fechas o fuentes que suenan creíbles y no existen. (En ficción: datos que contradicen el canon o que el texto se inventa sin apoyo.)";
+  "14. Datos inventados con buena cara: citas, fechas o fuentes que suenan creíbles y no existen. (En ficción: datos que contradicen el canon o que el texto se inventa sin apoyo.)\n" +
+  "15. Antítesis «no es X, es Y»: negar lo contrario para afirmar después con efecto («No era un martes cualquiera. Era el martes.»). Lo directo: decir lo que es, sin el rodeo.\n" +
+  "16. Circunloquios: rodeos y perífrasis donde cabe la palabra directa; la cosa no se dice por su nombre.\n" +
+  "17. Discutir con nadie: refutar objeciones que nadie ha hecho («Algunos dirán que exagero, pero…» sin que nadie lo haya dicho en la escena).";
 var GUIA_8_PASOS = "GUÍA DE REESCRITURA EN 8 PASOS (aplícalos EN ESTE ORDEN):\n" +
   "PASO 1. ROMPE EL RITMO: si las frases miden parecido, parte una por la mitad o junta dos; mete una frase de 3-5 palabras en cada página.\n" +
   "PASO 2. TIJERA A LOS CONECTORES: busca «además», «en definitiva», «cabe destacar», «por otro lado», «asimismo», «en este sentido», «no solo… sino también» y borra el 80 %. Donde falte unión, pon punto.\n" +
@@ -3768,6 +3787,10 @@ var GUIA_ANTI_IA_TEXTO = "CÓMO ES UN TEXTO SIN IA (Y CÓMO SE NOTA EL QUE SÍ L
   "12. DEMASIADO CORRECTO, SIN UNA SOLA ASPEREZA\nQué es: ni una digresión, ni un inciso, ni un chiste malo, ni una palabra de su tierra. Todo pulido.\nArreglo: dejar las asperezas NATURALES (un paréntesis, una frase que se desvía dos líneas y vuelve, una expresión propia). Ojo: no se trata de meter faltas de ortografía a propósito; eso también se nota y empeora el texto.\n\n" +
   "13. NO SE MOJA NUNCA\nQué es: la IA equilibra todas las opiniones y no defiende nada. Todo «depende», todo «por un lado y por otro».\nArreglo: tomar partido cuando el texto lo pide. Una duda real («no lo sé») también es mojarse.\n\n" +
   "14. DATOS INVENTADOS CON BUENA CARA\nQué es: citas, fechas o fuentes que suenan creíbles y no existen.\nArreglo: comprobar cada dato en su fuente. Un dato falso pesa más que diez adjetivos sospechosos.\n\n" +
+  "AÑADIDO EL 22 DE DICIEMBRE DE 2026 · TRES SEÑALES MÁS (15-17)\n\nDe un carrusel de @estebanperez.ia, «Tus textos huelen a IA» (fuente: la página de Wikipedia «Signs of AI writing» y el proyecto humanizer de blader). La guía pasa a contar 17 señales: dos marcas fuertes de ese carrusel ya estaban aquí (las frases pseudoprofundas son la señal 4; los cierres de postal, las señales 7 y 11 y el paso 8) y se añaden estas tres:\n\n" +
+  "15. ANTÍTESIS «NO ES X, ES Y»\nQué es: negar lo contrario para afirmar después con efecto. «No era un martes cualquiera. Era el martes.»\nArreglo: decir directamente lo que es, sin el rodeo de la negación.\n\n" +
+  "16. CIRCUNLOQUIOS\nQué es: rodeos y perífrasis donde cabe la palabra directa; dar vueltas para no decir la cosa por su nombre.\nArreglo: la palabra directa, por su nombre.\n\n" +
+  "17. DISCUTIR CON NADIE\nQué es: refutar objeciones que nadie ha hecho. «Algunos dirán que exagero, pero…» cuando nadie ha dicho nada.\nArreglo: si nadie lo ha dicho en la escena, fuera. Se contesta a quien habla, no al aire.\n\n" +
   "PARTE 2 · LAS 12 SEÑALES DE UN TEXTO HUMANO (LO QUE HAY QUE BUSCAR)\n\n" +
   "1. RITMO ROTO: frases largas y cortas mezcladas, como se piensa.\n" +
   "2. DETALLES INÚTILES PERO VERDADEROS: cosas que nadie inventaría porque no «sirven» para la historia: sirven para que sea real.\n" +
@@ -3861,19 +3884,19 @@ function encargoRevision(libro, cap){
     "CONTEXTO DEL LIBRO\n" + fichaLibro(libro) +
     "\n\nBIBLIA / CANON (el texto revisado debe respetarla):\n" + (libro.biblia || "(sin biblia)") +
     "\n\n" + VOZ_IRIS + "\n(Al medir el OLOR y al reescribir, juzga y corrige también con esta voz en la cabeza: que el capítulo suene a Iris sin pisar el género ni el canon.)" +
-    "\n\n" + GUIA_SENALES_14 +
+    "\n\n" + GUIA_SENALES_17 +
     "\n\n" + GUIA_8_PASOS +
     "\n\n" + GUIA_5_PREGUNTAS +
     "\n\nCAPÍTULO A REVISAR: «" + (cap.titulo || "sin título") + "»\n" + cap.texto +
     "\n\nQUÉ HACER, EN ESTE ORDEN\n" +
     "1) Pon NOTA al capítulo ORIGINAL como lector cero exigente: de 0 a 5, con un decimal si hace falta. Sé honesto: un 5 es casi imposible y un texto corriente ronda el 3.\n" +
-    "2) CUENTA LAS SEÑALES: pasa las 14 señales de la guía, una a una, sobre el capítulo ORIGINAL y cuenta cuántas están presentes de verdad (no fuerces ninguna: si una señal solo aparece una vez y floja, no cuenta). El OLOR sale de ese conteo, con esta tabla: 0 señales → 0-7 · 1 → 8-14 · 2 → 15-21 · 3 → 22-28 · 4 → 29-35 · 5 → 36-42 · 6 → 43-49 · 7 → 50-56 · 8 → 57-64 · 9 → 65-71 · 10 → 72-78 · 11 → 79-85 · 12 → 86-92 · 13 → 93-96 · 14 → 97-100. Elige el número dentro del tramo según lo extendida que esté cada señal en el capítulo. En la línea SEÑALES escribe el conteo y CUÁLES son, con su nombre corto (por ejemplo: «4 de 14 — ritmo de metrónomo, conectores de manual, frases vacías, emociones con etiqueta»); si no hay ninguna, escribe «0 de 14 — ninguna».\n" +
+    "2) CUENTA LAS SEÑALES: pasa las 17 señales de la guía, una a una, sobre el capítulo ORIGINAL y cuenta cuántas están presentes de verdad (no fuerces ninguna: si una señal solo aparece una vez y floja, no cuenta). El OLOR sale de ese conteo, con esta tabla: 0 señales → 0-5 · 1 → 6-11 · 2 → 12-17 · 3 → 18-23 · 4 → 24-29 · 5 → 30-35 · 6 → 36-41 · 7 → 42-47 · 8 → 48-52 · 9 → 53-58 · 10 → 59-64 · 11 → 65-70 · 12 → 71-76 · 13 → 77-82 · 14 → 83-88 · 15 → 89-93 · 16 → 94-97 · 17 → 98-100. Elige el número dentro del tramo según lo extendida que esté cada señal en el capítulo. En la línea SEÑALES escribe el conteo y CUÁLES son, con su nombre corto (por ejemplo: «4 de 17 — ritmo de metrónomo, conectores de manual, frases vacías, emociones con etiqueta»); si no hay ninguna, escribe «0 de 17 — ninguna».\n" +
     "3) Aplica la PRUEBA DE LAS 5 PREGUNTAS al capítulo original: si sale el patrón de olor, la reescritura debe mover esas respuestas.\n" +
     "4) Reescribe el capítulo entero aplicando la GUÍA DE REESCRITURA EN 8 PASOS de arriba, en ese orden, y corrigiendo además lo flojo como lector cero (el «lo que no hay que hacer» va al final de esa misma guía). Conserva la historia, los personajes y los hechos del canon. No lo acortes sin motivo: debe quedar cerca de " + objetivoDe(libro) + " palabras y nunca por debajo de " + f.minimo + ".\n\n" +
     "FORMATO DE SALIDA, EXACTO Y SIN NADA MÁS:\n" +
     "NOTA: <número>/5\n" +
     "OLOR: <número>/100\n" +
-    "SENALES: <n> de 14 — <nombres cortos de las señales presentes, o «ninguna»>\n" +
+    "SENALES: <n> de 17 — <nombres cortos de las señales presentes, o «ninguna»>\n" +
     "=== CAPÍTULO REVISADO ===\n" +
     "<el capítulo reescrito entero>\n" +
     "=== FIN ===";
@@ -3882,7 +3905,7 @@ function parsearRevision(respuesta){
   if (!respuesta) return null;
   var mNota = respuesta.match(/NOTA:\s*(\d+(?:[.,]\d+)?)\s*\/\s*5/i);
   var mOlor = respuesta.match(/OLOR:\s*(\d+(?:[.,]\d+)?)\s*\/\s*100/i);
-  /* La línea SEÑALES explica de qué sale el olor (conteo de las 14
+  /* La línea SEÑALES explica de qué sale el olor (conteo de las 17
      señales de la guía). Es opcional al parsear: una respuesta sin
      ella sigue valiendo, simplemente sin explicación. */
   var mSen = respuesta.match(/SE[NÑ]ALES:\s*(.+)/i);
@@ -7199,6 +7222,77 @@ function hibernar(pantalla){
   dibujarRetomar();
 }
 $("btn-hibernar-inicio").addEventListener("click", function(){ hibernar("inicio"); });
+/* ================= Detección de versión nueva =================
+   Pedido de David (2026-12-22): cuando él suba un index nuevo a
+   GitHub, la copia abierta debe enterarse sola y avisarle, para que
+   guarde el trabajo o hiberne antes de pulsar F5. La versión cargada
+   vive en el <meta name="maquina-version"> del <head>; la copia lee
+   solo el principio de su propia página en GitHub (sin caché) de
+   cuando en cuando y compara. Si la de GitHub es otra, enseña la
+   banda fija de aviso. Sin red o en archivo local, silencio. */
+var VERSION_APP = "";
+try { var mv = document.querySelector('meta[name="maquina-version"]'); if (mv) VERSION_APP = mv.getAttribute("content") || ""; } catch (e) {}
+var versionNuevaDetectada = "";
+function mostrarAvisoVersion(vNueva){
+  var b = $("aviso-version");
+  if (!b) return;
+  b.classList.remove("oculto");
+  registroAnadir("Versión nueva detectada en GitHub: " + vNueva + " (esta copia lleva " + VERSION_APP + "). Aviso enseñado: guardar o hibernar antes de F5.");
+}
+async function comprobarVersionNueva(){
+  if (!VERSION_APP || versionNuevaDetectada) return;
+  if (!/^https?:$/.test(location.protocol)) return;
+  try {
+    var url = location.href.split("#")[0].split("?")[0] + "?_v=" + Date.now();
+    var resp = await fetch(url, { cache: "no-store" });
+    if (!resp.ok) return;
+    var texto = "";
+    if (resp.body && resp.body.getReader){
+      var lector = resp.body.getReader();
+      var dec = new TextDecoder();
+      for (var n = 0; n < 60; n++){
+        var trozo = await lector.read();
+        if (trozo.done) break;
+        texto += dec.decode(trozo.value, { stream: true });
+        if (texto.indexOf("maquina-version") >= 0 || texto.length > 300000) break;
+      }
+      try { lector.cancel(); } catch (e2) {}
+    } else {
+      texto = await resp.text();
+    }
+    var m = texto.match(/maquina-version" content="([^"]+)"/);
+    if (m && m[1] && m[1] !== VERSION_APP){
+      versionNuevaDetectada = m[1];
+      mostrarAvisoVersion(m[1]);
+    }
+  } catch (e) { /* sin red: nada */ }
+}
+$("btn-ver-luego").addEventListener("click", function(){
+  $("aviso-version").classList.add("oculto");
+});
+$("btn-ver-hibernar").addEventListener("click", function(){
+  hibernar("inicio");
+});
+$("btn-ver-guardar").addEventListener("click", async function(){
+  var btn = this;
+  btn.disabled = true;
+  btn.textContent = "Guardando\u2026";
+  guardarEstado();
+  for (var i = 0; i < 60 && (guardandoAhora || guardadoPendiente); i++){
+    await new Promise(function(r){ setTimeout(r, 200); });
+  }
+  $("aviso-version-texto").innerHTML = "\u2714 <b>Trabajo guardado a las " + esc(estado.ultimoGuardado || "") + "</b>" +
+    (archivoHandle && archivoPermiso === "granted" ? " en tu archivo de trabajo \u00ab" + esc(archivoHandle.name || "") + "\u00bb y en la copia de emergencia del navegador" : " en la copia de emergencia del navegador (esta copia no tiene archivo de trabajo conectado)") +
+    ". Ya puedes pulsar <b>F5</b> (o Ctrl+F5) para entrar en la versión nueva: tu trabajo seguirá ahí al volver.";
+  btn.textContent = "\u2714 Guardado";
+  registroAnadir("Trabajo guardado a mano desde el aviso de versión nueva (" + (estado.ultimoGuardado || "") + "). Listo para F5.");
+});
+setTimeout(comprobarVersionNueva, 20000);
+setInterval(comprobarVersionNueva, 180000);
+document.addEventListener("visibilitychange", function(){
+  if (!document.hidden) comprobarVersionNueva();
+});
+
 function dibujarRetomar(){
   var zona = $("zona-retomar");
   if (!zona) return;
