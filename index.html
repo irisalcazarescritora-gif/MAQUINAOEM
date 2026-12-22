@@ -3,23 +3,23 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="maquina-version" content="v6-2026-12-22" />
+    <meta name="maquina-version" content="v16-2026-12-22" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>Máquina de escribir de Iris — PC de casa</title>
     <style>
       :root{
-        --fondo:#170810;
-        --fondo2:#220b16;
-        --panel:#2c101e;
-        --panel2:#3a1526;
-        --borde:#5c2438;
-        --granate:#8e2434;
-        --granate-vivo:#a92c40;
-        --dorado:#c9a227;
-        --dorado-claro:#e8c96a;
-        --texto:#f5ead9;
-        --texto-suave:#cdb49b;
+        --fondo:#050d1a;
+        --fondo2:#081527;
+        --panel:#0c1e38;
+        --panel2:#132c4e;
+        --borde:#2a4d75;
+        --granate:#1d4e79;
+        --granate-vivo:#2f6fb2;
+        --dorado:#6fa8cf;
+        --dorado-claro:#aed2f2;
+        --texto:#eef4fb;
+        --texto-suave:#a9bcd4;
         --ok:#7fc97f;
         --mal:#e88a7a;
         --radio:14px;
@@ -69,8 +69,8 @@
       }
       button:active{ transform:scale(.99); }
       button:disabled{ opacity:.45; cursor:default; }
-      .btn-dorado{ background:linear-gradient(180deg,#d9b23c,#b8911f); color:#241300; border-color:#8a6d14; font-weight:700; }
-      .btn-granate{ background:linear-gradient(180deg,var(--granate-vivo),var(--granate)); border-color:#5e1420; font-weight:700; color:#fff; }
+      .btn-dorado{ background:linear-gradient(180deg,#7fb2dd,#4a86bd); color:#081c33; border-color:#2e5c86; font-weight:700; }
+      .btn-granate{ background:linear-gradient(180deg,var(--granate-vivo),var(--granate)); border-color:#12365a; font-weight:700; color:#fff; }
       .btn-fantasma{ background:transparent; }
       .btn-pequeno{ min-height:44px; font-size:15px; padding:8px 12px; width:auto; }
       .fila{ display:flex; gap:10px; flex-wrap:wrap; }
@@ -106,7 +106,21 @@
         font-size:16px;
       }
       .punto{ width:14px; height:14px; border-radius:50%; background:#777; flex:0 0 auto; }
-      .punto.ok{ background:var(--ok); }
+      /* Botón «Motor LM Studio» y pastilla de estado, juntos y pegados
+         como un solo bloque (pedido de David, 2026-12-22). */
+      .motor-bloque{ margin:12px 0; }
+      .motor-bloque #btn-ir-motor{
+        display:block; width:100%; min-height:56px; font-size:18px;
+        margin:0; border-radius:var(--radio) var(--radio) 0 0;
+      }
+      .btn-opcion{ display:block; width:100%; min-height:56px; font-size:17px; margin:8px 0; }
+      .grupo-titulo{ margin:24px 0 6px; padding-top:16px; border-top:1px solid var(--borde); font-size:19px; }
+      details .grupo-titulo:first-of-type{ border-top:none; padding-top:0; margin-top:8px; }
+      .motor-bloque .estado-motor{
+        margin:0; border-top:none;
+        border-radius:0 0 var(--radio) var(--radio);
+      }
+      .punto.ok{ background:#2eff7a; box-shadow:0 0 10px 3px rgba(46,255,122,.75), 0 0 2px 1px rgba(46,255,122,.9); }
       .punto.mal{ background:var(--mal); }
 
       /* Formularios */
@@ -131,13 +145,13 @@
         padding:10px 14px; min-height:44px; cursor:pointer; font-size:16px;
       }
       .checks input[type="checkbox"]{ width:20px; height:20px; accent-color:var(--dorado); margin:0; }
-      .checks label.marcada{ border-color:var(--dorado); background:#3d2c07; color:var(--dorado-claro); }
+      .checks label.marcada{ border-color:var(--dorado); background:#10283f; color:var(--dorado-claro); }
 
       /* Avisos */
       .aviso{ border-radius:var(--radio); padding:14px 16px; margin:12px 0; font-size:16px; }
       .aviso-ok{ background:#17351a; border:1px solid #2f6b34; }
       .aviso-mal{ background:#3d1414; border:1px solid #7c2d22; }
-      .aviso-info{ background:#2c2110; border:1px solid #6d5714; }
+      .aviso-info{ background:#0d2138; border:1px solid #2e5c86; }
       .aviso p{ margin:4px 0; }
       .campo-falta{ border:3px solid #e5484d !important; box-shadow:0 0 0 3px var(--dorado) !important; }
 
@@ -145,7 +159,7 @@
          distinto, para que se vea como campo y no como texto suelto */
       .caja-motor-saga{
         border:3px solid var(--dorado);
-        background:linear-gradient(180deg,#3d2c07,#2a1e08);
+        background:linear-gradient(180deg,#10283f,#0a1e33);
         border-radius:var(--radio);
         padding:18px 16px;
         margin:18px 0;
@@ -154,7 +168,7 @@
       .caja-motor-saga .ayuda{ color:var(--texto); font-size:15px; }
       .caja-motor-saga textarea{
         min-height:150px; font-size:18px; line-height:1.55;
-        background:#170810; border:2px solid var(--dorado); border-radius:10px;
+        background:#050d1a; border:2px solid var(--dorado); border-radius:10px;
       }
 
       /* Selector grande de «¿Cuántos libros?»: botones − y + enormes y
@@ -167,7 +181,7 @@
       .stepper button{
         flex:0 0 72px; width:72px; min-height:72px;
         font-size:36px; font-weight:700; line-height:1;
-        background:linear-gradient(180deg,#d9b23c,#b8911f); color:#241300; border-color:#8a6d14;
+        background:linear-gradient(180deg,#7fb2dd,#4a86bd); color:#081c33; border-color:#2e5c86;
       }
       .stepper input[type="number"]{
         flex:1 1 auto; min-width:0; text-align:center;
@@ -211,7 +225,7 @@
         margin:10px 0; justify-content:flex-start;
       }
       .paso .num{
-        font-family:Georgia,serif; font-size:22px; color:#241300;
+        font-family:Georgia,serif; font-size:22px; color:#081c33;
         background:var(--dorado); border-radius:50%;
         width:42px; height:42px; flex:0 0 auto;
         display:flex; align-items:center; justify-content:center; font-weight:700;
@@ -250,7 +264,7 @@
         padding:10px 14px;
       }
       .fase-fila .num{
-        font-family:Georgia,serif; font-size:19px; color:#241300;
+        font-family:Georgia,serif; font-size:19px; color:#081c33;
         background:var(--dorado); border-radius:50%;
         width:38px; height:38px; flex:0 0 auto;
         display:flex; align-items:center; justify-content:center; font-weight:700;
@@ -260,7 +274,7 @@
       .fase-fila .txt span{ font-size:14px; color:var(--texto-suave); }
       .fase-fila .txt .aqui{ display:block; color:var(--dorado-claro); font-size:14px; }
       .fase-fila .flecha{ font-size:28px; line-height:1; font-weight:700; color:var(--dorado-claro); flex:0 0 auto; }
-      .fase-fila.actual{ border:2px solid var(--dorado); background:#452036; }
+      .fase-fila.actual{ border:2px solid var(--dorado); background:#16345c; }
       .fase-fila.hecha{ opacity:.85; }
 
       ol.pasos{ padding-left:22px; }
@@ -273,13 +287,13 @@
         background:#0e1a1c; border:1px solid #3f5a5e; border-radius:var(--radio);
         padding:14px 16px; margin:14px 0; color:#e6f0ee;
       }
-      .registro-panel h3{ color:#e8c96a; margin:0; font-size:19px; }
+      .registro-panel h3{ color:#aed2f2; margin:0; font-size:19px; }
       .registro-cab{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
       .registro-cab button{ width:auto; flex:0 0 auto; }
       .registro-panel .ayuda{ color:#b9cdc9; }
       .registro-vivo{
         font-family:ui-monospace,Consolas,monospace; font-size:15px; font-weight:700;
-        background:#3d2c07; color:#ffe9a8; border:1px solid var(--dorado);
+        background:#10283f; color:#d7ebfc; border:1px solid var(--dorado);
         border-radius:10px; padding:10px 12px; margin:10px 0;
       }
       .registro-lineas{
@@ -295,7 +309,7 @@
       .registro-hora{ color:var(--dorado-claro); flex:0 0 auto; font-weight:700; }
       .registro-texto{ color:#e6f0ee; word-break:break-word; }
       .registro-vacio{ padding:10px 12px; color:#b9cdc9; font-size:14px; margin:0; }
-      .registro-despierto{ font-size:14px; color:#ffe9a8; margin:6px 0 0; font-weight:700; }
+      .registro-despierto{ font-size:14px; color:#d7ebfc; margin:6px 0 0; font-weight:700; }
 
       /* Panel lateral del motor (cuadro de mandos en vivo, estilo
          registros DEBUG de Bionic: n_gen, tg y tg_3s del streaming) */
@@ -306,7 +320,7 @@
         font-family:ui-monospace,Consolas,monospace; box-shadow:-8px 0 24px rgba(0,0,0,.55);
       }
       #panel-motor-lat.abierto{ transform:none; }
-      #panel-motor-lat h3{ color:#e8c96a; margin:0; font-size:19px; }
+      #panel-motor-lat h3{ color:#aed2f2; margin:0; font-size:19px; }
       .pm-cab{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
       .pm-cab button{ width:auto; flex:0 0 auto; }
       .pm-ayuda{ color:#b9cdc9; font-size:13.5px; }
@@ -314,7 +328,7 @@
         display:flex; justify-content:space-between; align-items:baseline; gap:12px;
         padding:9px 2px; border-bottom:1px solid #1d3033; font-size:14.5px;
       }
-      .pm-fila b{ color:#ffe9a8; font-size:16px; text-align:right; word-break:break-all; }
+      .pm-fila b{ color:#d7ebfc; font-size:16px; text-align:right; word-break:break-all; }
       .pm-nota{ color:#b9cdc9; font-size:13.5px; }
       #btn-motor-lat{
         position:fixed; right:12px; bottom:96px; z-index:69; width:auto;
@@ -356,7 +370,7 @@
         display:flex; align-items:center; justify-content:center; padding:18px;
       }
       #modal-caja{ background:var(--panel); border:1px solid var(--dorado); border-radius:var(--radio); padding:20px; max-width:520px; width:100%; }
-      #aviso-version{ position:fixed; top:0; left:0; right:0; z-index:9998; background:#5d0a12; color:#fff; border-bottom:3px solid var(--dorado); padding:12px 14px; box-shadow:0 4px 18px rgba(0,0,0,.45); }
+      #aviso-version{ position:fixed; top:0; left:0; right:0; z-index:9998; background:#14406b; color:#fff; border-bottom:3px solid var(--dorado); padding:12px 14px; box-shadow:0 4px 18px rgba(0,0,0,.45); }
       #aviso-version p{ margin:0 0 10px; font-size:17px; line-height:1.45; }
       #aviso-version .fila{ display:flex; gap:10px; flex-wrap:wrap; }
       #aviso-version button{ min-height:54px; font-size:17px; flex:1 1 150px; }
@@ -379,30 +393,34 @@
         <div style="background:#5a1220;border:1px solid var(--dorado,#c9a227);border-radius:10px;padding:10px 14px;margin:10px 0;font-size:16px"><strong>🖥️ Copia del PC de casa: biblioteca separada de la de la cola y de la del portátil.</strong><br>Lo que guardes aquí se queda en este ordenador y en su propio archivo de trabajo; nunca pisa ni mezcla los libros de las demás copias.</div>
         <p class="suave">Copia suelta para GitHub Pages. Escribe y revisa con tu LM Studio, desde tu navegador, a 0 tokens.</p>
 
-        <div class="estado-motor">
-          <div class="punto" id="punto-motor"></div>
-          <div>
-            <div id="texto-motor">Motor LM Studio: sin comprobar todavía.</div>
-            <div id="estado-modelo-texto" class="modelo-estado" style="font-weight:700">Modelo: sin comprobar</div>
+        <div class="motor-bloque">
+          <button id="btn-ir-motor">Motor LM Studio</button>
+          <div class="estado-motor">
+            <div class="punto" id="punto-motor"></div>
+            <div>
+              <div id="texto-motor">Motor LM Studio: sin comprobar todavía.</div>
+              <div id="estado-modelo-texto" class="modelo-estado" style="font-weight:700">Modelo: sin comprobar</div>
+            </div>
           </div>
         </div>
         <p id="guardado-info" style="font-size:16px;font-weight:600;margin:10px 0">Cargando tu biblioteca…</p>
-        <div id="zona-retomar"></div>
         <div id="zona-cola"></div>
         <div id="zona-archivo"></div>
 
+        <h3 class="grupo-titulo">▶ Seguir trabajando</h3>
         <button class="btn-granate" id="btn-ir-cola" style="min-height:68px;font-size:20px">▶ Continuar todo lo pendiente</button>
-        <p class="ayuda">Un toque y a trabajar: escribe lo que falta y revisa lo pendiente de todos tus libros, en orden, sin rehacer nada ya hecho.</p>
+        <p class="ayuda">Un toque y a trabajar: escribe lo que falta y revisa lo pendiente de todos tus libros, en orden, sin rehacer nada ya hecho. Y cada libro, en su tarjeta, lleva su propio «Continuar donde iba»: los dos modos de seguir, en este mismo grupo de trabajo.</p>
         <div id="mensaje-continuar-todo"></div>
         <p class="ayuda">🌙 Para dejarlo trabajando de noche: deja esta ventana delante, sin minimizar, con el PC enchufado; la pantalla puede apagarse, el programa sigue.</p>
 
-        <div class="hueco"></div>
-        <button class="btn-dorado" id="btn-como-va-inicio" style="min-height:64px;font-size:19px">📋 ¿Cómo va?</button>
-        <p class="ayuda">El resumen en llano de lo que estoy haciendo: qué libro, qué capítulo, cuánto llevo y a qué ritmo. Con «Copiar resumen» lo pegas en el chat y te contesto sobre la marcha (esta copia no puede enviarme nada sola: sus datos viven en tu navegador).</p>
 
-        <div class="hueco"></div>
+        <h3 class="grupo-titulo">✍️ Crear</h3>
         <button class="btn-dorado" id="btn-ir-crear" style="min-height:64px;font-size:19px">➕ Crear libro nuevo</button>
         <p class="ayuda">Un libro desde cero: marcas la plantilla y la copia lo escribe con tu LM Studio.</p>
+        <div id="lista-sagas"></div>
+        <p class="suave pequeno" id="sin-sagas">Todavía no hay sagas: crea la primera con «Crear trilogía o continuación».</p>
+        <button class="btn-dorado" id="btn-ir-saga" style="min-height:64px;font-size:19px">📚 Crear trilogía o continuación</button>
+        <p class="ayuda">Varios libros en orden que se sostienen unos a otros, heredando personajes, biblia y canon. Va junto a «Crear libro nuevo» porque es la otra manera de crear.</p>
 
         <div class="cab-seccion">
           <h3 id="titulo-en-curso">Mis libros en curso (0)</h3>
@@ -425,60 +443,156 @@
           <p class="ayuda">Abre la pantalla de terminados con las versiones finales, sus portadas, sus notas y sus descargas EPUB.</p>
         </div>
 
-        <div class="hueco"></div>
-        <button class="btn-dorado" id="btn-exportar-json-inicio" style="min-height:64px;font-size:19px">⬇ Exportar JSON</button>
-        <p class="ayuda">La copia de tus libros en un archivo JSON, para guardarla o pasarla a otra copia. No es lo mismo que Hibernar: esto guarda los libros, no el punto de trabajo.</p>
-        <div id="mensaje-exportar-inicio"></div>
-
-        <div class="hueco"></div>
+        <h3 class="grupo-titulo">❄ Hibernar y retomar</h3>
         <button id="btn-hibernar-inicio" style="min-height:64px;font-size:19px">❄ Hibernar</button>
         <p class="ayuda">Congela el trabajo en el punto exacto (libro, capítulo y cola) para retomarlo aquí tal cual al volver. Para una copia de los libros sin el punto de trabajo, usa «⬇ Exportar JSON».</p>
         <input type="file" id="archivo-respaldo" accept=".json,application/json" class="oculto" />
         <div id="mensaje-hibernar"></div>
+        <div class="hueco"></div>
+        <button class="btn-dorado" id="btn-exportar-json-inicio" style="min-height:64px;font-size:19px">⬇ Exportar JSON</button>
+        <p class="ayuda">La copia de tus libros en un archivo JSON, para guardarla o pasarla a otra copia. No es lo mismo que Hibernar: esto guarda los libros, no el punto de trabajo.</p>
+        <div id="mensaje-exportar-inicio"></div>
+        <div id="zona-retomar"></div>
+        <p class="ayuda">Si tienes trabajo hibernado, su botón de «Retomar» aparece aquí mismo, en este grupo, junto a Hibernar y Exportar JSON.</p>
+        <h3 class="grupo-titulo">💾 Guardar y pasar libros</h3>
+        <button class="btn-opcion" id="btn-exportar-todo">Exportar todo</button>
+        <button class="btn-opcion" id="btn-descargar-respaldo">Descargar respaldo completo (para Drive)</button>
+        <p class="ayuda">La segunda copia en el Drive de Iris se hace a mano: descarga este respaldo y súbelo tú a la carpeta «Copias Máquina de escribir de Iris». Esta página no entra sola en Drive (en «Qué no hace esta copia», dentro de «Más opciones», está explicado).</p>
+        <button class="btn-opcion" id="btn-cargar-respaldo">Cargar respaldo de hibernación</button>
+        <button class="btn-opcion" id="btn-importar">Importar mi copia de Novela IA (JSON o ZIP)</button>
+        <input type="file" id="archivo-importar" accept=".json,.zip,application/json,application/zip" class="oculto" />
+        <div id="mensaje-importar"></div>
+        <button class="btn-opcion" id="btn-ir-pegar">Pegar de otra Máquina</button>
+        <button class="btn-opcion" id="btn-cambiar-archivo">Cambiar el archivo de trabajo</button>
+        <p class="ayuda">Elige otro archivo de tu disco como archivo de trabajo de esta copia.</p>
+        <h3 class="grupo-titulo">❓ Ayuda</h3>
+        <button class="btn-dorado" id="btn-como-va-inicio" style="min-height:64px;font-size:19px">📋 ¿Cómo va?</button>
+        <p class="ayuda">El resumen en llano de lo que estoy haciendo: qué libro, qué capítulo, cuánto llevo y a qué ritmo. Con «Copiar resumen» lo pegas en el chat y te contesto sobre la marcha (esta copia no puede enviarme nada sola: sus datos viven en tu navegador).</p>
+        <button class="btn-opcion" id="btn-ir-guia">Guía anti IA</button>
+        <p class="ayuda">La guía de David «Cómo es un texto sin IA (y cómo se nota el que sí lo es)»: es el núcleo del anti IA de esta copia. Al escribir, sus reglas en positivo viajan dentro de cada encargo de capítulo; al revisar, la pasada aplica su reescritura en 8 pasos y su prueba de las 5 preguntas, y el olor se mide contando sus 17 señales. Aquí está entera, tal cual, para leerla cuando quieras.</p>
+        <button class="btn-opcion" id="btn-ir-voz">Voz de Iris</button>
+        <p class="ayuda">El espíritu y el alma de la casa al escribir: el bloque de estilo fijo que viaja dentro de todos los encargos de escritura y de revisión que se le hacen a tu LM Studio. Ahí dentro está entero, tal cual se envía.</p>
+        <button class="btn-dorado btn-opcion" id="btn-ir-manual">📖 Manual: cómo se hace cada cosa</button>
+        <p class="ayuda">Todas las tareas explicadas paso a paso y en sencillo, siguiendo los grupos de esta misma pantalla. Se lee aquí dentro, sin salir de la app.</p>
 
         <details>
           <summary style="min-height:52px;padding:12px 0;font-size:19px;font-weight:700;cursor:pointer">Más opciones</summary>
-          <h3>Mis sagas</h3>
-          <div id="lista-sagas"></div>
-          <p class="suave pequeno" id="sin-sagas">Todavía no hay sagas: crea la primera con «Crear trilogía o continuación».</p>
-          <div class="hueco"></div>
-          <button class="btn-dorado" id="btn-ir-saga" style="min-height:60px;font-size:18px">📚 Crear trilogía o continuación</button>
-          <p class="ayuda">Varios libros en orden que se sostienen unos a otros, heredando personajes, biblia y canon.</p>
-          <div class="hueco"></div>
-          <button class="btn-dorado" id="btn-ir-subir" style="min-height:60px;font-size:18px">Subir libro y arreglar: Lector 0 + anti IA</button>
+          <h3 class="grupo-titulo">🔧 Arreglar y revisar</h3>
+          <button class="btn-dorado btn-opcion" id="btn-ir-subir">Subir libro y arreglar: Lector 0 + anti IA</button>
           <p class="ayuda">Eliges tu libro (EPUB, TXT o MD, o pegas el texto) y lo arregla capítulo a capítulo. Tu original no se toca.</p>
-          <div class="hueco"></div>
-          <button id="btn-importar" style="min-height:56px">Importar mi copia de Novela IA (JSON o ZIP)</button>
-          <input type="file" id="archivo-importar" accept=".json,.zip,application/json,application/zip" class="oculto" />
-          <div id="mensaje-importar"></div>
-          <div class="hueco"></div>
-          <button id="btn-cambiar-archivo" style="min-height:56px">Cambiar el archivo de trabajo</button>
-          <p class="ayuda">Elige otro archivo de tu disco como archivo de trabajo de esta copia.</p>
-          <div class="hueco"></div>
-          <div class="fila">
-            <button id="btn-ir-motor">Motor LM Studio</button>
-            <button id="btn-ir-pegar">Pegar de otra Máquina</button>
-          </div>
-          <div class="hueco"></div>
-          <div class="fila">
-            <button id="btn-exportar-todo">Exportar todo</button>
-            <button id="btn-cargar-respaldo">Cargar respaldo de hibernación</button>
-          </div>
-          <div class="hueco"></div>
-          <button id="btn-descargar-respaldo">Descargar respaldo completo (para Drive)</button>
-          <p class="ayuda">La segunda copia en el Drive de Iris se hace a mano: descarga este respaldo y súbelo tú a la carpeta «Copias Máquina de escribir de Iris». Esta página no entra sola en Drive (abajo, en «Qué no hace esta copia», está explicado).</p>
-          <div class="hueco"></div>
-          <div class="fila">
-            <button id="btn-ir-honestidad">Qué no hace esta copia</button>
-            <button id="btn-descargar-pagina">Descargar esta página (HTML)</button>
-          </div>
-          <div class="hueco"></div>
-          <button id="btn-ir-voz">Voz de Iris</button>
-          <p class="ayuda">El espíritu y el alma de la casa al escribir: el bloque de estilo fijo que viaja dentro de todos los encargos de escritura y de revisión que se le hacen a tu LM Studio. Ahí dentro está entero, tal cual se envía.</p>
-          <div class="hueco"></div>
-          <button id="btn-ir-guia">Guía anti IA</button>
-          <p class="ayuda">La guía de David «Cómo es un texto sin IA (y cómo se nota el que sí lo es)»: es el núcleo del anti IA de esta copia. Al escribir, sus reglas en positivo viajan dentro de cada encargo de capítulo; al revisar, la pasada aplica su reescritura en 8 pasos y su prueba de las 5 preguntas, y el olor se mide contando sus 17 señales. Aquí está entera, tal cual, para leerla cuando quieras.</p>
+          <p class="ayuda">La otra mitad de este grupo vive dentro de cada libro: en su pantalla «Revisión» van juntos «Revisar el libro entero» (Lector 0 + anti IA) y la «✏️ Pasada de Corrector profesional».</p>
+          <h3 class="grupo-titulo">ℹ️ Sobre esta copia</h3>
+          <button class="btn-opcion" id="btn-ir-honestidad">Qué no hace esta copia</button>
+          <button class="btn-opcion" id="btn-descargar-pagina">Descargar esta página (HTML)</button>
           <p class="ayuda">Los libros se guardan en tu archivo de trabajo, en tu disco, con guardado automático tras cada cambio; en este navegador queda solo una copia de emergencia. Si cambias de aparato, lleva contigo el archivo de trabajo y elígelo al abrir la copia, o usa «❄ Hibernar» o exporta en JSON o ZIP.</p>
+        </details>
+      </section>
+
+      <!-- ============ PANTALLA: MANUAL ============ -->
+      <section id="scr-manual" class="oculto">
+        <button class="btn-fantasma btn-pequeno volver" data-volver="inicio">← Volver</button>
+        <h2>📖 Manual</h2>
+        <p>Cómo se hace cada cosa, paso a paso y en sencillo. Toca el apartado que buscas y se abre. Todo sigue los grupos de la pantalla de inicio, en el mismo orden.</p>
+
+        <details>
+          <summary style="min-height:56px;padding:12px 0;font-size:19px;font-weight:700;cursor:pointer">1 · Conectar el motor (LM Studio) y el punto verde</summary>
+          <ol style="font-size:17px;line-height:1.55">
+            <li><b>No tienes que conectar nada a mano</b>: al abrir la app, ella sola se conecta a tu LM Studio y se engancha al modelo que esté cargado en ese momento, sea el que sea (Gemma, Qwen o el que haya). Si el motor aún no responde, lo sigue intentando solo y la línea te dice «Modelo: cargando…» hasta «Modelo: listo».</li>
+            <li>Abre primero tu LM Studio en el mismo ordenador. Sin él abierto, la app no puede escribir.</li>
+            <li>En el inicio, arriba del todo, está el bloque del motor: el botón «Motor LM Studio» y, pegada debajo, su pastilla de estado.</li>
+            <li>Mira el punto de la pastilla: <b>verde vivo y brillante</b> = motor conectado y listo. <b>Gris</b> = todavía sin comprobar. <b>Rojo</b> = sin conexión.</li>
+            <li>Si no está en verde: toca el botón «Motor LM Studio», luego «Comprobar LM Studio», elige tu modelo en la lista y toca «Guardar estos ajustes».</li>
+            <li>Vuelve al inicio y comprueba que el punto se ha puesto verde vivo.</li>
+          </ol>
+        </details>
+
+        <details>
+          <summary style="min-height:56px;padding:12px 0;font-size:19px;font-weight:700;cursor:pointer">2 · Crear un libro nuevo</summary>
+          <ol style="font-size:17px;line-height:1.55">
+            <li>En el inicio, ve al grupo «✍️ Crear» y toca «➕ Crear libro nuevo».</li>
+            <li>Marca con los checks lo que quieras: título (o pide 3 títulos), género, subgénero, temática, tono, formato y tamaño. Puedes marcar varios en cada punto.</li>
+            <li>Escribe tu idea en su hueco, tal cual la piensas.</li>
+            <li>Al crear el libro se enciende la <b>creación guiada</b>: arriba de su ficha verás los 5 pasos (1 Personajes, 2 Biblia, 3 Escaleta, 4 Capítulos, 5 Revisión y Corrector), el porcentaje grande, el paso actual marcado y un botón grande que te lleva a ese paso.</li>
+            <li>En cada paso: genera o escribe el contenido en su pantalla, revísalo, tócalo lo que quieras y pulsa «Guardar». La guía marca el paso con ✓ y te enseña el siguiente. Nada se escribe antes de que personajes, biblia y escaleta estén guardados.</li>
+            <li>Puedes salir cuando quieras: todo se guarda solo y al volver la guía sigue en el mismo paso. Si quieres apagarla, en la ficha del libro está el botón «🧭 Creación guiada».</li>
+            <li>Al terminar los capítulos, la guía te lleva a revisar (Lector 0 y Corrector) y al final te ofrece «Terminar y publicar».</li>
+          </ol>
+        </details>
+
+        <details>
+          <summary style="min-height:56px;padding:12px 0;font-size:19px;font-weight:700;cursor:pointer">3 · Crear una trilogía o continuación</summary>
+          <ol style="font-size:17px;line-height:1.55">
+            <li>En el grupo «✍️ Crear», justo debajo de «Crear libro nuevo», toca «📚 Crear trilogía o continuación». Van juntos porque son las dos maneras de crear.</li>
+            <li>Escribe la idea motor: la historia que sostiene todos los libros.</li>
+            <li>Elige cuántos libros: 3 si es una trilogía.</li>
+            <li>La app crea los libros en orden, heredando personajes, biblia y canon de uno a otro.</li>
+            <li>Tus sagas quedan listadas en el mismo grupo «Crear», entre los dos botones.</li>
+          </ol>
+        </details>
+
+        <details>
+          <summary style="min-height:56px;padding:12px 0;font-size:19px;font-weight:700;cursor:pointer">4 · Seguir trabajando (continuar donde iba)</summary>
+          <ol style="font-size:17px;line-height:1.55">
+            <li>Para seguir con <b>todo</b> lo pendiente: grupo «▶ Seguir trabajando», botón «▶ Continuar todo lo pendiente». Un toque y la cola escribe lo que falta y revisa lo pendiente, libro a libro, sin rehacer nada ya hecho.</li>
+            <li>Para seguir con <b>un solo libro</b>: en su tarjeta, toca su botón «Continuar donde iba».</li>
+            <li>Si falta alguna fase (personajes, biblia o escaleta), la cola la crea primero y luego sigue con los capítulos. Nada se salta.</li>
+            <li>Para dejarlo trabajando: ventana delante, sin minimizar, ordenador enchufado y tapa abierta. La pantalla sí puede apagarse.</li>
+            <li>¿Quieres saber cómo va sin esperar? Grupo «❓ Ayuda», botón «📋 ¿Cómo va?».</li>
+          </ol>
+        </details>
+
+        <details>
+          <summary style="min-height:56px;padding:12px 0;font-size:19px;font-weight:700;cursor:pointer">5 · Arreglar y revisar un libro (Lector 0 y Corrector)</summary>
+          <ol style="font-size:17px;line-height:1.55">
+            <li>Libro que viene de fuera: «Más opciones» → grupo «🔧 Arreglar y revisar» → «Subir libro y arreglar: Lector 0 + anti IA». Eliges el archivo (EPUB, TXT o MD) o pegas el texto. Tu original no se toca.</li>
+            <li>Libro de esta app: ábrelo y entra en su pantalla «Revisión».</li>
+            <li>Ahí van juntos: «Revisar el libro entero» (Lector 0 + anti IA: nota de lectura y olor a IA) y «✏️ Pasada de Corrector profesional» (erratas, ortografía y frases rotas, y las corrige).</li>
+            <li>Un capítulo está listo cuando el Corrector lo marca «limpio». Sin eso, el libro no cuenta como terminado para KDP.</li>
+            <li>Las notas se ven por separado en cada capítulo: Lector 0 y Corrector, cada una la suya.</li>
+          </ol>
+        </details>
+
+        <details>
+          <summary style="min-height:56px;padding:12px 0;font-size:19px;font-weight:700;cursor:pointer">6 · Guardar, hibernar y recuperar lo hibernado</summary>
+          <ol style="font-size:17px;line-height:1.55">
+            <li>Todo lo de guardar vive en dos grupos vecinos del inicio: «❄ Hibernar y retomar» y «💾 Guardar y pasar libros».</li>
+            <li><b>Hibernar</b>: congela el trabajo en el punto exacto (libro, capítulo y cola). Toca «❄ Hibernar» y guarda el archivo que baja.</li>
+            <li><b>Recuperar</b>: al volver, el botón «Retomar» aparece en el mismo grupo «❄ Hibernar y retomar», junto a Hibernar. Un toque y sigues donde ibas.</li>
+            <li><b>Exportar JSON</b> (en el mismo grupo): guarda los libros en un archivo, sin el punto de trabajo. Sirve de copia y para pasar libros a otra copia.</li>
+            <li><b>Respaldo completo</b> (grupo «💾 Guardar y pasar libros»): «Descargar respaldo completo (para Drive)» y súbelo a la carpeta «Copias Máquina de escribir de Iris» de tu Drive.</li>
+            <li>La app además guarda sola en tu archivo de trabajo tras cada cambio: la línea «📁 Archivo de trabajo» del inicio te dice cuándo guardó por última vez.</li>
+          </ol>
+        </details>
+
+        <details>
+          <summary style="min-height:56px;padding:12px 0;font-size:19px;font-weight:700;cursor:pointer">7 · Pasar libros entre Máquinas</summary>
+          <ol style="font-size:17px;line-height:1.55">
+            <li>En el grupo «💾 Guardar y pasar libros» tienes las dos puertas: «Importar mi copia de Novela IA (JSON o ZIP)» y «Pegar de otra Máquina».</li>
+            <li><b>Importar</b>: elige el archivo JSON o ZIP exportado de otra copia. Si un libro ya existe aquí, la app te avisa antes: puedes importar solo los nuevos o traerlo como copia. Nada se pisa sin preguntarte.</li>
+            <li><b>Copiar/Pegar</b>: en la copia de origen, abre el libro y toca «📋 Copiar para otra Máquina»; en esta copia, «Pegar de otra Máquina» y pega el texto. La app lo coloca solo en sus sitios.</li>
+            <li>Cada copia guarda sus propios datos: la de casa, la del portátil y la del PC de casa no se mezclan. Se juntan solo así, exportando e importando.</li>
+          </ol>
+        </details>
+
+        <details>
+          <summary style="min-height:56px;padding:12px 0;font-size:19px;font-weight:700;cursor:pointer">8 · Terminar y publicar (EPUB, PDF y Pack KDP)</summary>
+          <ol style="font-size:17px;line-height:1.55">
+            <li>Abre el libro y baja a «8 · Versión final». Marca su estado como «Listo para KDP».</li>
+            <li>Justo encima está el «📦 Pack KDP», pegado a las descargas: tócalo y se prepara el EPUB para Kindle y la ficha de KDP campo a campo, cada campo con su botón «Copiar».</li>
+            <li>Descarga lo que necesites: «Descargar EPUB», «Descargar PDF», «Descargar TXT» o «Exportar en JSON».</li>
+            <li>El libro pasa a «★ Libros terminados» del inicio, con su portada y su nota.</li>
+            <li>La subida a Amazon la haces tú en kdp.amazon.com: esta app te deja todo preparado, pero entrar en KDP no puede.</li>
+          </ol>
+        </details>
+
+        <details>
+          <summary style="min-height:56px;padding:12px 0;font-size:19px;font-weight:700;cursor:pointer">9 · Si algo se atasca</summary>
+          <ol style="font-size:17px;line-height:1.55">
+            <li>Mira el registro en vivo: si la línea cuenta palabras y segundos, está trabajando, aunque tarde.</li>
+            <li>Si la app te avisa de una <b>versión nueva</b> con una banda roja: toca «💾 Guardar mi trabajo ahora» o «❄ Hibernar», y luego recarga la página. Tu trabajo no se pierde.</li>
+            <li>Si el motor sale en rojo: abre tu LM Studio, espera a que cargue el modelo y toca «Comprobar LM Studio» otra vez.</li>
+            <li>Si una pieza falla tres veces, la cola se pausa y lo escribe en el registro. Revisa el motor y vuelve a «Continuar todo lo pendiente»: sigue donde iba, sin repetir lo hecho.</li>
+          </ol>
         </details>
       </section>
 
@@ -836,6 +950,11 @@
         <div id="libro-etiquetas"></div>
         <p class="suave" id="libro-resumen"></p>
         <div id="zona-continuar-libro"></div>
+        <button class="btn-fantasma btn-pequeno" id="btn-guia-toggle" style="margin:6px 0">🧭 Creación guiada</button>
+        <div class="panel" id="panel-guia" style="display:none;border:2px solid var(--dorado)">
+          <h3 style="margin-top:0">🧭 Creación guiada</h3>
+          <div id="guia-cuerpo"></div>
+        </div>
 
         <label class="campo" for="libro-titulo-input">Título del libro</label>
         <div class="fila">
@@ -910,14 +1029,6 @@
           </div>
         </div>
 
-        <div class="panel" id="panel-kdp">
-          <h3 style="margin-top:0">📦 Pack KDP</h3>
-          <p class="suave">El pack de subida del libro terminado: el EPUB listo para Kindle y la ficha de KDP campo a campo, cada campo con su botón «Copiar». Se genera una vez y queda guardado con el libro: no se regenera solo ni gasta llamadas.</p>
-          <p class="ayuda"><b>Aviso honesto:</b> la subida la haces tú en kdp.amazon.com: Muse no puede entrar en KDP.</p>
-          <button class="btn-dorado" id="btn-pack-kdp">📦 Preparar para KDP</button>
-          <div id="pack-kdp-zona"></div>
-        </div>
-
         <div class="panel">
           <h3 style="margin-top:0">📋 Copiar para otra Máquina</h3>
           <p class="suave">Un toque y te llevas este libro entero en un texto ordenado con etiquetas, para pegarlo en otra Máquina de escribir y que ella lo coloque sola en sus sitios. Sin IA: 0 tokens.</p>
@@ -939,6 +1050,14 @@
             <button class="btn-pequeno" id="btn-quitar-portada">Quitar portada</button>
           </div>
           <p class="ayuda">Si el libro tiene portada, entra en el EPUB como primera página.</p>
+        </div>
+
+        <div class="panel" id="panel-kdp">
+          <h3 style="margin-top:0">📦 Pack KDP</h3>
+          <p class="suave">El pack de subida del libro terminado: el EPUB listo para Kindle y la ficha de KDP campo a campo, cada campo con su botón «Copiar». Se genera una vez y queda guardado con el libro: no se regenera solo ni gasta llamadas.</p>
+          <p class="ayuda"><b>Aviso honesto:</b> la subida la haces tú en kdp.amazon.com: Muse no puede entrar en KDP.</p>
+          <button class="btn-dorado" id="btn-pack-kdp">📦 Preparar para KDP</button>
+          <div id="pack-kdp-zona"></div>
         </div>
 
         <div class="panel" id="panel-final">
@@ -2488,6 +2607,47 @@ function pintarEstadoModelo(){
   var punto = $("punto-motor");
   if (punto && modeloEstado === "listo") punto.className = "punto ok";
 }
+/* ============ Conexión automática al abrir (regla de David) ====
+   Al abrir la app, ella sola se conecta a LM Studio: pregunta qué
+   modelos hay y se engancha al que esté cargado en ese momento (el
+   guardado si está; si no, el mejor de chat de la lista). Sin tocar
+   ningún botón. Si el motor aún no responde, reintenta solo cada
+   20 segundos y lo va diciendo en el registro, sin bloquear nada. */
+var intentosAutoConexion = 0;
+async function conexionAutomaticaInicio(){
+  var base = normalizarDireccion(estado.motor.direccion || "http://localhost:1234");
+  estado.motor.direccion = base;
+  modeloEstado = "cargando";
+  pintarEstadoModelo();
+  try {
+    var resp = await fetchConTiempo(base + "/v1/models", { method: "GET" }, 8000);
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
+    var datos = await resp.json();
+    var ids = (datos.data || []).map(function(m){ return m.id; }).filter(Boolean).filter(esDeChat);
+    if (!ids.length) throw new Error("LM Studio respondió sin modelos de chat cargados.");
+    var orden = ordenarModelos(ids);
+    var elegido = (estado.motor.modelo && ids.indexOf(estado.motor.modelo) >= 0) ? estado.motor.modelo : orden[0];
+    var cambio = elegido !== (estado.motor.modelo || "");
+    estado.motor.modelos = ids;
+    estado.motor.modelo = elegido;
+    guardarEstado();
+    dibujarEstadoMotor();
+    dibujarModelos();
+    registroAnadir("Conexión automática: LM Studio responde y me engancho al modelo cargado: " + elegido + (cambio ? " (no era el guardado: manda el que esté, como pidió David)." : "."));
+    intentosAutoConexion = 0;
+    calentarModelo("inicio");
+  } catch (e) {
+    modeloEstado = "sin-conexion";
+    pintarEstadoModelo();
+    intentosAutoConexion++;
+    if (intentosAutoConexion <= 15){
+      registroAnadir("Conexión automática: LM Studio aún no responde (intento " + intentosAutoConexion + "); lo sigo intentando solo, sin bloquearte la app.");
+      setTimeout(conexionAutomaticaInicio, 20000);
+    } else {
+      registroAnadir("Conexión automática: LM Studio no respondió tras 15 intentos; se conectará al tocar «Empezar» o al comprobar el motor a mano.");
+    }
+  }
+}
 function calentarModelo(motivo){
   var modelo = estado.motor.modelo || "";
   var base = normalizarDireccion(estado.motor.direccion || "");
@@ -3045,6 +3205,61 @@ $("btn-ir-motor").addEventListener("click", function(){ ir("motor"); });
 $("btn-ir-crear").addEventListener("click", function(){ ir("crear"); });
 $("btn-ir-honestidad").addEventListener("click", function(){ ir("honestidad"); });
 $("btn-ir-voz").addEventListener("click", function(){ ir("voz"); });
+$("btn-ir-manual").addEventListener("click", function(){ ir("manual"); });
+/* ============ Creación guiada (v14) ============ */
+function pasosGuia(libro){
+  var caps = libro.capitulos || [];
+  var conTexto = caps.filter(function(c){ return c.texto && c.texto.trim().length > 0; }).length;
+  var medidos = caps.filter(function(c){ return typeof c.nota === "number"; }).length;
+  var limpios = caps.filter(function(c){ return correctorLimpio(c); }).length;
+  return [
+    { nombre: "Personajes", hecho: !!libro.personajes, ir: function(){ abrirPaso("personajes"); } },
+    { nombre: "Biblia", hecho: !!libro.biblia, ir: function(){ abrirPaso("biblia"); } },
+    { nombre: "Escaleta", hecho: !!libro.escaleta, ir: function(){ abrirPaso("escaleta"); } },
+    { nombre: "Capítulos (" + conTexto + " de " + caps.length + " con texto)", hecho: caps.length > 0 && conTexto === caps.length, ir: function(){ $("paso-capitulos").click(); } },
+    { nombre: "Revisión y Corrector (" + medidos + " medidos, " + limpios + " limpios, de " + caps.length + ")", hecho: caps.length > 0 && medidos === caps.length && limpios === caps.length, ir: function(){ $("paso-revision").click(); } }
+  ];
+}
+function renderGuia(){
+  var panel = $("panel-guia"); if (!panel) return;
+  var libro = libroActual();
+  if (!libro || !libro.guia){ panel.style.display = "none"; return; }
+  panel.style.display = "";
+  var pasos = pasosGuia(libro);
+  var hechos = pasos.filter(function(p){ return p.hecho; }).length;
+  var pct = Math.round(hechos / pasos.length * 100);
+  var idx = pasos.findIndex(function(p){ return !p.hecho; });
+  var html = '<div class="medidor-numero">' + pct + '%</div>';
+  html += '<ol style="font-size:17px;line-height:1.6;margin:8px 0 8px 22px;padding:0">';
+  pasos.forEach(function(p, i){
+    var marca = p.hecho ? "✓ " : (i === idx ? "👉 " : "· ");
+    html += "<li" + (i === idx ? ' style="font-weight:800"' : "") + ">" + marca + esc(p.nombre) + "</li>";
+  });
+  html += "</ol>";
+  if (idx === -1){
+    html += '<p><b>🎉 Libro completo y revisado entero.</b> El siguiente paso natural es terminar y publicar: su EPUB, su PDF y su Pack KDP.</p>';
+    html += '<button class="btn-granate" id="btn-guia-final" style="min-height:60px;font-size:18px">Ir a terminar y publicar</button>';
+  } else {
+    html += '<p>Ahora toca: <b>' + esc(pasos[idx].nombre) + '</b> (paso ' + (idx + 1) + ' de ' + pasos.length + '). En su pantalla: genera o escribe, revísalo, tócalo lo que quieras y pulsa «Guardar». La guía marca el paso y te enseña el siguiente. Todo se guarda solo: puedes salir y al volver la guía sigue en el mismo paso.</p>';
+    html += '<button class="btn-granate" id="btn-guia-ir" style="min-height:60px;font-size:18px">Ir a ese paso: ' + esc(pasos[idx].nombre.split(" (")[0]) + '</button>';
+  }
+  html += '<div class="hueco"></div><button class="btn-fantasma btn-pequeno" id="btn-guia-apagar">Dejar el modo guiado</button>';
+  $("guia-cuerpo").innerHTML = html;
+  var bIr = $("btn-guia-ir");
+  if (bIr) bIr.addEventListener("click", function(){ pasosGuia(libroActual())[idx].ir(); });
+  var bFin = $("btn-guia-final");
+  if (bFin) bFin.addEventListener("click", function(){ var f = $("panel-final"); if (f) f.scrollIntoView({ behavior: "smooth", block: "start" }); });
+  var bAp = $("btn-guia-apagar");
+  if (bAp) bAp.addEventListener("click", function(){ var l = libroActual(); if (l){ l.guia = false; guardarEstado(); } renderGuia(); });
+}
+$("btn-guia-toggle").addEventListener("click", function(){
+  var libro = libroActual(); if (!libro) return;
+  libro.guia = !libro.guia; guardarEstado(); renderGuia();
+  if (libro.guia){ var p = $("panel-guia"); if (p) p.scrollIntoView({ behavior: "smooth", block: "start" }); }
+});
+var __dibujarLibroGuia = dibujarLibro;
+dibujarLibro = function(){ __dibujarLibroGuia(); try { renderGuia(); } catch(e){} };
+
 $("btn-ir-guia").addEventListener("click", function(){ ir("guia"); });
 $("btn-exportar-todo").addEventListener("click", function(){ ir("exportar"); });
 $("btn-descargar-respaldo").addEventListener("click", function(){ descargarRespaldo(); });
@@ -3373,6 +3588,7 @@ $("btn-crear-libro").addEventListener("click", function(){
     creado: hoy()
   });
   estado.libros.unshift(libro);
+  libro.guia = true;
   guardarEstado();
   actualizarOrigenes();
   window.__libroId = libro.id;
@@ -5436,6 +5652,7 @@ function crearLibroSubido(titulo, caps, avisoZona){
     portada: "", creado: hoy()
   });
   estado.libros.unshift(libro);
+  libro.guia = true;
   guardarEstado();
   actualizarOrigenes();
   window.__libroId = libro.id;
@@ -7499,11 +7716,11 @@ function comprobarReanudacionAutomatica(){
     dibujarArchivo();
     ir("inicio");
     pintarEstadoModelo();
-    /* Calentamiento al abrir: una sola petición diminuta para que
-       Bionic cargue el modelo MIENTRAS David mira el inicio, y esté
-       listo cuando toque «Empezar». Sin await: no bloquea la
-       página; si Bionic está apagado, una línea y nada más. */
-    setTimeout(function(){ calentarModelo("inicio"); }, 350);
+    /* Conexión automática al abrir (regla de David): la app se
+       conecta sola a LM Studio y se engancha al modelo que esté
+       cargado, sin tocar ningún botón; si el motor aún no responde,
+       lo sigue intentando solo. Sin await: no bloquea la página. */
+    setTimeout(conexionAutomaticaInicio, 350);
     /* Si algo quedó «en marcha» al recargar o reabrir, se retoma
        solo desde el punto guardado (con un respiro para que la
        pantalla se pinte primero). */
