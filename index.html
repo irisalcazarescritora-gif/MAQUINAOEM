@@ -77,6 +77,9 @@
       .fila > *{ flex:1 1 140px; }
       .fila .estrecho{ flex:0 1 auto; }
       .hueco{ height:14px; }
+      .grupo-hibernar{ display:flex; flex-direction:column; gap:10px; margin:14px 0; }
+      .grupo-hibernar > button{ width:100%; }
+      .grupo-hibernar #zona-retomar > .aviso{ margin:0; }
 
       /* Paneles y tarjetas */
       .panel{
@@ -389,7 +392,13 @@
           </div>
         </div>
         <p id="guardado-info" style="font-size:16px;font-weight:600;margin:10px 0">Cargando tu biblioteca…</p>
+                <div id="grupo-hibernar" class="grupo-hibernar">
+        <button id="btn-hibernar-inicio" style="min-height:64px;font-size:19px">❄ Hibernar</button>
+        <p class="ayuda">Congela el trabajo en el punto exacto (libro, capítulo y cola) para retomarlo aquí tal cual al volver. Para una copia de los libros sin el punto de trabajo, usa «⬇ Exportar JSON».</p>
+        <input type="file" id="archivo-respaldo" accept=".json,application/json" class="oculto" />
+        <div id="mensaje-hibernar"></div>
         <div id="zona-retomar"></div>
+        </div>
         <div id="zona-cola"></div>
         <div id="zona-archivo"></div>
 
@@ -432,11 +441,6 @@
         <p class="ayuda">La copia de tus libros en un archivo JSON, para guardarla o pasarla a otra copia. No es lo mismo que Hibernar: esto guarda los libros, no el punto de trabajo.</p>
         <div id="mensaje-exportar-inicio"></div>
 
-        <div class="hueco"></div>
-        <button id="btn-hibernar-inicio" style="min-height:64px;font-size:19px">❄ Hibernar</button>
-        <p class="ayuda">Congela el trabajo en el punto exacto (libro, capítulo y cola) para retomarlo aquí tal cual al volver. Para una copia de los libros sin el punto de trabajo, usa «⬇ Exportar JSON».</p>
-        <input type="file" id="archivo-respaldo" accept=".json,application/json" class="oculto" />
-        <div id="mensaje-hibernar"></div>
 
         <details>
           <summary style="min-height:52px;padding:12px 0;font-size:19px;font-weight:700;cursor:pointer">Más opciones</summary>
@@ -7294,6 +7298,22 @@ $("btn-hibernar-inicio").addEventListener("click", function(){ hibernar("inicio"
 var VERSION_APP = "";
 try { var mv = document.querySelector('meta[name="maquina-version"]'); if (mv) VERSION_APP = mv.getAttribute("content") || ""; } catch (e) {}
 var versionNuevaDetectada = "";
+async function actualizarSolo(vNueva){
+  /* Versión nueva detectada: guarda, confirma que se guardó y recarga
+     sola. Si el guardado no se confirma, no recarga y deja el aviso. */
+  registroAnadir("Versión nueva " + vNueva + " detectada: guardo y me actualizo sola.");
+  guardarAlTerminar("antes de actualizar a " + vNueva);
+  var esperas = 0;
+  while ((guardandoAhora || guardadoPendiente || guardadoDiferidoTimer) && esperas < 100){
+    await new Promise(function(r){ setTimeout(r, 200); });
+    esperas++;
+  }
+  if (guardandoAhora || guardadoPendiente || guardadoDiferidoTimer){
+    $("aviso-version-texto").innerHTML = "<b>Hay versión nueva, pero no he podido confirmar el guardado, así que no me actualizo sola.</b> Pulsa «Guardar y actualizar» cuando puedas.";
+    return;
+  }
+  location.replace(location.href.split("#")[0].split("?")[0] + "?v=" + Date.now());
+}
 function mostrarAvisoVersion(vNueva){
   var b = $("aviso-version");
   if (!b) return;
@@ -7337,6 +7357,7 @@ async function comprobarVersionNueva(){
     if (m && m[1] && m[1] !== VERSION_APP){
       versionNuevaDetectada = m[1];
       mostrarAvisoVersion(m[1]);
+      actualizarSolo(m[1]);
     }
   } catch (e) { versionComprobacionFallo(); }
 }
