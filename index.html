@@ -9,19 +9,19 @@
     <title>Máquina de escribir de Iris — PC de casa</title>
     <style>
       :root{
-        --fondo:#170810;
-        --fondo2:#220b16;
-        --panel:#2c101e;
-        --panel2:#3a1526;
-        --borde:#5c2438;
-        --granate:#8e2434;
-        --granate-vivo:#a92c40;
-        --dorado:#c9a227;
-        --dorado-claro:#e8c96a;
-        --texto:#f5ead9;
-        --texto-suave:#cdb49b;
-        --ok:#7fc97f;
-        --mal:#e88a7a;
+        --fondo:#0a1628;
+        --fondo2:#0e1f38;
+        --panel:#12284a;
+        --panel2:#1a3660;
+        --borde:#2b5a94;
+        --granate:#1f4e8c;
+        --granate-vivo:#2f6fb5;
+        --dorado:#4b9be0;
+        --dorado-claro:#a9d6f5;
+        --texto:#eef6ff;
+        --texto-suave:#a7c8ea;
+        --ok:#7fb8ea;
+        --mal:#8fc7ff;
         --radio:14px;
       }
       *{ box-sizing:border-box; }
@@ -69,8 +69,8 @@
       }
       button:active{ transform:scale(.99); }
       button:disabled{ opacity:.45; cursor:default; }
-      .btn-dorado{ background:linear-gradient(180deg,#d9b23c,#b8911f); color:#241300; border-color:#8a6d14; font-weight:700; }
-      .btn-granate{ background:linear-gradient(180deg,var(--granate-vivo),var(--granate)); border-color:#5e1420; font-weight:700; color:#fff; }
+      .btn-dorado{ background:linear-gradient(180deg,#5aa9e6,#3d86cc); color:#0a1d33; border-color:#2a6fb0; font-weight:700; }
+      .btn-granate{ background:linear-gradient(180deg,var(--granate-vivo),var(--granate)); border-color:#0f3060; font-weight:700; color:#fff; }
       .btn-fantasma{ background:transparent; }
       .btn-pequeno{ min-height:44px; font-size:15px; padding:8px 12px; width:auto; }
       .fila{ display:flex; gap:10px; flex-wrap:wrap; }
@@ -131,21 +131,21 @@
         padding:10px 14px; min-height:44px; cursor:pointer; font-size:16px;
       }
       .checks input[type="checkbox"]{ width:20px; height:20px; accent-color:var(--dorado); margin:0; }
-      .checks label.marcada{ border-color:var(--dorado); background:#3d2c07; color:var(--dorado-claro); }
+      .checks label.marcada{ border-color:var(--dorado); background:#12305a; color:var(--dorado-claro); }
 
       /* Avisos */
       .aviso{ border-radius:var(--radio); padding:14px 16px; margin:12px 0; font-size:16px; }
-      .aviso-ok{ background:#17351a; border:1px solid #2f6b34; }
-      .aviso-mal{ background:#3d1414; border:1px solid #7c2d22; }
-      .aviso-info{ background:#2c2110; border:1px solid #6d5714; }
+      .aviso-ok{ background:#0d2a4d; border:1px solid #1f5c99; }
+      .aviso-mal{ background:#0a2140; border:1px solid #1d4d85; }
+      .aviso-info{ background:#0f2644; border:1px solid #1f5a94; }
       .aviso p{ margin:4px 0; }
-      .campo-falta{ border:3px solid #e5484d !important; box-shadow:0 0 0 3px var(--dorado) !important; }
+      .campo-falta{ border:3px solid #3b8ee0 !important; box-shadow:0 0 0 3px var(--dorado) !important; }
 
       /* Caja GRANDE del tema o motor de la saga: borde dorado y fondo
          distinto, para que se vea como campo y no como texto suelto */
       .caja-motor-saga{
         border:3px solid var(--dorado);
-        background:linear-gradient(180deg,#3d2c07,#2a1e08);
+        background:linear-gradient(180deg,#12305a,#0d2240);
         border-radius:var(--radio);
         padding:18px 16px;
         margin:18px 0;
@@ -154,7 +154,7 @@
       .caja-motor-saga .ayuda{ color:var(--texto); font-size:15px; }
       .caja-motor-saga textarea{
         min-height:150px; font-size:18px; line-height:1.55;
-        background:#170810; border:2px solid var(--dorado); border-radius:10px;
+        background:#0a1628; border:2px solid var(--dorado); border-radius:10px;
       }
 
       /* Selector grande de «¿Cuántos libros?»: botones − y + enormes y
@@ -167,7 +167,7 @@
       .stepper button{
         flex:0 0 72px; width:72px; min-height:72px;
         font-size:36px; font-weight:700; line-height:1;
-        background:linear-gradient(180deg,#d9b23c,#b8911f); color:#241300; border-color:#8a6d14;
+        background:linear-gradient(180deg,#5aa9e6,#3d86cc); color:#0a1d33; border-color:#2a6fb0;
       }
       .stepper input[type="number"]{
         flex:1 1 auto; min-width:0; text-align:center;
@@ -180,7 +180,7 @@
       }
       .tecnico{
         font-family:ui-monospace,Consolas,monospace; font-size:13px; white-space:pre-wrap;
-        word-break:break-word; background:#12040a; border:1px solid var(--borde);
+        word-break:break-word; background:#06142a; border:1px solid var(--borde);
         border-radius:10px; padding:10px; margin-top:8px; color:var(--texto-suave);
       }
 
@@ -189,7 +189,7 @@
         font-family:Georgia,serif; font-size:64px; line-height:1; color:var(--dorado-claro);
         text-align:center; margin:8px 0;
       }
-      .barra{ height:22px; background:#12040a; border:1px solid var(--borde); border-radius:999px; overflow:hidden; }
+      .barra{ height:22px; background:#06142a; border:1px solid var(--borde); border-radius:999px; overflow:hidden; }
       .barra > div{ height:100%; width:0%; background:linear-gradient(90deg,var(--granate-vivo),var(--dorado)); transition:width .4s ease; }
       @media (prefers-reduced-motion: reduce){ .barra > div{ transition:none; } }
 
@@ -211,7 +211,7 @@
         margin:10px 0; justify-content:flex-start;
       }
       .paso .num{
-        font-family:Georgia,serif; font-size:22px; color:#241300;
+        font-family:Georgia,serif; font-size:22px; color:#0a1d33;
         background:var(--dorado); border-radius:50%;
         width:42px; height:42px; flex:0 0 auto;
         display:flex; align-items:center; justify-content:center; font-weight:700;
@@ -219,7 +219,7 @@
       .paso .txt{ flex:1; }
       .paso .txt b{ display:block; font-size:18px; }
       .paso .txt span{ font-size:14px; color:var(--texto-suave); }
-      .paso.hecho .num{ background:var(--ok); color:#0d240d; }
+      .paso.hecho .num{ background:var(--ok); color:#0a1f3d; }
 
       .cap-fila{
         display:flex; align-items:center; gap:10px; width:100%; text-align:left; justify-content:flex-start; margin:8px 0;
@@ -250,7 +250,7 @@
         padding:10px 14px;
       }
       .fase-fila .num{
-        font-family:Georgia,serif; font-size:19px; color:#241300;
+        font-family:Georgia,serif; font-size:19px; color:#0a1d33;
         background:var(--dorado); border-radius:50%;
         width:38px; height:38px; flex:0 0 auto;
         display:flex; align-items:center; justify-content:center; font-weight:700;
@@ -260,7 +260,7 @@
       .fase-fila .txt span{ font-size:14px; color:var(--texto-suave); }
       .fase-fila .txt .aqui{ display:block; color:var(--dorado-claro); font-size:14px; }
       .fase-fila .flecha{ font-size:28px; line-height:1; font-weight:700; color:var(--dorado-claro); flex:0 0 auto; }
-      .fase-fila.actual{ border:2px solid var(--dorado); background:#452036; }
+      .fase-fila.actual{ border:2px solid var(--dorado); background:#1f3f6a; }
       .fase-fila.hecha{ opacity:.85; }
 
       ol.pasos{ padding-left:22px; }
@@ -270,56 +270,56 @@
 
       /* Registro en vivo (estilo registros de Bionic) */
       .registro-panel{
-        background:#0e1a1c; border:1px solid #3f5a5e; border-radius:var(--radio);
-        padding:14px 16px; margin:14px 0; color:#e6f0ee;
+        background:#0a1c33; border:1px solid #2d5a8c; border-radius:var(--radio);
+        padding:14px 16px; margin:14px 0; color:#e6f2ff;
       }
-      .registro-panel h3{ color:#e8c96a; margin:0; font-size:19px; }
+      .registro-panel h3{ color:#a9d6f5; margin:0; font-size:19px; }
       .registro-cab{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
       .registro-cab button{ width:auto; flex:0 0 auto; }
-      .registro-panel .ayuda{ color:#b9cdc9; }
+      .registro-panel .ayuda{ color:#b3d4f2; }
       .registro-vivo{
         font-family:ui-monospace,Consolas,monospace; font-size:15px; font-weight:700;
-        background:#3d2c07; color:#ffe9a8; border:1px solid var(--dorado);
+        background:#12305a; color:#d4ebff; border:1px solid var(--dorado);
         border-radius:10px; padding:10px 12px; margin:10px 0;
       }
       .registro-lineas{
-        max-height:320px; overflow-y:auto; background:#081214;
-        border:1px solid #2c4448; border-radius:10px; margin-top:8px;
+        max-height:320px; overflow-y:auto; background:#061427;
+        border:1px solid #1d4170; border-radius:10px; margin-top:8px;
       }
       .registro-linea{
         display:flex; gap:10px; padding:7px 10px;
-        border-bottom:1px solid #1d3033;
+        border-bottom:1px solid #142e52;
         font-family:ui-monospace,Consolas,monospace; font-size:13.5px; line-height:1.45;
       }
       .registro-linea:last-child{ border-bottom:none; }
       .registro-hora{ color:var(--dorado-claro); flex:0 0 auto; font-weight:700; }
-      .registro-texto{ color:#e6f0ee; word-break:break-word; }
-      .registro-vacio{ padding:10px 12px; color:#b9cdc9; font-size:14px; margin:0; }
-      .registro-despierto{ font-size:14px; color:#ffe9a8; margin:6px 0 0; font-weight:700; }
+      .registro-texto{ color:#e6f2ff; word-break:break-word; }
+      .registro-vacio{ padding:10px 12px; color:#b3d4f2; font-size:14px; margin:0; }
+      .registro-despierto{ font-size:14px; color:#d4ebff; margin:6px 0 0; font-weight:700; }
 
       /* Panel lateral del motor (cuadro de mandos en vivo, estilo
          registros DEBUG de Bionic: n_gen, tg y tg_3s del streaming) */
       #panel-motor-lat{
         position:fixed; top:0; right:0; width:302px; max-width:88vw; height:100dvh; z-index:70;
-        background:#0e1a1c; border-left:2px solid var(--dorado); color:#e6f0ee;
+        background:#0a1c33; border-left:2px solid var(--dorado); color:#e6f2ff;
         padding:16px; overflow-y:auto; transform:translateX(106%); transition:transform .25s ease;
         font-family:ui-monospace,Consolas,monospace; box-shadow:-8px 0 24px rgba(0,0,0,.55);
       }
       #panel-motor-lat.abierto{ transform:none; }
-      #panel-motor-lat h3{ color:#e8c96a; margin:0; font-size:19px; }
+      #panel-motor-lat h3{ color:#a9d6f5; margin:0; font-size:19px; }
       .pm-cab{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
       .pm-cab button{ width:auto; flex:0 0 auto; }
-      .pm-ayuda{ color:#b9cdc9; font-size:13.5px; }
+      .pm-ayuda{ color:#b3d4f2; font-size:13.5px; }
       .pm-fila{
         display:flex; justify-content:space-between; align-items:baseline; gap:12px;
-        padding:9px 2px; border-bottom:1px solid #1d3033; font-size:14.5px;
+        padding:9px 2px; border-bottom:1px solid #142e52; font-size:14.5px;
       }
-      .pm-fila b{ color:#ffe9a8; font-size:16px; text-align:right; word-break:break-all; }
-      .pm-nota{ color:#b9cdc9; font-size:13.5px; }
+      .pm-fila b{ color:#d4ebff; font-size:16px; text-align:right; word-break:break-all; }
+      .pm-nota{ color:#b3d4f2; font-size:13.5px; }
       #btn-motor-lat{
         position:fixed; right:12px; bottom:96px; z-index:69; width:auto;
         min-height:52px; font-weight:700; border:1px solid var(--dorado); color:var(--dorado-claro);
-        background:#0e1a1c; box-shadow:0 4px 16px rgba(0,0,0,.6); padding:10px 16px;
+        background:#0a1c33; box-shadow:0 4px 16px rgba(0,0,0,.6); padding:10px 16px;
       }
       @media (min-width:1240px){
         body.en-trabajo #panel-motor-lat{ transform:none; }
@@ -335,8 +335,8 @@
       /* Botón Eliminar grande y visible en cada ficha */
       .btn-eliminar{
         min-height:56px; font-size:18px; font-weight:700; width:100%;
-        background:linear-gradient(180deg,#7c1d1d,#5c1212); color:#ffd9d0;
-        border:2px solid #e88a7a; margin-top:10px;
+        background:linear-gradient(180deg,#1b4a80,#0b2748); color:#d6ecff;
+        border:2px solid #8fc7ff; margin-top:10px;
       }
       .btn-eliminar:active{ transform:scale(.99); }
       /* Cabeceras de secciones plegables del inicio */
@@ -356,7 +356,7 @@
         display:flex; align-items:center; justify-content:center; padding:18px;
       }
       #modal-caja{ background:var(--panel); border:1px solid var(--dorado); border-radius:var(--radio); padding:20px; max-width:520px; width:100%; }
-      #aviso-version{ position:fixed; top:0; left:0; right:0; z-index:9998; background:#5d0a12; color:#fff; border-bottom:3px solid var(--dorado); padding:12px 14px; box-shadow:0 4px 18px rgba(0,0,0,.45); }
+      #aviso-version{ position:fixed; top:0; left:0; right:0; z-index:9998; background:#0b2a52; color:#fff; border-bottom:3px solid var(--dorado); padding:12px 14px; box-shadow:0 4px 18px rgba(0,0,0,.45); }
       #aviso-version p{ margin:0 0 10px; font-size:17px; line-height:1.45; }
       #aviso-version .fila{ display:flex; gap:10px; flex-wrap:wrap; }
       #aviso-version button{ min-height:54px; font-size:17px; flex:1 1 150px; }
@@ -378,7 +378,7 @@
       <!-- ============ PANTALLA: INICIO / MIS LIBROS ============ -->
       <section id="scr-inicio">
         <h1>Máquina de escribir de Iris — PC de casa</h1>
-        <div style="background:#5a1220;border:1px solid var(--dorado,#c9a227);border-radius:10px;padding:10px 14px;margin:10px 0;font-size:16px"><strong>🖥️ Copia del PC de casa: biblioteca separada de la de la cola y de la del portátil.</strong><br>Lo que guardes aquí se queda en este ordenador y en su propio archivo de trabajo; nunca pisa ni mezcla los libros de las demás copias.</div>
+        <div style="background:#0d2d5a;border:1px solid var(--dorado,#4b9be0);border-radius:10px;padding:10px 14px;margin:10px 0;font-size:16px"><strong>🖥️ Copia del PC de casa: biblioteca separada de la de la cola y de la del portátil.</strong><br>Lo que guardes aquí se queda en este ordenador y en su propio archivo de trabajo; nunca pisa ni mezcla los libros de las demás copias.</div>
         <p class="suave">Copia suelta para GitHub Pages. Escribe y revisa con tu LM Studio, desde tu navegador, a 0 tokens.</p>
 
         <div class="estado-motor">
@@ -2111,10 +2111,48 @@ function horaRegistro(d){
   d = d || new Date();
   return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") + ":" + String(d.getSeconds()).padStart(2, "0");
 }
+/* ===== Registro por días =====
+   Cada día queda archivado en estado.registroArchivo["AAAA-MM-DD"].
+   estado.registro es solo el día en curso. Al cambiar de día, el
+   anterior se archiva solo. «Borrar registro» limpia la vista, pero
+   antes archiva, así que no se pierde nada. */
+function diaClave(d){
+  var p = function(n){ return (n < 10 ? "0" : "") + n; };
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+}
+function registroArchivar(){
+  var dia = estado.registroDia || diaClave(new Date());
+  if (!estado.registroArchivo || typeof estado.registroArchivo !== "object") estado.registroArchivo = {};
+  if (Array.isArray(estado.registro) && estado.registro.length){
+    estado.registroArchivo[dia] = (estado.registroArchivo[dia] || []).concat(estado.registro).slice(-5000);
+  }
+  estado.registro = [];
+  var dias = Object.keys(estado.registroArchivo).sort();
+  while (dias.length > 90){ delete estado.registroArchivo[dias.shift()]; }
+}
+function registroDescargarTodo(){
+  var hoy = diaClave(new Date());
+  var copia = {};
+  Object.keys(estado.registroArchivo || {}).forEach(function(d){ copia[d] = estado.registroArchivo[d].slice(); });
+  var diaVivo = estado.registroDia || hoy;
+  copia[diaVivo] = (copia[diaVivo] || []).concat(Array.isArray(estado.registro) ? estado.registro : []);
+  var texto = Object.keys(copia).sort().map(function(d){
+    return "=== " + d + " ===\n" + copia[d].map(function(l){ return (l.hora || "") + "  " + (l.texto || ""); }).join("\n");
+  }).join("\n\n");
+  if (!texto) texto = "Todavía no hay registro guardado.";
+  descargar("registro-maquina-iris-" + hoy + ".txt", new Blob([texto], { type: "text/plain;charset=utf-8" }));
+}
+document.addEventListener("click", function(e){
+  var b = e.target && e.target.closest ? e.target.closest(".registro-descargar") : null;
+  if (b) registroDescargarTodo();
+});
 function registroAnadir(texto){
+  var hoyClave = diaClave(new Date());
+  if (estado.registroDia && estado.registroDia !== hoyClave) registroArchivar();
+  estado.registroDia = hoyClave;
   if (!Array.isArray(estado.registro)) estado.registro = [];
   estado.registro.push({ hora: horaRegistro(), texto: String(texto || "") });
-  if (estado.registro.length > 200) estado.registro = estado.registro.slice(-200);
+  if (estado.registro.length > 5000) estado.registro = estado.registro.slice(-5000);
   registroPintar();
   guardarEstado();
 }
@@ -2132,7 +2170,7 @@ function registroPintar(){
   });
 }
 function registroBorrar(){
-  estado.registro = [];
+  registroArchivar();
   registroPintar();
   guardarEstado();
 }
@@ -2338,7 +2376,7 @@ function crearPanelesRegistro(){
     if (!sec || sec.querySelector(".registro-panel")) return;
     var panel = document.createElement("div");
     panel.className = "registro-panel";
-    panel.innerHTML = '<div class="registro-cab"><h3>📟 Registro en vivo</h3><button type="button" class="btn-pequeno registro-como-va">📋 ¿Cómo va?</button><button type="button" class="btn-pequeno registro-borrar">Borrar registro</button></div>' +
+    panel.innerHTML = '<div class="registro-cab"><h3>📟 Registro en vivo</h3><button type="button" class="btn-pequeno registro-como-va">📋 ¿Cómo va?</button><button type="button" class="btn-pequeno registro-descargar">📥 Descargar registros por día</button><button type="button" class="btn-pequeno registro-borrar">Borrar vista</button></div>' +
       '<p class="ayuda">Lo que tu LM Studio va haciendo, segundo a segundo, estilo los registros de Bionic. Sin llamadas extra: solo enseña lo que ya está pasando.</p>' +
       '<p class="registro-despierto wake-estado">Modo despierto: desactivado</p>' +
       '<p class="modelo-estado" style="font-weight:700;margin:4px 0">Modelo: sin comprobar</p>' +
