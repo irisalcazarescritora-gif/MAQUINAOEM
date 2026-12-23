@@ -2283,7 +2283,8 @@ function registroVivoTerminar(){
 /* Palabras generadas en esta sesión (desde que se abrió la
    página): se suman al cerrar cada pieza con las palabras que de
    verdad llegaron. Alimenta el resumen de «📋 ¿Cómo va?». */
-var sesionRitmo = { palabras: 0, piezas: 0 };
+var sesionRitmo = { palabras: 0, piezas: 0, escritura: 0, revision: 0 };
+var pedirActual = "";
 var motorVivo = { activo: false, modelo: "", inicioPeticion: 0, inicioGen: 0, tokens: 0, marcas: [], palabras: 0, ultimo: null, intervalo: null };
 function motorVivoIniciar(modelo){
   motorVivo.activo = true;
@@ -2320,7 +2321,10 @@ function motorVivoTerminar(){
     segs: Math.max(0, Math.round((Date.now() - motorVivo.inicioPeticion) / 1000)),
     tg: (segsGen > 0 && motorVivo.tokens) ? motorVivo.tokens / segsGen : null
   };
-  if (motorVivo.ultimo.palabras > 0){ sesionRitmo.palabras += motorVivo.ultimo.palabras; sesionRitmo.piezas++; }
+  if (motorVivo.ultimo.palabras > 0){
+    sesionRitmo.palabras += motorVivo.ultimo.palabras; sesionRitmo.piezas++;
+    if (/revis|correcci|anti ?IA|Lector|veredicto/i.test(pedirActual)) sesionRitmo.revision++; else sesionRitmo.escritura++;
+  }
   motorVivoPintar();
 }
 function motorVivoPintar(){
@@ -2498,7 +2502,9 @@ function datosComoVa(){
   }
   if (pct !== null) lineas.push("Llevo el " + pct + "%.");
   if (sesionRitmo.palabras > 0)
-    lineas.push("Palabras generadas en esta sesión: " + sesionRitmo.palabras.toLocaleString("es-ES") + (sesionRitmo.piezas > 1 ? " (en " + sesionRitmo.piezas + " piezas)" : "") + ".");
+    lineas.push("Palabras generadas en esta sesión: " + sesionRitmo.palabras.toLocaleString("es-ES") + ".");
+  if (sesionRitmo.escritura || sesionRitmo.revision)
+    lineas.push("Piezas terminadas en esta sesión: " + sesionRitmo.escritura + " de escritura y " + sesionRitmo.revision + " de revisión.");
   else
     lineas.push("En esta sesión aún no se ha generado ninguna pieza.");
   var tg = velocidadMotorResumen();
@@ -2873,6 +2879,7 @@ async function chatLM(mensajes, maxTokens, opciones){
          guardado del estado (que serializa la biblioteca entera)
          retrasan la salida de la primera petición. */
       var promPeticion = peticionLM(base, orden[i], mensajes, maxTokens, inicioIntento);
+      pedirActual = String(opciones.pedir || "");
       registroAnadir("Pidiendo " + (opciones.pedir || "una respuesta") + " a " + orden[i] + "…");
       try {
         var texto = await promPeticion;
