@@ -78,7 +78,10 @@
       .fila .estrecho{ flex:0 1 auto; }
       .hueco{ height:14px; }
       .vivo-preview{ white-space:pre-wrap; font-size:15px; line-height:1.5; max-height:200px; overflow:auto; border:1px solid var(--borde); border-radius:8px; padding:8px 10px; margin:6px 0; background:var(--fondo2); }
-      .grupo-hibernar{ display:flex; flex-direction:column; gap:10px; margin:14px 0; background:var(--panel); border:1px solid var(--borde); border-radius:var(--radio); padding:16px; }
+      .grupo-hibernar{ display:flex; flex-direction:column; gap:10px; margin:14px 0; background:var(--panel2); border:2px solid var(--borde); border-radius:var(--radio); padding:16px; }
+      .cajon-hibernar{ display:flex; flex-direction:column; gap:10px; margin:14px 0; background:var(--fondo2); border:1px solid var(--borde); border-radius:var(--radio); padding:14px 16px; }
+      .cajon-hibernar > button{ width:100%; }
+      .cajon-hibernar .ayuda{ margin:0; }
       .grupo-hibernar > button{ width:100%; }
       .grupo-hibernar .ayuda{ margin:0; }
       .grupo-hibernar #mensaje-hibernar:empty{ display:none; }
@@ -512,7 +515,7 @@
           <h3>Carpeta de la Máquina</h3>
           <p class="ayuda" id="carpeta-estado">Todavía sin carpeta elegida.</p>
           <button id="btn-elegir-carpeta" style="min-height:56px">📁 Elegir la carpeta de la Máquina</button>
-          <p class="ayuda">Una sola carpeta para todo: dentro, la Máquina crea «Libros terminados» (una subcarpeta por libro) y «Copias de seguridad» (las automáticas, con fecha y un máximo de 10). Desde ella también puedes importar con «Importar desde mi carpeta».</p>
+          <p class="ayuda">Una sola carpeta para todo: dentro, la Máquina crea «Libros terminados» (una subcarpeta por libro) y «Copias de seguridad» (las automáticas, con fecha y un máximo de 10, y los respaldos que exportes a mano, también con fecha y hora en el nombre). Desde ella también puedes importar con «Importar desde mi carpeta».</p>
           <div id="mensaje-carpeta"></div>
           <div class="hueco"></div>
           <button id="btn-ir-pegar">Pegar de otra Máquina</button>
@@ -532,8 +535,6 @@
           <button id="btn-ir-voz">Voz de Iris y David</button>
           <p class="ayuda">El espíritu y el alma de la casa al escribir: los dos bloques de estilo fijos —la Voz de Iris y la Voz de David— que viajan juntos dentro de todos los encargos de escritura y de revisión que se le hacen a tu LM Studio. Ahí dentro están enteros, tal cual se envían.</p>
           <div class="hueco"></div>
-          <button id="btn-ir-guia">Guía anti IA</button>
-          <p class="ayuda">La guía de David «Cómo es un texto sin IA (y cómo se nota el que sí lo es)»: es el núcleo del anti IA de esta copia. Al escribir, sus reglas en positivo viajan dentro de cada encargo de capítulo; al revisar, la pasada aplica su reescritura en 8 pasos y su prueba de las 5 preguntas, y el olor se mide contando sus 17 señales. Aquí está entera, tal cual, para leerla cuando quieras.</p>
           <p class="ayuda">Los libros se guardan en tu archivo de trabajo, en tu disco, con guardado automático tras cada cambio; en este navegador queda solo una copia de emergencia. Si cambias de aparato, lleva contigo el archivo de trabajo y elígelo al abrir la copia, o usa «❄ Hibernar» o exporta en JSON o ZIP.</p>
         </details>
       </section>
@@ -545,13 +546,8 @@
         <p>La llamada sale de <b>tu navegador</b> hacia tu LM Studio. Nada pasa por ningún servidor: ni Muse ni nadie.</p>
 
         <label class="campo" for="campo-direccion">Dirección de tu LM Studio</label>
-        <div class="fila">
-          <button class="btn-pequeno" id="btn-dir-local">Este mismo aparato</button>
-          <button class="btn-pequeno" id="btn-dir-casa">El ordenador grande (casa)</button>
-        </div>
-        <div class="hueco"></div>
         <input type="text" id="campo-direccion" value="http://localhost:1234" autocomplete="off" spellcheck="false" />
-        <p class="ayuda">«Este mismo aparato» es <b>http://localhost:1234</b> y «El ordenador grande» carga <b>http://10.55.12.91:1234</b> (la dirección del PC grande en el wifi de casa). El campo es libre: desde cualquier otro wifi escribe la de Tailscale (http://100.x.x.x:1234), con Tailscale instalado en los dos aparatos y la misma cuenta. Si pegas la dirección con /v1 o /v1/models detrás, se limpia sola.</p>
+        <p class="ayuda">El campo es libre: si LM Studio está en este mismo aparato, <b>http://localhost:1234</b>; desde cualquier otro wifi escribe la de Tailscale (http://100.x.x.x:1234), con Tailscale instalado en los dos aparatos y la misma cuenta. Si pegas la dirección con /v1 o /v1/models detrás, se limpia sola.</p>
 
         <div class="hueco"></div>
         <button class="btn-dorado" id="btn-comprobar">Comprobar LM Studio</button>
@@ -561,11 +557,8 @@
         <select id="campo-modelo">
           <option value="">— Primero comprueba la conexión —</option>
         </select>
-        <p class="ayuda"><b>Qué modelo en cada ordenador:</b> en un ordenador pequeño, para escribir capítulos rinde más un modelo ligero (tipo Qwen2.5 7B Instruct) y el modelo grande se reserva para revisar; en un ordenador potente, el grande puede con todo: escribir y revisar. Las esperas de esta versión son largas a propósito (600 s sin el primer fragmento y 300 s de silencio después), para no cortar a un modelo lento que está pensando.</p>
         <p class="ayuda">Al comprobar, la lista se trae sola de tu LM Studio y la copia elige el mejor modelo de chat por ti. Los que no sirven para escribir (como el «phonon», que no es de chat) se descartan y no salen en la lista. Si un día el elegido falla al generar, la copia prueba con el siguiente de la lista antes de rendirse.</p>
 
-        <div class="hueco"></div>
-        <p class="ayuda"><b>Especialista en IA · qué motor para qué texto</b> (sin llamadas nuevas, solo criterio): texto largo y tono fino → el modelo más grande que tengas cargado; estructura, ideas y escaleta → el rápido vale; volumen con fuentes → contrasta fuera y pega aquí solo tus documentos; escribir desde tus documentos → trabaja con el canon compacto de cada libro, que ya viaja en los encargos. Estructura de cada encargo de esta copia: contexto + encargo + formato + criterio. Un libro «en una hora» es humo: capítulo a capítulo, con medición.</p>
         <button class="btn-granate" id="btn-guardar-motor">Guardar estos ajustes</button>
         <div id="mensaje-motor"></div>
       </section>
@@ -844,8 +837,10 @@
         </div>
 
         <div class="hueco"></div>
-        <button id="btn-hibernar-saga" style="min-height:60px">❄ Hibernar esta saga</button>
-        <p class="ayuda">Congela la saga en el punto exacto (biblia, escaleta, medidor y libro en curso) y descarga el respaldo completo: al volver, la saga sigue donde iba, en el mismo punto.</p>
+        <div class="cajon-hibernar">
+          <button id="btn-hibernar-saga" style="min-height:60px">❄ Hibernar esta saga</button>
+          <p class="ayuda">Congela la saga en el punto exacto (biblia, escaleta, medidor y libro en curso) y descarga el respaldo completo: al volver, la saga sigue donde iba, en el mismo punto. El «Retomar» vive en el cajón de hibernación del inicio.</p>
+        </div>
 
         <div class="panel">
           <button class="btn-fantasma" id="btn-borrar-saga" style="color:var(--mal)">Borrar esta saga</button>
@@ -898,8 +893,10 @@
         <details>
           <summary style="min-height:44px;padding:10px 0;font-size:17px;font-weight:700;cursor:pointer">Más opciones de la cola</summary>
           <div class="hueco"></div>
-          <button id="btn-hibernar-cola" style="min-height:56px">❄ Hibernar con la cola a medias</button>
-          <p class="ayuda">La cola se guarda sola tras cada capítulo, en tu archivo de trabajo: si cierras la página o hibernas, al volver sigue en el mismo punto —mismo libro, mismo capítulo— sin rehacer ningún capítulo que ya tenga texto.</p>
+          <div class="cajon-hibernar">
+            <button id="btn-hibernar-cola" style="min-height:56px">❄ Hibernar con la cola a medias</button>
+            <p class="ayuda">La cola se guarda sola tras cada capítulo, en tu archivo de trabajo: si cierras la página o hibernas, al volver sigue en el mismo punto —mismo libro, mismo capítulo— sin rehacer ningún capítulo que ya tenga texto. El «Retomar» vive en el cajón de hibernación del inicio.</p>
+          </div>
           <div class="panel">
             <button class="btn-fantasma" id="btn-cola-quitar" style="color:var(--mal)">Quitar la cola</button>
             <p class="ayuda">Quitar la cola no toca ningún libro: solo olvida el orden de trabajo. Puedes volver a crearla cuando quieras con el mismo botón de la pantalla de inicio.</p>
@@ -929,8 +926,10 @@
           <button class="btn-dorado" id="btn-ir-vivo">👀 Ver lo que se está escribiendo</button>
           <p class="ayuda">Personajes, biblia, historia, escaleta y capítulos tal como están guardados, actualizándose solos.</p>
           <div class="hueco"></div>
-          <button id="btn-hibernar-libro">❄ Hibernar este trabajo</button>
-          <p class="ayuda">Congela el trabajo en este punto exacto (este libro, su fase y lo que queda por hacer) y descarga el respaldo completo.</p>
+          <div class="cajon-hibernar" style="margin:0">
+            <button id="btn-hibernar-libro">❄ Hibernar este trabajo</button>
+            <p class="ayuda">Congela el trabajo en este punto exacto (este libro, su fase y lo que queda por hacer) y descarga el respaldo completo. El «Retomar» vive en el cajón de hibernación del inicio.</p>
+          </div>
         </div>
 
         <div class="panel oculto" id="panel-saga-libro">
@@ -1113,7 +1112,7 @@
         <button class="btn-fantasma btn-pequeno volver" data-volver="libro">← Volver al libro</button>
         <h2>Revisión Lector 0 + anti IA</h2>
         <p>Tu LM Studio lee cada capítulo como un lector cero cruel y honesto: le pone <b>nota (0 a 5)</b> y <b>olor a IA (0 a 100)</b>, y devuelve el capítulo reescrito. La copia guarda siempre la mejor versión: solo sustituye el texto si la nueva medición es mejor (nota más alta, o misma nota y menos olor), y conserva el <b>antes → después</b> de cada capítulo (nota, olor y palabras quitadas/añadidas).</p>
-        <p>El anti IA de cada pasada es la <b>guía anti IA de David</b> (entera en «Más opciones → Guía anti IA»): el <b>olor se mide contando cuántas de sus 17 señales están presentes</b> en el capítulo —y el resultado de cada pasada te dice cuáles son—, la reescritura aplica su <b>guía de 8 pasos en ese orden</b> y el capítulo se juzga además con su <b>prueba de las 5 preguntas</b>. Y nunca se mete una falta ni un error a propósito para parecer humana: eso la guía lo prohíbe.</p>
+        <p>El anti IA de cada pasada es la <b>guía anti IA de David</b> : el <b>olor se mide contando cuántas de sus 17 señales están presentes</b> en el capítulo —y el resultado de cada pasada te dice cuáles son—, la reescritura aplica su <b>guía de 8 pasos en ese orden</b> y el capítulo se juzga además con su <b>prueba de las 5 preguntas</b>. Y nunca se mete una falta ni un error a propósito para parecer humana: eso la guía lo prohíbe.</p>
         <label class="campo" for="rev-modo">Modo de revisión</label>
         <select id="rev-modo">
           <option value="rapido">1 pasada por capítulo (modo rápido)</option>
@@ -1141,10 +1140,34 @@
       <section id="scr-subir" class="oculto">
         <button class="btn-fantasma btn-pequeno volver" data-volver="inicio">← Volver</button>
         <h2>Subir libro y arreglar: Lector 0 + anti IA</h2>
-        <p>Eliges tu libro y la copia lo guarda como libro nuevo y lo revisa capítulo a capítulo con tu LM Studio, guardando la mejor versión y el antes → después de cada capítulo. Tu archivo original no se toca nunca.</p>
+        <p>Eliges tu libro y la copia lo guarda como libro nuevo y lo arregla ENTERO, capítulo a capítulo, con todo el sistema de la casa a la vez: Lector 0, la guía anti IA aplicada, los consejos del profesor, la Voz de Iris y la de David y los prompts de su género. El capítulo que no llegue al corte de la casa (nota 4,5/5 · olor 15/100) se REHACE entero —misma historia, escritura nueva— y se vuelve a medir, hasta dos rehaceres por capítulo. Tu archivo original no se toca nunca: se trabaja sobre la copia guardada, y al final tienes el informe capítulo a capítulo, con el antes → después.</p>
         <input type="file" id="archivo-subir" accept=".epub,.txt,.md,application/epub+zip,text/plain" class="oculto" />
         <button class="btn-granate" id="btn-elegir-subir" style="min-height:60px">Elegir mi libro (EPUB, TXT o MD)</button>
+        <p class="ayuda">Lector 0 + anti IA + profesor + voces + género: lo arregla todo, y rehace el capítulo que no llegue.</p>
         <div id="mensaje-subir"></div>
+        <div id="zona-genero-subir" class="oculto">
+          <h3>Antes de arreglar: el género de este libro</h3>
+          <p class="ayuda">El archivo subido no trae el género en su ficha, y los prompts por género viajan dentro de cada encargo del arreglo. Se pregunta una sola vez, ahora: marca lo que sea (queda preseleccionado lo que la copia ha creído detectar en el título y las primeras páginas; corrígelo si no es eso) y queda guardado en la ficha del libro.</p>
+          <h4>Género (puedes marcar varios)</h4>
+          <div class="checks" id="sub-checks-genero"></div>
+          <h4>Subgénero (los de los géneros marcados; si no marcas género, todos)</h4>
+          <div class="checks" id="sub-checks-subgenero"></div>
+          <h4>Temática (puedes marcar varias)</h4>
+          <div class="checks" id="sub-checks-tematica"></div>
+          <h4>Tono sexual</h4>
+          <div class="checks" id="radio-tono-sexual-subir">
+            <label><input type="radio" name="tono-sexual-subir" value="" checked /> Sin indicar</label>
+            <label><input type="radio" name="tono-sexual-subir" value="Sin escenas sexuales" /> Sin escenas sexuales</label>
+            <label><input type="radio" name="tono-sexual-subir" value="Tensión y elipsis" /> Tensión y elipsis</label>
+            <label><input type="radio" name="tono-sexual-subir" value="Sugerente, sin detalle anatómico" /> Sugerente, sin detalle anatómico</label>
+            <label><input type="radio" name="tono-sexual-subir" value="Explícito entre adultos, con función narrativa" /> Explícito entre adultos, con función narrativa</label>
+          </div>
+          <div class="hueco"></div>
+          <div class="fila">
+            <button class="btn-dorado" id="btn-genero-subir-seguir">Guardar el género y seguir con el arreglo</button>
+            <button id="btn-genero-subir-saltar">Arreglar sin fijar género</button>
+          </div>
+        </div>
         <h3>O pega el texto del manuscrito</h3>
         <label class="campo" for="pegar-titulo">Título del manuscrito pegado</label>
         <input type="text" id="pegar-titulo" placeholder="El título de tu manuscrito" />
@@ -1207,25 +1230,10 @@
           <p id="voz-david-texto" style="white-space:pre-wrap;margin:0"></p>
         </div>
         <p>Las voces <b>acompañan</b>: no pisan el canon de ningún libro ni el género ni el tono elegidos en su plantilla. Si algo de las voces choca con lo fijado en un libro, gana el libro —eso también va escrito en los propios bloques—.</p>
-        <p>Junto a la voz viaja la <b>guía anti IA</b> de David: sus reglas en positivo van dentro de cada encargo de capítulo y su reescritura en 8 pasos, con la prueba de las 5 preguntas y el conteo de sus 17 señales para el olor, dentro de cada revisión. Está entera en «Más opciones → Guía anti IA».</p>
+        <p>Junto a la voz viaja la <b>guía anti IA</b> de David: sus reglas en positivo van dentro de cada encargo de capítulo y su reescritura en 8 pasos, con la prueba de las 5 preguntas y el conteo de sus 17 señales para el olor, dentro de cada revisión.</p>
         <p class="suave">La inspiración declarada es la esencia de Patricia Esteban Erlés —ironía fina y lo fantástico dentro de lo cotidiano— como brújula de estilo, sin copiar textos de nadie.</p>
       </section>
 
-      <!-- ============ PANTALLA: GUÍA ANTI IA ============ -->
-      <section id="scr-guia" class="oculto">
-        <button class="btn-fantasma btn-pequeno volver" data-volver="inicio">← Volver</button>
-        <h2>Guía anti IA</h2>
-        <p>La guía de David: <b>«Cómo es un texto sin IA (y cómo se nota el que sí lo es)»</b>. Es el <b>núcleo del anti IA</b> de esta copia, y trabaja en los dos sentidos, siempre con tu LM Studio (0 tokens):</p>
-        <div class="panel">
-          <p><b>Al escribir:</b> cada encargo de capítulo lleva sus reglas <b>en positivo</b> —ritmo roto, detalles concretos y verdaderos, cifras feas y exactas, voz propia para cada personaje, emociones enseñadas y cierres sin postal— para que el texto nazca ya sin olor, no solo se corrija después.</p>
-          <p><b>Al revisar:</b> cada pasada aplica su <b>guía de reescritura en 8 pasos, en ese orden</b>, y su <b>prueba de las 5 preguntas</b>. El <b>olor (0 a 100) se mide contando cuántas de las 17 señales están presentes</b> en el capítulo, y el resultado de cada pasada dice cuáles son, una a una.</p>
-          <p><b>Lo que nunca se hace:</b> meter faltas de ortografía ni frases mal hechas a propósito, cambiar palabras por sinónimos raros, suavizar lo incómodo ni fiarse de un detector como prueba. Parecer humano no es escribir mal: es escribir con dueño.</p>
-        </div>
-        <p>Aquí está la guía entera, tal cual la entregó David:</p>
-        <div class="panel">
-          <p id="guia-texto" style="white-space:pre-wrap;margin:0"></p>
-        </div>
-      </section>
 
 
     </main>
@@ -1848,6 +1856,76 @@ async function copiaSeguridadEnCarpeta(forzar){
       }
     }
   } catch (e) { /* la copia en carpeta es un extra: si falla, manda el guardado de siempre */ }
+}
+
+/* ============ Los respaldos a mano, TAMBIÉN en la carpeta ============
+   Pedido de David (2026-12-25): todo respaldo o exportación que se
+   pulsa a mano —«⬇ Exportar JSON» del inicio, «Exportar todo en
+   ZIP», «Descargar respaldo completo», el respaldo que descarga
+   ❄ Hibernar y las exportaciones en JSON/ZIP de un libro— deja
+   ADEMÁS una copia idéntica en «Copias de seguridad» de su Carpeta
+   de la Máquina, con la fecha y la hora en el nombre, sin pisar
+   copias anteriores. La descarga de siempre no cambia: esto es el
+   «también ahí». Si la carpeta no está elegida, al pulsar el
+   respaldo la app ofrece elegirla en ese momento; si David lo
+   salta, se descarga como hasta ahora y el registro anota «sin
+   copia en tu carpeta: no está elegida». Sin selector de carpeta en
+   el navegador, queda la descarga y el aviso honesto de siempre.
+   Esto es solo para lo que David pulsa a mano: las copias
+   automáticas de los hitos de guardado (copiaSeguridadEnCarpeta,
+   arriba) siguen como están, sin duplicar trabajo. */
+function nombreCopiaFechada(nombre){
+  var d = new Date();
+  var s = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") + "-" +
+          String(d.getHours()).padStart(2, "0") + String(d.getMinutes()).padStart(2, "0") + String(d.getSeconds()).padStart(2, "0");
+  var i = nombre.lastIndexOf(".");
+  if (i > 0) return nombre.slice(0, i) + "-" + s + nombre.slice(i);
+  return nombre + "-" + s;
+}
+var nombresCopiaReservados = {};
+async function copiaTambienEnCarpeta(nombre, blob, nombreBase){
+  if (!carpetaSoportada) return; /* sin selector de carpeta: queda la descarga, como siempre */
+  /* El nombre se reserva en el acto, antes de cualquier espera:
+     dos respaldos lanzados en el mismo segundo no comparten nombre
+     ni se pisan, aunque sus escrituras se crucen por el camino. */
+  var nombreFinal = nombreCopiaFechada(nombreBase || nombre);
+  var intentoR = nombreFinal, nR = 2;
+  while (nombresCopiaReservados[intentoR]){
+    var jR = nombreFinal.lastIndexOf(".");
+    intentoR = jR > 0 ? nombreFinal.slice(0, jR) + "-" + nR + nombreFinal.slice(jR) : nombreFinal + "-" + nR;
+    nR++;
+  }
+  nombreFinal = intentoR;
+  nombresCopiaReservados[nombreFinal] = true;
+  var lista = false;
+  try { lista = await asegurarCarpetaLista(); } catch (e) { lista = false; }
+  if (!lista){
+    registroAnadir("«" + nombre + "» se ha descargado, pero sin copia en tu carpeta: no está elegida.");
+    return;
+  }
+  try {
+    var dir = await subcarpetaMadre("Copias de seguridad");
+    /* Y tampoco pisar una copia de otra sesión que ya esté en la
+       carpeta con ese mismo nombre: -2, -3… hasta dar con uno libre. */
+    var intento = nombreFinal, n = 2;
+    while (true){
+      var existe = true;
+      try { await dir.getFileHandle(intento); } catch (e) { existe = false; }
+      if (!existe) break;
+      var j = nombreFinal.lastIndexOf(".");
+      intento = j > 0 ? nombreFinal.slice(0, j) + "-" + n + nombreFinal.slice(j) : nombreFinal + "-" + n;
+      n++;
+    }
+    nombreFinal = intento;
+    nombresCopiaReservados[nombreFinal] = true;
+    if (await escribirArchivoEn(dir, nombreFinal, blob)){
+      registroAnadir("Copia en tu carpeta («Copias de seguridad»/" + nombreFinal + "): el mismo archivo, guardado también ahí.");
+    } else {
+      registroAnadir("La copia de «" + nombre + "» en tu carpeta no se ha podido comprobar; la descarga sí se ha hecho.");
+    }
+  } catch (e) {
+    registroAnadir("No se ha podido guardar la copia de «" + nombre + "» en tu carpeta; la descarga sí se ha hecho.");
+  }
 }
 
 /* ================= Terminar un libro: sale a la carpeta =================
@@ -2798,7 +2876,7 @@ function libroActual(){
 }
 
 /* ================= Navegación: una cosa por pantalla ================= */
-var PANTALLAS = ["inicio", "motor", "crear-tipo", "crear", "saga-crear", "saga-ver", "cola", "libro", "paso", "capitulos", "capitulo", "revision", "voz", "guia", "subir", "terminados", "pegar", "vivo"];
+var PANTALLAS = ["inicio", "motor", "crear-tipo", "crear", "saga-crear", "saga-ver", "cola", "libro", "paso", "capitulos", "capitulo", "revision", "voz", "subir", "terminados", "pegar", "vivo"];
 /* Pantallas de trabajo: en ellas se ve el panel lateral del motor
    (docked en pantalla ancha; con botón «📊 Motor» en estrecha). */
 var PANTALLAS_TRABAJO = ["paso", "capitulos", "capitulo", "revision", "cola", "saga-ver", "libro"];
@@ -4172,7 +4250,6 @@ $("bp-como-va").addEventListener("click", abrirComoVa);
 $("btn-ir-motor").addEventListener("click", function(){ ir("motor"); });
 $("btn-ir-crear").addEventListener("click", function(){ ir("crear-tipo"); });
 $("btn-ir-voz").addEventListener("click", function(){ ir("voz"); });
-$("btn-ir-guia").addEventListener("click", function(){ ir("guia"); });
 $("btn-exportar-todo").addEventListener("click", function(){ exportarTodoZip(); });
 $("btn-descargar-respaldo").addEventListener("click", function(){ descargarRespaldo(); });
 $("btn-descargar-pagina").addEventListener("click", function(){
@@ -4180,8 +4257,6 @@ $("btn-descargar-pagina").addEventListener("click", function(){
 });
 
 /* ================= Pantalla del motor ================= */
-$("btn-dir-local").addEventListener("click", function(){ $("campo-direccion").value = "http://localhost:1234"; });
-$("btn-dir-casa").addEventListener("click", function(){ $("campo-direccion").value = "http://10.55.12.91:1234"; });
 $("campo-direccion").addEventListener("change", function(){
   $("campo-direccion").value = normalizarDireccion($("campo-direccion").value);
 });
@@ -4962,8 +5037,11 @@ var VOZ_DAVID = "VOZ DE DAVID (la otra mitad de la firma; acompaña a la Voz de 
      orden y su PRUEBA DE LAS 5 PREGUNTAS, y el OLOR se mide
      CONTANDO cuántas de las 17 señales están presentes, explicando
      cuáles en el resultado de cada pasada (línea SEÑALES).
-   - GUIA_ANTI_IA_TEXTO: la guía entera, visible en la app en
-     «Más opciones → Guía anti IA», junto a la Voz de Iris y la de David.
+   La guía NO se lee dentro de la app: no hay pantalla ni bloque
+     de lectura (orden de David, como con los consejos del profesor).
+     Existe solo destilada en las piezas operativas de arriba, que
+     viajan dentro de los encargos; su texto canónico vive fuera,
+     en guia-texto-sin-ia.txt.
    Y su «lo que NO hay que hacer» manda en todo: nunca meter faltas
    de ortografía ni frases mal hechas a propósito, nunca sinónimos
    raros para disimular, nunca suavizar lo incómodo. */
@@ -4983,6 +5061,7 @@ var GUIA_POSITIVA = "GUÍA ANTI IA — ESCRIBE COMO UNA PERSONA QUE ESTUVO ALLÍ
   "- Emociones enseñadas, nunca con etiqueta: no «estaba nervioso», sino «se le cayó dos veces la misma cuchara». Gestos, objetos y silencios.\n" +
   "- Varía la estructura: no empieces ni cierres cada capítulo igual; algún capítulo puede empezar en mitad de una discusión y otro acabar a media escena.\n" +
   "- Deja las asperezas naturales (un paréntesis, una frase que se desvía dos líneas y vuelve, una expresión propia de su tierra) y toma partido: una opinión clara o una duda real («no lo sé») por capítulo, sin neutralidad de folleto. Si algo es incómodo o feo, dilo tal cual, sin suavizar.\n" +
+  "- Nada de datos inventados con buena cara: ni citas, ni fechas ni fuentes que no existan; y en la ficción, nada que contradiga el canon ni que salga de la nada sin apoyo en lo ya fijado.\n" +
   "- PROHIBIDO PARA PARECER HUMANA: meter faltas de ortografía o frases mal hechas a propósito, y cambiar palabras por sinónimos raros. Escribir con dueño no es escribir mal.\n" +
   "Resumen de la guía: un texto sin IA no es el más correcto: es el que parece escrito por alguien que estuvo allí, pensó algo y lo dijo a su manera.";
 var GUIA_SENALES_17 = "LAS 17 SEÑALES DE QUE UN TEXTO HUELE A IA (cuéntalas una a una):\n" +
@@ -5013,7 +5092,7 @@ var GUIA_8_PASOS = "GUÍA DE REESCRITURA EN 8 PASOS (aplícalos EN ESTE ORDEN):\
   "PASO 7. TOMA PARTIDO: en cada capítulo, una opinión clara o una duda real del narrador o del personaje. Sin neutralidad de folleto.\n" +
   "PASO 8. CORTA EL CIERRE DE POSTAL: si el último párrafo resume lo anterior, bórralo y termina en la última idea fuerte o en mitad de la escena.\n" +
   "Prueba final de la propia guía: relee en voz alta mentalmente; donde suene a folleto institucional, ahí va la tijera.\n" +
-  "LO QUE NO HAY QUE HACER (también al reescribir): nada de faltas de ortografía ni frases mal hechas a propósito; nada de sinónimos raros; no suavices lo incómodo: si la escena es fea, que se note.";
+  "LO QUE NO HAY QUE HACER (también al reescribir): nada de faltas de ortografía ni frases mal hechas a propósito; nada de sinónimos raros; no suavices lo incómodo: si la escena es fea, que se note; y no te fíes de ningún detector automático como prueba: el olor sale de contar las 17 señales de esta guía, una a una, no de un porcentaje ajeno.";
 var GUIA_5_PREGUNTAS = "LA PRUEBA DE LAS 5 PREGUNTAS (respóndelas para el capítulo antes de reescribir):\n" +
   "1. ¿Podría haberlo escrito cualquiera, sobre cualquier tema?\n" +
   "2. ¿Hay frases bonitas que no dicen nada?\n" +
@@ -5021,77 +5100,6 @@ var GUIA_5_PREGUNTAS = "LA PRUEBA DE LAS 5 PREGUNTAS (respóndelas para el capí
   "4. ¿Hay ejemplos que demuestren que el autor conoce esto de verdad?\n" +
   "5. ¿Reconocería la forma de escribir del autor sin ver su nombre?\n" +
   "Si las respuestas son SÍ, SÍ, SÍ, NO, NO: huele a IA. Si son NO, NO, NO, SÍ, SÍ: hay una persona dentro. La reescritura debe mover las respuestas hacia lo segundo.";
-var GUIA_ANTI_IA_TEXTO = "CÓMO ES UN TEXTO SIN IA (Y CÓMO SE NOTA EL QUE SÍ LO ES)\nGuía detallada, paso a paso y en lenguaje simple\nPara Iris Alcázar — uso en la Máquina de escribir y en la revisión anti IA\n\n" +
-  "LA IDEA EN UNA SOLA FRASE\n\n" +
-  "Un texto de IA suena a folleto: correcto, ordenado y sin nadie dentro.\nUn texto humano suena a persona: tiene detalles reales, ritmo roto, opiniones, manías y alguna aspereza.\n\n" +
-  "Ninguna señal por separado demuestra nada. Un humano puede escribir plano y una IA bien retocada puede sonar humana. Lo que delata a la IA es la SUMA de muchas señales a la vez, repetidas en todo el texto.\n\n" +
-  "PARTE 1 · LAS 14 SEÑALES DE QUE UN TEXTO HUELE A IA\n(cada una con su ejemplo malo y su arreglo)\n\n" +
-  "1. RITMO DE METRÓNOMO\nQué es: todas las frases miden casi lo mismo y van una detrás de otra con la misma música. Nada se corta, nada se acelera.\nEjemplo malo: «La residencia era tranquila. Los residentes desayunaban a las nueve. La coordinadora revisaba las fichas. El día transcurría con normalidad.»\nArreglo: mezclar frases largas con frases de tres o cuatro palabras. «La residencia era tranquila. Demasiado. A las nueve ya habían desayunado, discutido por el pan y perdido dos veces las gafas.»\n\n" +
-  "2. CONECTORES DE MANUAL EN CADA PÁRRAFO\nQué es: «además», «en definitiva», «cabe destacar», «por otro lado», «asimismo», «en este sentido», «por consiguiente», «no obstante», «es importante señalar que», «en conclusión». Uno o dos no pasa nada. En cada párrafo, suena a máquina.\nArreglo: borrarlos casi todos. Punto. Y la frase siguiente a pelo.\n\n" +
-  "3. LISTAS DE TRES COSAS IGUALES\nQué es: «mejora la motivación, potencia la autonomía y favorece el desarrollo». Tres elementos con el mismo molde, una y otra vez.\nArreglo: dejar dos, o desarrollar uno mucho y mencionar el otro de pasada. La vida no viene de tres en tres.\n\n" +
-  "4. FRASES QUE PARECEN DECIR MUCHO Y NO DICEN NADA\nEjemplos: «vivimos en un mundo en constante evolución», «es fundamental adaptarse a los cambios», «el futuro está lleno de posibilidades», «desempeña un papel fundamental».\nPrueba: si esa frase podría pegarse en un texto de otro tema sin cambiar ni una palabra, no dice nada.\nArreglo: sustituir por un dato: un nombre, una cifra, una fecha, un sitio.\n\n" +
-  "5. TODO EN GENERAL, NADA EN CONCRETO\nQué es: «una habitación acogedora», «un ambiente agradable», «una persona amable». La IA describe con etiquetas.\nArreglo: el detalle tonto y real. No «acogedora»: «la manta raída y el vaso con la marca de pintalabios». Una persona se fija en UNA cosa; la IA lo pinta todo por encima.\n\n" +
-  "6. LA MISMA IDEA REPETIDA CON OTRAS PALABRAS\nQué es: decir lo mismo tres veces para parecer profundo. «La formación es fundamental. Además, permite desarrollar competencias. Por tanto, adquirir competencias es esencial.»\nArreglo: decirlo una vez, bien, y pasar a lo siguiente.\n\n" +
-  "7. CONCLUSIONES QUE REPITEN TODO LO ANTERIOR\nQué es: el último párrafo resume lo ya dicho y remata con frase bonita y optimista. No aporta nada nuevo.\nArreglo: terminar en la idea más fuerte, en una escena o en una acción. Sin despedida solemne.\n\n" +
-  "8. EXCESO DE ADJETIVOS GRANDES\nfundamental, esencial, imprescindible, significativo, transformador, innovador, integral, estratégico, enriquecedor. Si todo es fundamental, nada lo es.\nArreglo: un adjetivo concreto vale más que tres grandes: «caro», «roto», «de los martes», «con olor a lejía».\n\n" +
-  "9. TODOS LOS PERSONAJES HABLAN IGUAL (en novela)\nQué es: mismo vocabulario, misma educación, frases completas y correctas para todos. Nadie interrumpe, nadie se equivoca, nadie tiene manías.\nArreglo: cada personaje con su manera: uno corta las frases, otra repite siempre la misma muletilla, otro habla como un notario y otro como un camionero. Que se les reconozca con los ojos cerrados.\n\n" +
-  "10. EMOCIONES CON ETIQUETA\nQué es: «estaba nervioso», «se sintió triste», «estaba muy contenta». Te lo dice en vez de enseñarlo.\nArreglo: enseñar el cuerpo y la conducta. No «nervioso»: «se le cayó dos veces la misma cuchara». No «triste»: «guardó la foto en el cajón, boca abajo».\n\n" +
-  "11. ESTRUCTURA IDÉNTICA EN TODO\nQué es: cada capítulo empieza igual, cada escena tiene la misma forma y cada cierre lleva su frase redonda o su moralina.\nArreglo: variar. Un capítulo empieza en mitad de una discusión, otro con una lista de la compra, otro acaba a media frase.\n\n" +
-  "12. DEMASIADO CORRECTO, SIN UNA SOLA ASPEREZA\nQué es: ni una digresión, ni un inciso, ni un chiste malo, ni una palabra de su tierra. Todo pulido.\nArreglo: dejar las asperezas NATURALES (un paréntesis, una frase que se desvía dos líneas y vuelve, una expresión propia). Ojo: no se trata de meter faltas de ortografía a propósito; eso también se nota y empeora el texto.\n\n" +
-  "13. NO SE MOJA NUNCA\nQué es: la IA equilibra todas las opiniones y no defiende nada. Todo «depende», todo «por un lado y por otro».\nArreglo: tomar partido cuando el texto lo pide. Una duda real («no lo sé») también es mojarse.\n\n" +
-  "14. DATOS INVENTADOS CON BUENA CARA\nQué es: citas, fechas o fuentes que suenan creíbles y no existen.\nArreglo: comprobar cada dato en su fuente. Un dato falso pesa más que diez adjetivos sospechosos.\n\n" +
-  "AÑADIDO EL 22 DE DICIEMBRE DE 2026 · TRES SEÑALES MÁS (15-17)\n\nDe un carrusel de @estebanperez.ia, «Tus textos huelen a IA» (fuente: la página de Wikipedia «Signs of AI writing» y el proyecto humanizer de blader). La guía pasa a contar 17 señales: dos marcas fuertes de ese carrusel ya estaban aquí (las frases pseudoprofundas son la señal 4; los cierres de postal, las señales 7 y 11 y el paso 8) y se añaden estas tres:\n\n" +
-  "15. ANTÍTESIS «NO ES X, ES Y»\nQué es: negar lo contrario para afirmar después con efecto. «No era un martes cualquiera. Era el martes.»\nArreglo: decir directamente lo que es, sin el rodeo de la negación.\n\n" +
-  "16. CIRCUNLOQUIOS\nQué es: rodeos y perífrasis donde cabe la palabra directa; dar vueltas para no decir la cosa por su nombre.\nArreglo: la palabra directa, por su nombre.\n\n" +
-  "17. DISCUTIR CON NADIE\nQué es: refutar objeciones que nadie ha hecho. «Algunos dirán que exagero, pero…» cuando nadie ha dicho nada.\nArreglo: si nadie lo ha dicho en la escena, fuera. Se contesta a quien habla, no al aire.\n\n" +
-  "PARTE 2 · LAS 12 SEÑALES DE UN TEXTO HUMANO (LO QUE HAY QUE BUSCAR)\n\n" +
-  "1. RITMO ROTO: frases largas y cortas mezcladas, como se piensa.\n" +
-  "2. DETALLES INÚTILES PERO VERDADEROS: cosas que nadie inventaría porque no «sirven» para la historia: sirven para que sea real.\n" +
-  "3. CIFRAS FEAS Y EXACTAS: 37,18 €, el martes 14, a las 6 y cuarto. La IA redondea y embellece; la vida no.\n" +
-  "4. VOZ RECONOCIBLE: tapas el nombre y sabes quién escribe.\n" +
-  "5. MANÍAS Y PALABRAS PROPIAS: expresiones que solo usa esa persona.\n" +
-  "6. OPINIÓN Y PARTIDO: el texto defiende algo y critica algo.\n" +
-  "7. DUDAS DE VERDAD: «no lo sé», «igual me equivoco», sin resolver.\n" +
-  "8. HUMOR IRREGULAR: un chiste bueno, uno malo y uno que solo entiende su familia. La IA hace humor «correcto», que no hace gracia a nadie.\n" +
-  "9. DIÁLOGOS CON INTERRUPCIONES: gente que se corta, repite y deja frases a medias.\n" +
-  "10. EMOCIONES ENSEÑADAS: en gestos, objetos y silencios.\n" +
-  "11. CIERRES SIN POSTAL: termina donde termina, sin resumen bonito.\n" +
-  "12. ALGO INCÓMODO O FEO DICHO TAL CUAL: lo que una máquina suavizaría, la persona lo deja.\n\n" +
-  "PARTE 3 · EJEMPLO COMPLETO, FRASE A FRASE\n\n" +
-  "CON OLOR A IA:\n«La residencia era un lugar acogedor donde los residentes se sentían como en casa. En este sentido, la coordinadora desempeñaba un papel fundamental, ya que se encargaba de que todo funcionara correctamente. Además, los residentes mantenían entre ellos una relación de compañerismo y respeto mutuo. En definitiva, era un entorno lleno de calidez y comprensión.»\n\n" +
-  "SIN OLOR:\n«En la residencia olía a lejía y a puré. Anselmo llevaba tres días sin hablarle a Hilario, y eso, allí, era casi cariño. Loli contaba las pastillas por segunda vez, porque la primera siempre salía mal.»\n\n" +
-  "QUÉ HA CAMBIADO, PUNTO POR PUNTO:\n" +
-  "- «acogedor / calidez» (etiquetas) → «olía a lejía y a puré» (olor real).\n" +
-  "- «desempeñaba un papel fundamental» (frase vacía) → una acción concreta y un poco torpe: contar dos veces las pastillas.\n" +
-  "- «relación de compañerismo» (general) → un hecho concreto con gracia: tres días sin hablarse, y es cariño.\n" +
-  "- Fuera conectores («en este sentido», «además», «en definitiva»).\n" +
-  "- Ritmo roto: frase media, frase larga con inciso, frase media.\n" +
-  "- Hay una persona mirando: solo quien conoce ese pasillo escribe eso.\n\n" +
-  "PARTE 4 · GUÍA DE REESCRITURA EN 8 PASOS (EN ESTE ORDEN)\n\n" +
-  "PASO 1. ROMPE EL RITMO. Lee el párrafo y mira el largo de las frases. Si todas miden parecido, parte una por la mitad o junta dos. Mete una frase de 3-5 palabras en cada página.\n" +
-  "PASO 2. TIJERA A LOS CONECTORES. Busca: además, en definitiva, cabe destacar, por otro lado, asimismo, en este sentido, no solo… sino también. Borra el 80 %. Donde falte unión, pon punto.\n" +
-  "PASO 3. CAZA FRASES VACÍAS. Subraya toda frase que podría ir en otro texto de otro tema. Sustitúyela por un nombre, una cifra, una fecha o un ejemplo, o bórrala.\n" +
-  "PASO 4. DESMONTA LAS LISTAS DE TRES. Donde haya tres elementos con el mismo molde, deja dos o desarrolla uno y nombra el otro de pasada.\n" +
-  "PASO 5. CONVIERTE ETIQUETAS EN ESCENAS. Cada «estaba + emoción» se cambia por un gesto, un objeto o un silencio.\n" +
-  "PASO 6. DA VOZ A CADA PERSONAJE. Elige para cada uno: una muletilla, una forma de cortar las frases y un tema al que siempre vuelve. Relee sus diálogos tapando los nombres: si no sabes quién habla, reescribe.\n" +
-  "PASO 7. TOMA PARTIDO. En cada capítulo, una opinión clara o una duda real del narrador o del personaje. Sin neutralidad de folleto.\n" +
-  "PASO 8. CORTA EL CIERRE DE POSTAL. Si el último párrafo resume lo anterior, bórralo y termina en la última idea fuerte o en mitad de la escena.\n\n" +
-  "PRUEBA FINAL: leer en voz alta. Donde suene a folleto institucional o te trabes, ahí va la tijera.\n\n" +
-  "PARTE 5 · LA PRUEBA DE LAS 5 PREGUNTAS\n\n" +
-  "Al terminar de leer un texto, pregúntate:\n" +
-  "1. ¿Podría haberlo escrito cualquiera, sobre cualquier tema?\n" +
-  "2. ¿Hay frases bonitas que no dicen nada?\n" +
-  "3. ¿Se repite la misma estructura en todas las partes?\n" +
-  "4. ¿Hay ejemplos que demuestren que el autor conoce esto de verdad?\n" +
-  "5. ¿Reconocería la forma de escribir del autor sin ver su nombre?\n\n" +
-  "Si las respuestas son SÍ, SÍ, SÍ, NO, NO: huele a IA.\nSi son NO, NO, NO, SÍ, SÍ: hay una persona dentro.\n\n" +
-  "PARTE 6 · LO QUE NO HAY QUE HACER\n\n" +
-  "- No meter faltas de ortografía ni frases mal hechas a propósito. Parecer humano no es escribir mal: es escribir con dueño.\n" +
-  "- No cambiar palabras por sinónimos raros. La naturalidad no es vocabulario difícil, es precisión.\n" +
-  "- No fiarse de un detector automático como prueba: un porcentaje es una puntuación de un programa, no una demostración de autoría.\n" +
-  "- No suavizar lo incómodo: si la escena es fea, que se note.\n\n" +
-  "FRASE PARA RECORDARLO TODO\n\n" +
-  "Un texto sin IA no es el más correcto: es el que parece escrito por alguien que estuvo allí, pensó algo y lo dijo a su manera.";
 /* ================= v22: consejos del profesor, SOLO como prompt =================
    Los 121 consejos del manual de profesor de escritura NO se leen
    dentro de esta app: no hay pantalla ni bloque de lectura. Existen
@@ -5233,6 +5241,7 @@ function canonParaCapituloV18(libro, indice){
 
 function encargoCapitulo(libro, indice){
   try { registroAnadir("Con consejos del profesor (fase capítulo)."); } catch (e) {}
+  try { registroAnadir("Con la guía anti IA de David (aplicada)."); } catch (e) {}
   var f = FORMATOS[libro.formato] || FORMATOS.novela;
   return "CONTEXTO:\n" + fichaLibro(libro) + "\n\nCANON COMPACTO (resumen de trabajo del canon guardado; manda sobre cualquier ocurrencia):\n" + canonParaCapituloV18(libro, indice) +
     (bloquePromptsGenero(libro) ? "\n\n" + bloquePromptsGenero(libro) : "") +
@@ -5245,6 +5254,7 @@ function encargoCapitulo(libro, indice){
 }
 function encargoRevision(libro, cap){
   try { registroAnadir("Con consejos del profesor (fase revisión)."); } catch (e) {}
+  try { registroAnadir("Con la guía anti IA de David (aplicada)."); } catch (e) {}
   var f = FORMATOS[libro.formato] || FORMATOS.novela;
   return "Tu trabajo: medir y reescribir un capítulo. Tu criterio es la GUÍA ANTI IA de David, entera más abajo: ninguna señal por separado demuestra nada; delata la suma de muchas a la vez.\n\n" +
     "CONTEXTO DEL LIBRO\n" + fichaLibro(libro) +
@@ -5828,6 +5838,68 @@ async function pasadaRevision(libro, i, estricto){
   guardarEstado();
   return r;
 }
+/* ================= Rehacer entero (arreglo de libros subidos) =================
+   El corte de «listo» de la casa es el del análisis estricto que ya
+   usa esta copia: nota de Lector 0 de 4,5/5 o más Y olor a IA de
+   15/100 o menos. En el arreglo completo de un libro subido, el
+   capítulo que tras la pasada completa sigue por debajo de ese
+   corte se REHACE: reescritura entera desde su propio contenido y
+   el canon —mismos hechos, mismos personajes, mismo orden de
+   escenas; cambia la escritura, no la historia— y se vuelve a
+   medir. Máximo: 2 rehaceres por capítulo. Si aun así no llega,
+   queda señalado en el informe final con su nota honesta. */
+var UMBRAL_LISTO_NOTA = 4.5;
+var UMBRAL_LISTO_OLOR = 15;
+var MAX_REHACERES = 2;
+function capituloListo(cap){
+  return !!cap && typeof cap.nota === "number" && cap.nota >= UMBRAL_LISTO_NOTA &&
+    typeof cap.olor === "number" && cap.olor <= UMBRAL_LISTO_OLOR;
+}
+function encargoRehacer(libro, cap, vuelta){
+  try { registroAnadir("Rehaciendo entero el capítulo (vuelta " + vuelta + "): misma historia, escritura nueva, con todo el sistema de la casa."); } catch (e) {}
+  var f = FORMATOS[libro.formato] || FORMATOS.novela;
+  return "Tu trabajo: REHACER ENTERO un capítulo que no ha llegado al corte de la casa (nota " + String(cap.nota).replace(".", ",") + "/5 · olor " + cap.olor + "/100; el corte es nota " + String(UMBRAL_LISTO_NOTA).replace(".", ",") + "/5 y olor " + UMBRAL_LISTO_OLOR + "/100). No es una corrección ni un parche: es escribir el capítulo OTRA VEZ, desde su propio contenido, cambiando toda la escritura y conservando la historia.\\n\\n" +
+    "CONTEXTO DEL LIBRO\\n" + fichaLibro(libro) +
+    "\\n\\nCANON COMPACTO (el capítulo rehecho debe respetarlo; es el resumen de trabajo de la biblia guardada):\\n" + construirCanonCompactoV18(libro) + (bloquePromptsGenero(libro) ? "\\n\\n" + bloquePromptsGenero(libro) : "") +
+    "\\n\\n" + PROFESOR_CAPITULO +
+    "\\n\\n" + VOZ_IRIS + "\\n\\n" + VOZ_DAVID +
+    "\\n\\n" + GUIA_POSITIVA +
+    "\\n\\nEL CAPÍTULO A REHACER: \\u00ab" + (cap.titulo || "sin título") + "\\u00bb\\n" + cap.texto +
+    "\\n\\nQUÉ CONSERVAR, TAL CUAL: los hechos, los personajes que salen, el orden de las escenas y lo que el capítulo deja cambiado al final. QUÉ CAMBIA: toda la escritura —las frases, el ritmo, los diálogos, las descripciones—, aplicando la guía anti IA en positivo (ritmo roto, detalles concretos y verdaderos, cifras feas y exactas, cada personaje con su voz, emociones enseñadas, cierres sin postal) y las voces de la casa, sin pisar el género ni el canon." +
+    (cap.senales ? "\\n\\nSEÑALES DETECTADAS EN LA ÚLTIMA MEDICIÓN: " + cap.senales + ". Que no quede ni una en el texto nuevo." : "") +
+    "\\n\\nTAMAÑO: cerca de " + objetivoDe(libro) + " palabras y nunca por debajo de " + f.minimo + ". No resumas el capítulo: reescríbelo entero, escena a escena." +
+    "\\n\\nFORMATO DE SALIDA, EXACTO Y SIN NADA MÁS:\\n" +
+    "=== CAPÍTULO REHECHO ===\\n" +
+    "<el capítulo rehecho entero>\\n" +
+    "=== FIN ===";
+}
+function parsearRehacer(respuesta){
+  if (!respuesta) return null;
+  var ini = respuesta.indexOf("=== CAPÍTULO REHECHO ===");
+  var fin = respuesta.lastIndexOf("=== FIN ===");
+  if (ini < 0 || fin <= ini) return null;
+  var texto = respuesta.slice(ini + "=== CAPÍTULO REHECHO ===".length, fin).trim();
+  return texto || null;
+}
+async function pasadaRehacer(libro, i, vuelta){
+  var cap = libro.capitulos[i];
+  var maxTok = Math.min(8192, Math.max(2048, Math.round(palabras(cap.texto) * 1.7)));
+  var respuesta = await chatLM([
+    { role: "system", content: "Eres una escritora profesional en español de España. Reescribes un capítulo entero conservando su historia y cambiando toda su escritura. Obedece el formato de salida al pie de la letra." },
+    { role: "user", content: encargoRehacer(libro, cap, vuelta) }
+  ], maxTok, {
+    pedir: "el rehacer entero del capítulo " + (i + 1) + " (vuelta " + vuelta + " de " + MAX_REHACERES + ")",
+    fin: function(textoFin, segsFin){ return "Rehacer del capítulo " + (i + 1) + " (vuelta " + vuelta + ") recibido: " + palabras(textoFin).toLocaleString("es-ES") + " palabras en " + segsFin + " s"; }
+  });
+  var texto = parsearRehacer(respuesta);
+  if (!texto) throw new Error("la respuesta del rehacer no traía el formato cerrado (marcadores)");
+  var antesP = palabras(cap.texto), despuesP = palabras(texto);
+  if (despuesP < Math.round(antesP * 0.6)) throw new Error("el rehacer devolvió un capítulo mucho más corto (" + despuesP + " palabras frente a " + antesP + "): no lo guardo, el capítulo queda como estaba");
+  cap.texto = texto;
+  registroAnadir("Capítulo " + (i + 1) + ": rehecho (vuelta " + vuelta + ") — misma historia, escritura nueva, " + despuesP.toLocaleString("es-ES") + " palabras. Ahora se vuelve a medir.");
+  guardarEstado();
+  return texto;
+}
 /* ================= Pasada de Corrector profesional =================
    Encargo de David (2026-12-21): una pasada NUEVA y SEPARADA del
    Lector 0. El Lector 0 juzga como lector (gancho, ritmo,
@@ -6321,7 +6393,10 @@ function descargarJson(nombre, datos){
 }
 $("btn-exp-json").addEventListener("click", function(){
   var libro = libroActual(); if (!libro) return;
-  descargarJson(nombreArchivo(libro.titulo, "json"), { libros: [libroAJson(libro)] });
+  var nombreExp = nombreArchivo(libro.titulo, "json");
+  var blobExp = new Blob([JSON.stringify({ libros: [libroAJson(libro)] }, null, 2)], { type: "application/json;charset=utf-8" });
+  descargar(nombreExp, blobExp);
+  copiaTambienEnCarpeta(nombreExp, blobExp);
 });
 $("btn-exp-zip").addEventListener("click", function(){
   var libro = libroActual(); if (!libro) return;
@@ -6333,7 +6408,9 @@ $("btn-exp-zip").addEventListener("click", function(){
     for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
     archivos.push({ nombre: "portada.jpg", datos: bytes });
   }
-  descargar(nombreArchivo(libro.titulo, "zip"), zipCrear(archivos));
+  var blobExpZip = zipCrear(archivos);
+  descargar(nombreArchivo(libro.titulo, "zip"), blobExpZip);
+  copiaTambienEnCarpeta(nombreArchivo(libro.titulo, "zip"), blobExpZip);
 });
 function exportarTodoZip(){
   var usados = {};
@@ -6343,7 +6420,9 @@ function exportarTodoZip(){
     usados[nombre] = true;
     return { nombre: nombre, datos: ENC.encode(JSON.stringify({ libros: [libroAJson(libro)] }, null, 2)) };
   });
-  descargar("maquina-the80s-todos-los-libros.zip", zipCrear(archivos));
+  var blobZipTodo = zipCrear(archivos);
+  descargar("maquina-the80s-todos-los-libros.zip", blobZipTodo);
+  copiaTambienEnCarpeta("maquina-the80s-todos-los-libros.zip", blobZipTodo);
 }
 /* «⬇ Exportar JSON» del inicio: la exportación completa de la
    biblioteca, con el MISMO formato de siempre ({ libros: [...] }
@@ -6365,6 +6444,7 @@ async function exportarJsonInicio(){
       await w.write(blob);
       await w.close();
       aviso($("mensaje-exportar-inicio"), "ok", "<p>Exportado como <b>" + esc(h.name || nombre) + "</b>: la copia completa de tus " + estado.libros.length + " libro(s) en JSON, lista para importar en cualquier copia.</p>");
+      copiaTambienEnCarpeta(nombre, blob);
       return;
     } catch (e) {
       if (e && e.name === "AbortError") return; /* cerró el selector: no pasa nada */
@@ -6372,6 +6452,7 @@ async function exportarJsonInicio(){
     }
   }
   descargar(nombre, blob);
+  copiaTambienEnCarpeta(nombre, blob);
   aviso($("mensaje-exportar-inicio"), "ok", "<p>Descargado <b>" + esc(nombre) + "</b> en tu carpeta de Descargas: la copia completa de tus " + estado.libros.length + " libro(s) en JSON, lista para importar en cualquier copia.</p>");
 }
 $("btn-exportar-json-inicio").addEventListener("click", function(){ exportarJsonInicio(); });
@@ -6817,8 +6898,233 @@ function crearLibroSubido(titulo, caps, avisoZona){
   guardarEstado();
   actualizarOrigenes();
   window.__libroId = libro.id;
-  aviso(avisoZona, "ok", "<p>Libro guardado con " + caps.length + " capítulos. Te llevo a su revisión: elige modo rápido o completo y toca «Revisar el libro entero».</p>");
-  setTimeout(function(){ $("paso-revision").click(); }, 600);
+  aviso(avisoZona, "ok", "<p>Libro guardado con " + caps.length + " capítulos. Ahora va el arreglo completo: todo el sistema de la casa, capítulo a capítulo, y rehaciendo el que no llegue.</p>");
+  prepararArregloSubido(libro);
+}
+/* ============ Arreglo completo de un libro subido ============
+   Orden de David (2026-12-25): al subir un libro por «Subir libro y
+   arreglar», la copia lo hace TODO con todo lo nuevo, sin que él
+   tenga que activar nada por separado: Lector 0, la guía anti IA
+   aplicada, los consejos del profesor (revisión y corrector), la
+   Voz de Iris y la de David y los prompts por género del libro.
+   Si la ficha no trae género, se pregunta UNA vez al inicio con los
+   selectores de siempre (preseleccionando lo detectado en local) y
+   queda guardado. Después, UNA sola confirmación con la estimación
+   y el arreglo corre solo, capítulo a capítulo: pasada completa
+   (revisión + Corrector) y, si el capítulo no llega al corte de la
+   casa (4,5/5 · 15/100), rehacer entero hasta 2 vueltas. El archivo
+   original de David no se toca nunca: se trabaja sobre la copia
+   guardada, como siempre. */
+function detectarGeneroLocalSubir(libro){
+  /* Detección local y prudente (0 tokens): busca nombres de las
+     listas de la casa en el título y las primeras páginas. Solo
+     preselecciona; la última palabra la tiene David en el panel. */
+  var texto = ((libro.titulo || "") + "\n" + (libro.capitulos || []).slice(0, 2).map(function(c){ return (c.titulo || "") + "\n" + String(c.texto || "").slice(0, 3000); }).join("\n")).toLowerCase();
+  var gens = [], subs = [], tems = [];
+  Object.keys(SUBGENEROS).forEach(function(g){
+    SUBGENEROS[g].forEach(function(s){
+      var clave = s.split("/")[0].trim().toLowerCase();
+      if (clave.length >= 5 && subs.length < 2 && texto.indexOf(clave) >= 0 && subs.indexOf(s) < 0){
+        subs.push(s);
+        if (gens.indexOf(g) < 0 && gens.length < 2) gens.push(g);
+      }
+    });
+  });
+  TEMATICAS.forEach(function(t){
+    var clave = t.split("/")[0].trim().toLowerCase();
+    if (clave.length >= 5 && tems.length < 2 && texto.indexOf(clave) >= 0 && tems.indexOf(t) < 0) tems.push(t);
+  });
+  return { generos: gens, subgeneros: subs, tematicas: tems, tonoSexual: "" };
+}
+function dibujarSubgenerosSubir(){
+  var marcados = checksMarcados("sub-checks-genero");
+  var previas = checksMarcados("sub-checks-subgenero");
+  dibujarChecks("sub-checks-subgenero", subgenerosDisponibles(marcados));
+  marcarChecks("sub-checks-subgenero", previas.filter(function(s){ return subgenerosDisponibles(marcados).indexOf(s) >= 0; }));
+}
+function prepararArregloSubido(libro){
+  var sinGenero = !(libro.generos || []).length && !(libro.subgeneros || []).length && !(libro.tematicas || []).length && !libro.tonoSexual;
+  if (!sinGenero){ confirmarArregloSubido(libro); return; }
+  window.__subirLibroId = libro.id;
+  var det = detectarGeneroLocalSubir(libro);
+  dibujarChecks("sub-checks-genero", GENEROS);
+  $("sub-checks-genero").querySelectorAll("input[type=checkbox]").forEach(function(inp){
+    inp.addEventListener("change", dibujarSubgenerosSubir);
+  });
+  marcarChecks("sub-checks-genero", det.generos);
+  dibujarSubgenerosSubir();
+  marcarChecks("sub-checks-subgenero", det.subgeneros);
+  dibujarChecks("sub-checks-tematica", TEMATICAS);
+  marcarChecks("sub-checks-tematica", det.tematicas);
+  ponerRadio("tono-sexual-subir", "");
+  var zona = $("zona-genero-subir");
+  zona.classList.remove("oculto");
+  if (zona.scrollIntoView) zona.scrollIntoView({ block: "start" });
+}
+function libroSubirEnCurso(){
+  for (var i = 0; i < estado.libros.length; i++) if (estado.libros[i].id === window.__subirLibroId) return estado.libros[i];
+  return null;
+}
+$("btn-genero-subir-seguir").addEventListener("click", function(){
+  var libro = libroSubirEnCurso(); if (!libro) return;
+  libro.generos = checksMarcados("sub-checks-genero");
+  libro.subgeneros = checksMarcados("sub-checks-subgenero");
+  libro.tematicas = checksMarcados("sub-checks-tematica");
+  libro.tonoSexual = radioValor("tono-sexual-subir");
+  libro.promptsGenero = entradasPromptsGenero(libro.subgeneros, libro.tematicas, libro.tonoSexual);
+  guardarEstado();
+  $("zona-genero-subir").classList.add("oculto");
+  registroAnadir("Género fijado para el arreglo de «" + (libro.titulo || "Sin título") + "»: " +
+    ((libro.generos.concat(libro.subgeneros, libro.tematicas).join(", ")) || "sin categorías") +
+    (libro.tonoSexual ? " · tono: " + libro.tonoSexual : "") + ". Sus prompts viajan dentro de cada encargo.");
+  confirmarArregloSubido(libro);
+});
+$("btn-genero-subir-saltar").addEventListener("click", function(){
+  var libro = libroSubirEnCurso(); if (!libro) return;
+  $("zona-genero-subir").classList.add("oculto");
+  registroAnadir("Arreglo de «" + (libro.titulo || "Sin título") + "» sin género fijado: los encargos van sin prompts por género.");
+  confirmarArregloSubido(libro);
+});
+function confirmarArregloSubido(libro){
+  var n = 0;
+  libro.capitulos.forEach(function(c){ if (palabras(c.texto) > 0) n++; });
+  if (!n){
+    aviso($("mensaje-subir"), "mal", "<p>Ese libro no tiene ningún capítulo con texto que arreglar.</p>");
+    return;
+  }
+  var minLlamadas = n * 2, maxLlamadas = n * (2 + MAX_REHACERES * 3);
+  mostrarModal("Arreglar el libro entero",
+    "<p>Voy a arreglar <b>«" + esc(libro.titulo || "Sin título") + "»</b> entero, capítulo a capítulo, con todo el sistema de la casa en cada encargo: <b>Lector 0 + guía anti IA aplicada + consejos del profesor (revisión y corrector) + Voz de Iris y Voz de David" +
+    ((libro.subgeneros || []).length || (libro.tematicas || []).length || libro.tonoSexual ? " + prompts de su género" : "") + "</b>. No tienes que activar nada más.</p>" +
+    "<p>Por capítulo: una pasada completa de revisión y la pasada de Corrector. Si un capítulo no llega al corte de la casa (nota " + String(UMBRAL_LISTO_NOTA).replace(".", ",") + "/5 · olor " + UMBRAL_LISTO_OLOR + "/100), lo <b>rehago entero</b> —misma historia, escritura nueva— y lo vuelvo a medir: hasta " + MAX_REHACERES + " rehaceres por capítulo. El que ni así llegue quedará señalado en el informe con su nota honesta.</p>" +
+    "<p>Estimación: " + n + " capítulo(s) con texto · entre <b>" + minLlamadas + " y " + maxLlamadas + " llamadas</b> a tu motor (los rehaceres son los que pueden añadir vueltas), con el motor que tengas elegido. Tu archivo original no se toca: se trabaja sobre la copia guardada, y cada capítulo terminado queda guardado, así que si paras, lo hecho no se pierde.</p>",
+    [
+      { texto: "Arreglarlo todo", clase: "btn-dorado", accion: function(){ arreglarLibroSubido(libro); } },
+      { texto: "Ahora no", clase: "", accion: function(){ aviso($("mensaje-subir"), "info", "<p>El libro queda guardado tal cual lo subiste, sin arreglar. Puedes arreglarlo cuando quieras desde su pantalla de revisión.</p>"); } }
+    ]);
+}
+async function arreglarLibroSubido(libro){
+  var conTexto = [];
+  libro.capitulos.forEach(function(c, i){ if (palabras(c.texto) > 0) conTexto.push(i); });
+  if (!conTexto.length) return;
+  var conGenero = (libro.subgeneros || []).length || (libro.tematicas || []).length || !!libro.tonoSexual;
+  window.__libroId = libro.id;
+  $("paso-revision").click();
+  window.__parar = false;
+  $("rev-resultados").innerHTML = "";
+  $("rev-avisos").innerHTML = "";
+  $("rev-final-zona").innerHTML = "";
+  registroAnadir("Arreglo completo de «" + (libro.titulo || "Sin título") + "»: Lector 0 + anti IA + profesor + voces" + (conGenero ? " + género" : "") + ", con rehacer hasta " + MAX_REHACERES + " vueltas para el capítulo que no llegue a " + String(UMBRAL_LISTO_NOTA).replace(".", ",") + "/5 · " + UMBRAL_LISTO_OLOR + "/100.");
+  var hechos = 0, fallos = 0, rehechos = 0, sinLlegar = [], cortos = [], detalle = [], motivoTimeout = "";
+  marcarTrabajoEnMarcha({ tipo: "revision", libroId: libro.id, capitulo: conTexto[0], fase: "Arreglo completo de libro subido" });
+  for (var k = 0; k < conTexto.length; k++){
+    if (pararProceso()) break;
+    var i = conTexto[k];
+    marcarTrabajoEnMarcha({ tipo: "revision", libroId: libro.id, capitulo: i, fase: "Arreglo completo de libro subido" });
+    var pct = hechos / conTexto.length * 100;
+    $("rev-pct").textContent = Math.round(pct) + "%";
+    $("rev-barra").style.width = pct + "%";
+    $("rev-estado").textContent = "Arreglando el capítulo " + (i + 1) + " de " + libro.capitulos.length + "…";
+    progreso(pct, "Arreglando " + (hechos + 1) + " de " + conTexto.length);
+    if (estado.hibernacion && estado.hibernacion.libroId === libro.id){
+      estado.hibernacion.colaRevision = conTexto.slice(k);
+      estado.hibernacion.fase = "Arreglo completo de libro subido";
+      guardarEstado();
+    }
+    var cap = libro.capitulos[i];
+    var notaPrevia = (typeof cap.nota === "number") ? cap.nota : null;
+    var olorPrevio = (typeof cap.olor === "number") ? cap.olor : null;
+    try {
+      var r1 = await pasadaRevision(libro, i, false);
+      var antesNota = (notaPrevia !== null) ? notaPrevia : (r1 ? r1.nota : null);
+      var antesOlor = (olorPrevio !== null) ? olorPrevio : (r1 ? r1.olor : null);
+      try { await pasadaCorrector(libro, i); } catch (eC) { registroAnadir("Capítulo " + (i + 1) + ": la pasada de Corrector no se pudo hacer (" + eC.message + "); sigo con el arreglo."); }
+      var vueltas = 0, vueltasOk = 0, falloRehacer = "";
+      while (!capituloListo(cap) && vueltas < MAX_REHACERES && !pararProceso()){
+        vueltas++;
+        try {
+          await pasadaRehacer(libro, i, vueltas);
+          vueltasOk = vueltas;
+          await pasadaRevision(libro, i, false);
+          try { await pasadaCorrector(libro, i); } catch (eC2) {}
+        } catch (eR) {
+          falloRehacer = eR.message;
+          registroAnadir("Capítulo " + (i + 1) + ": el rehacer (vuelta " + vueltas + ") no se pudo completar: " + eR.message);
+          if (eR && eR.timeoutAgotado){ motivoTimeout = eR.message; }
+          break;
+        }
+      }
+      var accion = vueltasOk === 0 ? "revisado" : ("rehecho (vuelta " + vueltasOk + ")");
+      if (vueltasOk > 0) rehechos++;
+      var listo = capituloListo(cap);
+      if (!listo && !falloRehacer) sinLlegar.push({ indice: i, nota: cap.nota, olor: cap.olor });
+      var nFinal = palabras(cap.texto);
+      var fForm = FORMATOS[libro.formato] || FORMATOS.novela;
+      if (nFinal < fForm.minimo) cortos.push({ indice: i, palabras: nFinal });
+      var fmtN = function(v){ return (typeof v === "number") ? String(v).replace(".", ",") : "—"; };
+      var linea = { indice: i, antesNota: antesNota, antesOlor: antesOlor, nota: cap.nota, olor: cap.olor, notaC: (typeof cap.notaC === "number" ? cap.notaC : null), accion: accion, listo: listo, fallo: falloRehacer };
+      detalle.push(linea);
+      var div = document.createElement("div");
+      div.className = "tarjeta";
+      div.innerHTML = "<b>Capítulo " + (i + 1) + "</b>: antes → nota " + fmtN(antesNota) + "/5 · olor " + (typeof antesOlor === "number" ? antesOlor : "—") + "/100 · después → nota " + fmtN(cap.nota) + "/5 · olor " + (typeof cap.olor === "number" ? cap.olor : "—") + "/100" +
+        (typeof cap.notaC === "number" ? " · Corrector " + fmtN(cap.notaC) + "/5" : "") +
+        " · " + nFinal.toLocaleString("es-ES") + " palabras · <b>" + accion + "</b>" +
+        (listo ? " · <b>listo ✓</b> (corte " + fmtN(UMBRAL_LISTO_NOTA) + "/5 · " + UMBRAL_LISTO_OLOR + "/100)" : " · <b>sin llegar al corte</b>: queda con su nota honesta, sin maquillar") +
+        (falloRehacer ? " · el rehacer falló: " + esc(falloRehacer) : "") +
+        ".<br>Aplicado: Lector 0 + guía anti IA (8 pasos, 5 preguntas, 17 señales) + consejos del profesor (revisión y corrector) + Voz de Iris y Voz de David" + (conGenero ? " + prompts de su género" : "") + "." +
+        (cap.senales ? "<br>Señales de IA en la última medición: <b>" + esc(cap.senales) + "</b>." : "");
+      $("rev-resultados").appendChild(div);
+      hechos++;
+    } catch (e) {
+      fallos++;
+      detalle.push({ indice: i, fallo: e.message });
+      var div2 = document.createElement("div");
+      div2.className = "tarjeta";
+      div2.innerHTML = "<b>Capítulo " + (i + 1) + "</b>: no se ha podido arreglar (" + esc(e.message) + "). Se queda como estaba en la copia guardada.";
+      $("rev-resultados").appendChild(div2);
+      if (e && e.timeoutAgotado){ motivoTimeout = e.message; registroAnadir("Arreglo en pausa: " + motivoTimeout); break; }
+    }
+    dibujarRevMedidores(libro);
+  }
+  var pctFin = conTexto.length ? hechos / conTexto.length * 100 : 100;
+  $("rev-pct").textContent = Math.round(pctFin) + "%";
+  $("rev-barra").style.width = pctFin + "%";
+  var parado = pararProceso() && hechos < conTexto.length;
+  $("rev-estado").textContent = motivoTimeout ? ("Arreglo en pausa: " + motivoTimeout) : (parado ? "Arreglo parado por ti. Lo arreglado queda guardado; los capítulos pendientes quedan señalados en el informe." : "Arreglo terminado.");
+  limpiarTrabajoEnMarcha("revision");
+  progresoFin();
+  if (estado.hibernacion && estado.hibernacion.libroId === libro.id && hechos >= conTexto.length){
+    estado.hibernacion.colaRevision = [];
+    guardarEstado();
+  }
+  var fmtN2 = function(v){ return (typeof v === "number") ? String(v).replace(".", ",") : "—"; };
+  var htmlInf = "<h3 style=\"margin-top:0\">Informe del arreglo de «" + esc(libro.titulo || "Sin título") + "»</h3>" +
+    "<p>Se ha aplicado a cada capítulo: <b>Lector 0 + guía anti IA aplicada + consejos del profesor (revisión y corrector) + Voz de Iris y Voz de David" + (conGenero ? " + prompts de su género" : "") + "</b>. Corte de la casa: nota " + fmtN2(UMBRAL_LISTO_NOTA) + "/5 y olor " + UMBRAL_LISTO_OLOR + "/100; rehacer entero hasta " + MAX_REHACERES + " vueltas por capítulo.</p>";
+  detalle.forEach(function(d){
+    if (d.fallo && typeof d.nota !== "number"){
+      htmlInf += "<p>· Capítulo " + (d.indice + 1) + ": <b>no se pudo arreglar</b> (" + esc(d.fallo) + "). Queda como estaba.</p>";
+    } else {
+      htmlInf += "<p>· Capítulo " + (d.indice + 1) + ": nota " + fmtN2(d.antesNota) + "/5 · olor " + (typeof d.antesOlor === "number" ? d.antesOlor : "—") + "/100 → nota " + fmtN2(d.nota) + "/5 · olor " + (typeof d.olor === "number" ? d.olor : "—") + "/100" +
+        (typeof d.notaC === "number" ? " · Corrector " + fmtN2(d.notaC) + "/5" : "") +
+        " · <b>" + d.accion + "</b>" + (d.listo ? " · listo ✓" : " · <b>sin llegar al corte</b>, con su nota honesta") + (d.fallo ? " · el rehacer falló: " + esc(d.fallo) : "") + "</p>";
+    }
+  });
+  htmlInf += "<p><b>Resumen:</b> " + hechos + " capítulo(s) arreglados de " + conTexto.length + " con texto · " + rehechos + " rehecho(s) entero(s) · " + sinLlegar.length + " sin llegar al corte" + (fallos ? " · " + fallos + " con fallo" : "") + ".</p>";
+  if (sinLlegar.length){
+    htmlInf += "<p><b>Sin llegar al corte tras " + MAX_REHACERES + " rehaceres</b> (quedan señalados, con su nota tal cual, sin maquillar): " + sinLlegar.map(function(s){ return "capítulo " + (s.indice + 1) + " (nota " + fmtN2(s.nota) + "/5 · olor " + s.olor + "/100)"; }).join("; ") + ".</p>";
+  }
+  if (cortos.length){
+    htmlInf += "<p><b>Ojo, capítulos por debajo del mínimo de su formato (" + (FORMATOS[libro.formato] || FORMATOS.novela).minimo.toLocaleString("es-ES") + " palabras):</b> " + cortos.map(function(c){ return "capítulo " + (c.indice + 1) + " (" + c.palabras.toLocaleString("es-ES") + " palabras)"; }).join("; ") + ".</p>";
+  }
+  if (parado || motivoTimeout){
+    htmlInf += "<p>El arreglo se detuvo antes de terminar: los capítulos que no salen arriba quedan pendientes. Lo ya arreglado está guardado; puedes seguir cuando quieras desde la pantalla de revisión de este libro.</p>";
+  }
+  htmlInf += "<p>Tu archivo original no se ha tocado: todo esto vive en la copia guardada dentro de la Máquina.</p>";
+  $("rev-final-zona").innerHTML = '<div class="panel">' + htmlInf + "</div>";
+  registroAnadir("Informe del arreglo de «" + (libro.titulo || "Sin título") + "»: " + hechos + " de " + conTexto.length + " capítulos arreglados, " + rehechos + " rehecho(s), " + sinLlegar.length + " sin llegar al corte, " + fallos + " con fallo.");
+  guardarEstado();
+  dibujarRevMedidores(libro);
+  dibujarLibro();
 }
 $("archivo-subir").addEventListener("change", async function(){
   var file = this.files && this.files[0];
@@ -7566,16 +7872,19 @@ function dibujarSagasInicio(){
   sagas = sagas.filter(function(sg){ if (!sg || idsVistosSaga[sg.id]) return false; idsVistosSaga[sg.id] = true; return true; });
   $("sin-sagas").style.display = sagas.length ? "none" : "block";
   sagas.forEach(function(saga){
-    var p = progresoSaga(saga);
     var div = document.createElement("div");
     div.className = "tarjeta";
+    /* En la tarjeta, de cada libro solo su título y su posición
+       («Libro 1 de 3»): sin barra ni porcentaje de la saga, porque
+       qué libros están terminados ya se ve en Libros terminados. */
+    var lineas = "";
+    for (var n = 1; n <= saga.partes; n++){
+      var l = libroDeSaga(saga, n);
+      lineas += '<p style="margin:6px 0">' + (l ? "«" + esc(l.titulo || "Sin título") + "» · " : "") + "Libro " + n + " de " + saga.partes + "</p>";
+    }
     div.innerHTML =
-      '<p class="titulo-libro">' + esc(saga.nombre || "Saga sin nombre") + "</p>" +
-      '<span class="etiqueta">' + (saga.tipo === "continuacion" ? "Continuación" : "Saga nueva") + "</span>" +
-      '<span class="etiqueta">Libro ' + p.actual + " de " + saga.partes + "</span>" +
-      '<span class="etiqueta">' + p.pct + "% de la saga</span>" +
-      (p.terminada ? '<span class="etiqueta">✓ Saga terminada</span>' : "") +
-      '<div class="barra" style="margin-top:10px"><div style="width:' + p.pct + '%"></div></div>' +
+      '<p class="titulo-libro">' + esc(saga.nombre || "Saga nueva (nombre por elegir)") + "</p>" +
+      lineas +
       '<div class="hueco"></div>' +
       '<button class="btn-dorado">Abrir la saga</button>';
     div.querySelector("button").addEventListener("click", function(){
@@ -8602,8 +8911,11 @@ async function ejecutarCola(){
 /* ================= Hibernar y retomar ================= */
 function descargarRespaldo(){
   var respaldo = { tipo: "respaldo-hibernacion-maquina-the80s", version: 1, fecha: new Date().toISOString(), estado: estado };
-  descargar("maquina-the80s-respaldo-" + new Date().toISOString().slice(0, 10) + ".json",
-    new Blob([JSON.stringify(respaldo, null, 2)], { type: "application/json;charset=utf-8" }));
+  var blob = new Blob([JSON.stringify(respaldo, null, 2)], { type: "application/json;charset=utf-8" });
+  descargar("maquina-the80s-respaldo-" + new Date().toISOString().slice(0, 10) + ".json", blob);
+  /* El mismo respaldo cae TAMBIÉN en «Copias de seguridad» de la
+     Carpeta de la Máquina, con fecha y hora en el nombre. */
+  copiaTambienEnCarpeta("maquina-the80s-respaldo-" + new Date().toISOString().slice(0, 10) + ".json", blob, "maquina-the80s-respaldo.json");
 }
 function hibernar(pantalla){
   guardarAlTerminar(null);
@@ -9028,7 +9340,6 @@ $("btn-exp-sacar-ficha").addEventListener("click", async function(){
     else $("guardado-info").textContent = "Sin archivo conectado: estoy guardando solo en el navegador";
     $("voz-texto").textContent = VOZ_IRIS;
     $("voz-david-texto").textContent = VOZ_DAVID;
-    $("guia-texto").textContent = GUIA_ANTI_IA_TEXTO;
     iniciarCrear();
     iniciarSagaCrear();
     crearPanelesRegistro();
