@@ -1,25 +1,28 @@
-MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v27 (v27-2026-12-25-the80s)
+MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v28 (v28-2026-12-25-the80s)
 La misma Máquina The 80s de siempre, una sola versión para los dos
 ordenadores. Sustituye el index donde tengas servida la The 80s.
 Claves de guardado intactas (maquina-iris-the80s): no pierdes nada.
 Señal de que la nueva vive: bajo el título se lee
-«Versión v27-2026-12-25-the80s».
+«Versión v28-2026-12-25-the80s».
 
-NOVEDAD: EL INICIO, SIN CAJONES
-- Fuera el bloque «Mis sagas» del inicio: esas tarjetas ya no
-  salen. Las sagas quedan como dato, los libros de una saga salen
-  por su título en «Mis libros en curso» y «Libros terminados»,
-  y dentro de cada libro de saga sigue su botón «Ir a la saga».
-- Fuera la pestaña «Más opciones»: todo lo que vivía dentro
-  queda ahora visible y seguido en el inicio, en el mismo orden
-  de tus capturas: Subir libro y arreglar, Importar mi copia,
-  Importar desde mi carpeta, Cambiar el archivo de trabajo,
-  Carpeta de la Máquina, Pegar de otra Máquina, Exportar todo en
-  ZIP, Cargar respaldo de hibernación, Descargar respaldo
-  completo, Descargar esta página y Voz de Iris y David.
-- El plegable «Más opciones de la cola», el de la pantalla de la
-  cola, se queda: ese no era el de las capturas.
+DÓNDE ESTÁN LAS PRIORIDADES DE LA COLA (no han desaparecido)
+1. En el inicio, toca el botón granate «▶ Continuar todo lo
+   pendiente».
+2. En esa pantalla, debajo del medidor, está el panel
+   «Orden de trabajo», visible, con las cinco opciones:
+   🚀 el más adelantado primero · 🏁 al que le falta menos ·
+   🐘 al que le falta más · 🔤 alfabético · ✋ a mi manera.
+3. Al tocar una, la lista «La cola, en orden» se reordena al
+   momento, numerada. Con «✋ A mi manera», cada libro de la
+   lista lleva sus flechas grandes ↑ ↓ para subirlo o bajarlo.
 
-Esta v27 incluye todo lo de la v26 (contexto rápido y escritura
-en tandas ajustables) y lo de la v25 (el botón único de revisión
-con el informe dentro).
+NOVEDAD DE ESTA VERSIÓN
+La pantalla de la cola ya no guarda ningún plegable: el ritmo
+de escritura y las opciones de la cola (hibernar la cola y
+quitar la cola) quedan visibles y seguidos, como en el inicio
+desde la v27. En toda la app no queda ni un solo «Más…»
+escondiendo cosas.
+
+Esta v28 incluye todo lo de la v27 (inicio sin «Mis sagas» y
+sin «Más opciones»), la v26 (contexto rápido y escritura en
+tandas) y la v25 (botón único de revisión con el informe).
