@@ -515,10 +515,9 @@
           </div>
           <div class="hueco"></div>
           <button id="btn-descargar-respaldo">Descargar respaldo completo (para Drive)</button>
-          <p class="ayuda">La segunda copia en el Drive de Iris se hace a mano: descarga este respaldo y súbelo tú a la carpeta «Copias Máquina de escribir de Iris». Esta página no entra sola en Drive (abajo, en «Qué no hace esta copia», está explicado).</p>
+          <p class="ayuda">La segunda copia en el Drive de Iris se hace a mano: descarga este respaldo y súbelo tú a la carpeta «Copias Máquina de escribir de Iris». Esta página no entra sola en Drive.</p>
           <div class="hueco"></div>
           <div class="fila">
-            <button id="btn-ir-honestidad">Qué no hace esta copia</button>
             <button id="btn-descargar-pagina">Descargar esta página (HTML)</button>
           </div>
           <div class="hueco"></div>
@@ -1220,31 +1219,6 @@
         </div>
       </section>
 
-      <!-- ============ PANTALLA: QUÉ NO HACE ESTA COPIA ============ -->
-      <section id="scr-honestidad" class="oculto">
-        <button class="btn-fantasma btn-pequeno volver" data-volver="inicio">← Volver</button>
-        <h2>Qué no hace esta copia</h2>
-        <p>Esta copia es una página suelta: vive en tu navegador y habla solo con tu LM Studio. En llano, lo que <b>no</b> viaja con ella:</p>
-        <div class="panel">
-          <p><b>Una sola versión: The 80s.</b> Esta misma página sirve en el ordenador grande y en el pequeño: es la única versión que hay que subir y mantener. Los datos viven en cada ordenador (su archivo de trabajo y su carpeta), así que las dos máquinas no se pisan. Al estrenarla, trae sola lo guardado por la copia anterior de ese ordenador (la de casa o la del portátil) a sus claves nuevas, sin borrar lo viejo, que queda como respaldo.</p>
-          <p><b>La carpeta de la Máquina.</b> Una sola carpeta elegida por ti guarda los libros terminados (en «Libros terminados», una subcarpeta por libro) y las copias de seguridad automáticas (en «Copias de seguridad», con fecha y un máximo de 10). Un libro solo sale de la app cuando su exportación a esa carpeta ha quedado verificada en el disco; si algo falla, el libro se queda dentro, intacto.</p>
-          <p><b>Sin motor Muse.</b> Aquí no hay Muse ni ninguna otra IA de internet. Todo lo escribe y lo revisa tu LM Studio, en tu aparato, a <b>0 tokens</b>.</p>
-          <p><b>Sin trabajo con la página cerrada.</b> Lo que en la Máquina principal corre en su servidor con la app cerrada (cadenas automáticas, trabajos en segundo plano) aquí no existe: esta copia trabaja solo mientras la pestaña está abierta y tu LM Studio encendido. A cambio, todo lo hecho queda guardado en tu archivo de trabajo tras cada cambio, y al volver a abrirla el trabajo se reanuda desde lo guardado: con «❄ Hibernar» congelas el punto exacto (libro, capítulo, fase y cola de revisión) y lo retomas tal cual.</p>
-          <p><b>Chrome puede dormir pestañas que no se ven.</b> Aunque el PC no se duerma, Chrome puede descartar o dormir una pestaña que lleva horas sin verse (su ahorro de memoria), y una petición a LM Studio que se queda colgada ya no espera para siempre: a los 600 segundos sin llegar ni un fragmento (o 300 segundos de silencio si la respuesta ya había empezado) se corta y se reintenta hasta 3 veces, y si las 3 fallan la cola se pausa sola con el motivo escrito. Mientras haya trabajo en marcha, la copia pide el «modo despierto» para que la pantalla no se apague, y si la página se recarga con una cola, una escritura, una revisión o una saga en marcha, al reabrirla se retoma sola desde el capítulo guardado. Aun así, si la dejas trabajando de noche: deja la copia en su propia ventana visible o minimizada, pero no cubierta por otra ventana a pantalla completa, y desactiva el ahorro de memoria para esta página en los ajustes de Chrome.</p>
-          <p><b>Sin cuentas ni nube.</b> Los libros se guardan en tu archivo de trabajo: un archivo de tu disco duro que eliges una sola vez, y ahí se guarda todo automáticamente tras cada cambio y de ahí se lee al abrir. El navegador guarda solo el acceso a ese archivo y una copia de emergencia, que se usa únicamente si el archivo no está disponible o el permiso ha caducado (la copia te lo dice en llano y te deja reconectarlo con un botón). No hay sincronización: para mover los libros, lleva el archivo o exporta en JSON o ZIP.</p>
-          <p><b>Sin acceso directo al Drive de Iris.</b> Una página suelta de GitHub Pages no puede entrar en el Google Drive de Iris sin montar una autorización de Google aparte (cuenta, consentimiento y claves), y esta copia no la monta: no te promete Drive porque no lo tiene. La segunda copia en Drive se hace a mano y funciona: el botón «Descargar respaldo completo (para Drive)», en «Más opciones», baja un JSON con todo; lo subes tú a la carpeta «Copias Máquina de escribir de Iris» y queda a salvo. Y «❄ Hibernar» descarga ese mismo respaldo completo.</p>
-          <p><b>El espacio es el de tu disco.</b> El archivo de trabajo crece con tus libros y no tiene el límite pequeño del antiguo guardado del navegador: una biblioteca entera de 32 libros ocupa unos 17 MB y entra sin problema. Solo si el disco se llenara de verdad te avisaría la copia, diciendo cuánto ocupa la biblioteca y qué hacer.</p>
-          <p><b>Las notas son las de tu modelo.</b> La nota y el olor los pone tu LM Studio con el formato cerrado de la revisión. Son honestos en el sentido de que la copia no los infla ni los toca: guarda el número tal cual sale y conserva la mejor versión medida. El olor, además, ya no es una impresión suelta: sale de contar cuántas de las 17 señales de la guía anti IA están presentes en el capítulo, y cada pasada guarda cuáles son. Como dice la propia guía, ese número es la puntuación de un programa, no una demostración de autoría.</p>
-        </div>
-        <h3>Publicarla en GitHub Pages, en corto</h3>
-        <ol class="pasos">
-          <li>Descarga esta página como archivo HTML (botón en la pantalla de inicio) y renómbrala <b>index.html</b> si hace falta.</li>
-          <li>En tu GitHub, entra en el repositorio (o crea uno nuevo) y sube ese archivo: «Add file → Upload files».</li>
-          <li>En el repositorio: «Settings → Pages → Build and deployment → Deploy from a branch», rama <b>main</b>, carpeta <b>/ (root)</b>, y «Save».</li>
-          <li>Espera un minuto y abre la dirección que GitHub te enseña ahí mismo (https://tu-usuario.github.io/tu-repo/).</li>
-          <li>Ábrela en el navegador del PC, ve a «Motor LM Studio», deja «Este mismo aparato» y toca «Comprobar LM Studio» con tu LM Studio abierto y su servidor en marcha.</li>
-        </ol>
-      </section>
 
     </main>
 
@@ -2231,7 +2205,7 @@ function libroActual(){
 }
 
 /* ================= Navegación: una cosa por pantalla ================= */
-var PANTALLAS = ["inicio", "motor", "crear-tipo", "crear", "saga-crear", "saga-ver", "cola", "libro", "paso", "capitulos", "capitulo", "revision", "honestidad", "voz", "guia", "subir", "terminados", "pegar", "vivo"];
+var PANTALLAS = ["inicio", "motor", "crear-tipo", "crear", "saga-crear", "saga-ver", "cola", "libro", "paso", "capitulos", "capitulo", "revision", "voz", "guia", "subir", "terminados", "pegar", "vivo"];
 /* Pantallas de trabajo: en ellas se ve el panel lateral del motor
    (docked en pantalla ancha; con botón «📊 Motor» en estrecha). */
 var PANTALLAS_TRABAJO = ["paso", "capitulos", "capitulo", "revision", "cola", "saga-ver", "libro"];
@@ -3614,7 +3588,6 @@ $("btn-como-va-inicio").addEventListener("click", abrirComoVa);
 $("bp-como-va").addEventListener("click", abrirComoVa);
 $("btn-ir-motor").addEventListener("click", function(){ ir("motor"); });
 $("btn-ir-crear").addEventListener("click", function(){ ir("crear-tipo"); });
-$("btn-ir-honestidad").addEventListener("click", function(){ ir("honestidad"); });
 $("btn-ir-voz").addEventListener("click", function(){ ir("voz"); });
 $("btn-ir-guia").addEventListener("click", function(){ ir("guia"); });
 $("btn-exportar-todo").addEventListener("click", function(){ exportarTodoZip(); });
