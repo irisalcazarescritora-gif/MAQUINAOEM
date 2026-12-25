@@ -1,0 +1,36 @@
+MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v25 (v25-2026-12-25-the80s)
+La misma Máquina The 80s de siempre, una sola versión para los dos
+ordenadores. Sustituye el index donde tengas servida la The 80s.
+Claves de guardado intactas (maquina-iris-the80s): no pierdes nada.
+Señal de que la nueva vive: bajo el título se lee
+«Versión v25-2026-12-25-the80s».
+
+NOVEDAD: UN SOLO BOTÓN PARA TODAS LAS REVISIONES
+Como pediste: el Informe de lectura profesional ya no es un botón
+aparte; vive DENTRO de la revisión, y si detecta algo, se arregla.
+
+En la pantalla «Revisión» de cada libro queda un único botón:
+«🔁 Revisarlo todo y arreglarlo». Al tocarlo corre todo, en orden:
+  1) Lector 0 + anti IA, capítulo a capítulo. El anti IA ya viaja
+     dentro de la escritura; aquí se mide y se reescribe lo flojo,
+     conservando siempre la mejor versión de cada capítulo.
+  2) El Informe de lectura profesional de la novela entera
+     (trama, estilo, personajes, género, fuertes y débiles con el
+     porqué, propuestas, valoración comercial y hoja de ruta).
+  3) Los arreglos que el informe pida en capítulos concretos:
+     se aplican en la misma pasada, y el informe guarda al final
+     la nota de qué se arregló.
+  4) El Corrector profesional, sobre el texto ya arreglado.
+  5) La revisión final del conjunto (ya no es opcional).
+
+Fuera de esa pantalla: el botón del Corrector, el botón del
+Informe y el check de «revisión final». El informe sigue
+viéndose guardado en la misma pantalla, con su copiar y su
+descargar en .txt.
+
+La revisión profunda como paso aparte queda solo donde tiene
+sentido: en «Subir libro y arreglar», para las novelas ya
+escritas que vienen de fuera.
+
+Esta v25 sustituye a la v24 de hace un rato (el informe suelto):
+todo lo de la v24 va dentro, reordenado como aquí se explica.
