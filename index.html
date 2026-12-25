@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="maquina-version" content="v22-2026-12-25-profesor" />
+    <meta name="maquina-version" content="v23-2026-12-25-the80s" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
-    <title>Máquina de escribir de Iris — OEM</title>
+    <title>Máquina de escribir The 80s</title>
     <style>
       :root{
         --fondo:#0a1628;
@@ -368,6 +368,35 @@
 .orden-titulo{font-size:19px;margin:0 0 6px}
 .orden-lista{margin:4px 0 6px 20px;padding:0}
 .orden-lista li{margin:3px 0}
+      /* ===== The 80s: guino a la maquina de escribir, sobre el azul =====
+         Tipografia de maquina solo con fuentes locales del sistema
+         (sin descargar nada), regla de carro bajo la cabecera, teclas
+         con borde grueso en los botones principales de crear/escribir
+         y un toque de papel crema donde se lee y se escribe el texto. */
+      :root{ --papel:#f5ecd7; --tinta-papel:#20303f; }
+      h1, h2, .tarjeta .titulo-libro, .medidor-numero, #barra-progreso .pct,
+      .etiqueta, .tecnico, .registro-vivo{
+        font-family:"Courier Prime","Special Elite","Courier New",ui-monospace,monospace;
+      }
+      h1{ letter-spacing:.5px; }
+      .regla-carro{
+        height:16px; margin:12px 0 4px; opacity:.75;
+        background:
+          repeating-linear-gradient(90deg, var(--borde) 0 2px, transparent 2px 24px) bottom left/100% 9px no-repeat,
+          linear-gradient(var(--borde), var(--borde)) center/100% 2px no-repeat;
+      }
+      .tecla{
+        border-bottom:6px solid #0d2c52 !important;
+        border-radius:18px !important;
+        box-shadow:0 3px 0 rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.25);
+      }
+      .tecla:active{ transform:translateY(2px); box-shadow:0 1px 0 rgba(0,0,0,.35); }
+      #cap-texto, #paso-texto{
+        background:var(--papel); color:var(--tinta-papel);
+        font-family:"Courier Prime","Special Elite","Courier New",monospace;
+        font-size:18px; line-height:1.65; border-color:#c9b98f;
+      }
+
 </style>
   </head>
   <body>
@@ -385,9 +414,9 @@
 
       <!-- ============ PANTALLA: INICIO / MIS LIBROS ============ -->
       <section id="scr-inicio">
-        <h1>Máquina de escribir de Iris — OEM</h1>
-        <p class="suave pequeno" id="version-visible">Versión v22-2026-12-25-profesor · solo código · con prompts por género · con la Voz de Iris y David · consejos del profesor aplicados en cada encargo (no se leen: se usan como prompt) · los libros terminados viven fuera, en «libros-extraidos» · canon compacto = menos tokens</p>
-        <div style="background:#0d2d5a;border:1px solid var(--dorado,#4b9be0);border-radius:10px;padding:10px 14px;margin:10px 0;font-size:16px"><strong>🖥️ Copia OEM (PC de casa): biblioteca separada de la del ASUS.</strong><br>Lo que guardes aquí se queda en este ordenador y en su propio archivo de trabajo; nunca pisa ni mezcla los libros de la copia ASUS.</div>
+        <h1>Máquina de escribir The 80s</h1>
+        <p class="suave pequeno" id="version-visible">Máquina de escribir The 80s · Versión v23-2026-12-25-the80s · solo código · una sola versión para los dos ordenadores · con prompts por género · con la Voz de Iris y David · consejos del profesor aplicados en cada encargo (no se leen: se usan como prompt) · los terminados salen a tu carpeta · canon compacto = menos tokens</p>
+        <div style="background:#0d2d5a;border:1px solid var(--dorado,#4b9be0);border-radius:10px;padding:10px 14px;margin:10px 0;font-size:16px"><strong>🖥️ Una sola Máquina para los dos ordenadores.</strong><br>La misma página en el grande y en el pequeño: los datos viven en cada ordenador, en su archivo de trabajo y en su carpeta, y no se pisan. Al estrenarla en un ordenador, trae sola lo guardado por la copia anterior de ese ordenador, sin borrarlo.</div>
         <p class="suave">Copia suelta para GitHub Pages. Escribe y revisa con tu LM Studio, desde tu navegador, a 0 tokens.</p>
 
         <div class="estado-motor">
@@ -397,7 +426,11 @@
             <div id="estado-modelo-texto" class="modelo-estado" style="font-weight:700">Modelo: sin comprobar</div>
           </div>
         </div>
+        <button class="btn-dorado" id="btn-ir-motor" style="min-height:56px">Motor LM Studio</button>
+        <p class="ayuda">El piloto del motor y su botón, juntos: el piloto dice si el motor responde y con qué modelo; el botón abre su pantalla.</p>
+        <div class="regla-carro" aria-hidden="true"></div>
         <p id="guardado-info" style="font-size:16px;font-weight:600;margin:10px 0">Cargando tu biblioteca…</p>
+        <div id="zona-carpeta"></div>
                 <div id="grupo-hibernar" class="grupo-hibernar">
         <button id="btn-hibernar-inicio" style="min-height:64px;font-size:19px">❄ Hibernar</button>
         <p class="ayuda">Congela el trabajo en el punto exacto (libro, capítulo y cola) para retomarlo aquí tal cual al volver. Para una copia de los libros sin el punto de trabajo, usa «⬇ Exportar JSON».</p>
@@ -408,7 +441,7 @@
         <div id="zona-cola"></div>
         <div id="zona-archivo"></div>
 
-        <button class="btn-granate" id="btn-ir-cola" style="min-height:68px;font-size:20px">▶ Continuar todo lo pendiente</button>
+        <button class="btn-granate tecla" id="btn-ir-cola" style="min-height:68px;font-size:20px">▶ Continuar todo lo pendiente</button>
         <p class="ayuda">Un toque y a trabajar: escribe lo que falta y revisa lo pendiente de todos tus libros, en orden, sin rehacer nada ya hecho.</p>
         <div id="mensaje-continuar-todo"></div>
         <p class="ayuda">🌙 Para dejarlo trabajando de noche: deja esta ventana delante, sin minimizar, con el PC enchufado; la pantalla puede apagarse, el programa sigue.</p>
@@ -418,8 +451,8 @@
         <p class="ayuda">El resumen en llano de lo que estoy haciendo: qué libro, qué capítulo, cuánto llevo y a qué ritmo. Con «Copiar resumen» lo pegas en el chat y te contesto sobre la marcha (esta copia no puede enviarme nada sola: sus datos viven en tu navegador).</p>
 
         <div class="hueco"></div>
-        <button class="btn-dorado" id="btn-ir-crear" style="min-height:64px;font-size:19px">➕ Crear libro nuevo</button>
-        <p class="ayuda">Un libro desde cero: marcas la plantilla y la copia lo escribe con tu LM Studio.</p>
+        <button class="btn-dorado tecla" id="btn-ir-crear" style="min-height:64px;font-size:19px">➕ Crear: libro, saga o continuación</button>
+        <p class="ayuda">Todo nace en el mismo sitio: dentro eliges si es un libro suelto, una trilogía o saga, o la continuación de un libro tuyo.</p>
 
         <div class="cab-seccion">
           <h3 id="titulo-en-curso">Mis libros en curso (0)</h3>
@@ -436,10 +469,10 @@
         </div>
         <div id="bloque-terminados-inicio">
           <div id="lista-terminados-inicio"></div>
-          <p class="suave pequeno" id="sin-terminados-inicio">Ningún libro dado por terminado todavía en esta copia: en la ficha de un libro, en «8 · Versión final», márcalo «Listo para KDP» o «Publicado» y aparecerá aquí.</p>
+          <p class="suave pequeno" id="sin-terminados-inicio">Ningún libro terminado todavía: en la ficha de un libro, en «8 · Versión final», márcalo «Listo para KDP» o «Publicado» y saldrá solo a la carpeta «Libros terminados» de tu Carpeta de la Máquina; aquí quedará solo su ficha.</p>
           <div class="hueco"></div>
           <button class="btn-dorado" id="btn-ir-terminados" style="min-height:64px;font-size:19px">★ Ver los libros terminados</button>
-          <p class="ayuda">Abre la pantalla de terminados con las versiones finales, sus portadas, sus notas y sus descargas EPUB.</p>
+          <p class="ayuda">Abre la pantalla de terminados: las fichas de los libros que ya salieron a tu carpeta y los que aún están dentro de la app.</p>
         </div>
 
         <div class="hueco"></div>
@@ -452,10 +485,7 @@
           <summary style="min-height:52px;padding:12px 0;font-size:19px;font-weight:700;cursor:pointer">Más opciones</summary>
           <h3>Mis sagas</h3>
           <div id="lista-sagas"></div>
-          <p class="suave pequeno" id="sin-sagas">Todavía no hay sagas: crea la primera con «Crear trilogía o continuación».</p>
-          <div class="hueco"></div>
-          <button class="btn-dorado" id="btn-ir-saga" style="min-height:60px;font-size:18px">📚 Crear trilogía o continuación</button>
-          <p class="ayuda">Varios libros en orden que se sostienen unos a otros, heredando personajes, biblia y canon.</p>
+          <p class="suave pequeno" id="sin-sagas">Todavía no hay sagas: crea la primera con el botón «➕ Crear» del inicio, eligiendo «Trilogía o saga nueva» o «Continuación de un libro mío».</p>
           <div class="hueco"></div>
           <button class="btn-dorado" id="btn-ir-subir" style="min-height:60px;font-size:18px">Subir libro y arreglar: Lector 0 + anti IA</button>
           <p class="ayuda">Eliges tu libro (EPUB, TXT o MD, o pegas el texto) y lo arregla capítulo a capítulo. Tu original no se toca.</p>
@@ -464,16 +494,23 @@
           <input type="file" id="archivo-importar" accept=".json,.zip,application/json,application/zip" class="oculto" />
           <div id="mensaje-importar"></div>
           <div class="hueco"></div>
+          <button id="btn-importar-carpeta" style="min-height:56px">Importar desde mi carpeta</button>
+          <p class="ayuda">Lista los archivos importables (.json, .zip, .epub, .txt, .md) que haya en tu Carpeta de la Máquina, para tocar y cargar el que quieras sin buscarlo por el disco.</p>
+          <div id="lista-importar-carpeta"></div>
+          <div class="hueco"></div>
           <button id="btn-cambiar-archivo" style="min-height:56px">Cambiar el archivo de trabajo</button>
           <p class="ayuda">Elige otro archivo de tu disco como archivo de trabajo de esta copia.</p>
           <div class="hueco"></div>
-          <div class="fila">
-            <button id="btn-ir-motor">Motor LM Studio</button>
-            <button id="btn-ir-pegar">Pegar de otra Máquina</button>
-          </div>
+          <h3>Carpeta de la Máquina</h3>
+          <p class="ayuda" id="carpeta-estado">Todavía sin carpeta elegida.</p>
+          <button id="btn-elegir-carpeta" style="min-height:56px">📁 Elegir la carpeta de la Máquina</button>
+          <p class="ayuda">Una sola carpeta para todo: dentro, la Máquina crea «Libros terminados» (una subcarpeta por libro) y «Copias de seguridad» (las automáticas, con fecha y un máximo de 10). Desde ella también puedes importar con «Importar desde mi carpeta».</p>
+          <div id="mensaje-carpeta"></div>
+          <div class="hueco"></div>
+          <button id="btn-ir-pegar">Pegar de otra Máquina</button>
           <div class="hueco"></div>
           <div class="fila">
-            <button id="btn-exportar-todo">Exportar todo</button>
+            <button id="btn-exportar-todo">Exportar todo en ZIP</button>
             <button id="btn-cargar-respaldo">Cargar respaldo de hibernación</button>
           </div>
           <div class="hueco"></div>
@@ -503,11 +540,11 @@
         <label class="campo" for="campo-direccion">Dirección de tu LM Studio</label>
         <div class="fila">
           <button class="btn-pequeno" id="btn-dir-local">Este mismo aparato</button>
-          <button class="btn-pequeno" id="btn-dir-casa">El OEM (PC de casa)</button>
+          <button class="btn-pequeno" id="btn-dir-casa">El ordenador grande (casa)</button>
         </div>
         <div class="hueco"></div>
         <input type="text" id="campo-direccion" value="http://localhost:1234" autocomplete="off" spellcheck="false" />
-        <p class="ayuda">«Este mismo aparato» es <b>http://localhost:1234</b> y «El ordenador de casa» carga <b>http://10.55.12.91:1234</b> (la dirección de tu PC en el wifi de casa). El campo es libre: desde cualquier otro wifi escribe la de Tailscale (http://100.x.x.x:1234), con Tailscale instalado en los dos aparatos y la misma cuenta. Si pegas la dirección con /v1 o /v1/models detrás, se limpia sola.</p>
+        <p class="ayuda">«Este mismo aparato» es <b>http://localhost:1234</b> y «El ordenador grande» carga <b>http://10.55.12.91:1234</b> (la dirección del PC grande en el wifi de casa). El campo es libre: desde cualquier otro wifi escribe la de Tailscale (http://100.x.x.x:1234), con Tailscale instalado en los dos aparatos y la misma cuenta. Si pegas la dirección con /v1 o /v1/models detrás, se limpia sola.</p>
 
         <div class="hueco"></div>
         <button class="btn-dorado" id="btn-comprobar">Comprobar LM Studio</button>
@@ -517,12 +554,28 @@
         <select id="campo-modelo">
           <option value="">— Primero comprueba la conexión —</option>
         </select>
+        <p class="ayuda"><b>Qué modelo en cada ordenador:</b> en un ordenador pequeño, para escribir capítulos rinde más un modelo ligero (tipo Qwen2.5 7B Instruct) y el modelo grande se reserva para revisar; en un ordenador potente, el grande puede con todo: escribir y revisar. Las esperas de esta versión son largas a propósito (600 s sin el primer fragmento y 300 s de silencio después), para no cortar a un modelo lento que está pensando.</p>
         <p class="ayuda">Al comprobar, la lista se trae sola de tu LM Studio y la copia elige el mejor modelo de chat por ti. Los que no sirven para escribir (como el «phonon», que no es de chat) se descartan y no salen en la lista. Si un día el elegido falla al generar, la copia prueba con el siguiente de la lista antes de rendirse.</p>
 
         <div class="hueco"></div>
         <p class="ayuda"><b>Especialista en IA · qué motor para qué texto</b> (sin llamadas nuevas, solo criterio): texto largo y tono fino → el modelo más grande que tengas cargado; estructura, ideas y escaleta → el rápido vale; volumen con fuentes → contrasta fuera y pega aquí solo tus documentos; escribir desde tus documentos → trabaja con el canon compacto de cada libro, que ya viaja en los encargos. Estructura de cada encargo de esta copia: contexto + encargo + formato + criterio. Un libro «en una hora» es humo: capítulo a capítulo, con medición.</p>
         <button class="btn-granate" id="btn-guardar-motor">Guardar estos ajustes</button>
         <div id="mensaje-motor"></div>
+      </section>
+
+      <!-- ============ PANTALLA: CREAR — ELEGIR QUE SE CREA ============ -->
+      <section id="scr-crear-tipo" class="oculto">
+        <button class="btn-fantasma btn-pequeno volver" data-volver="inicio">← Volver</button>
+        <h2>Crear: ¿qué quieres empezar?</h2>
+        <p class="suave">Todo nace aquí, en el mismo sitio: elige qué es y la Máquina te lleva a su plantilla. El flujo de después no cambia: idea → personajes → biblia → escaleta, con su candado, antes de escribir una línea.</p>
+        <button class="btn-dorado tecla" id="btn-crear-suelto" style="min-height:68px;font-size:20px">📖 Libro nuevo suelto</button>
+        <p class="ayuda">Un solo libro, con su plantilla completa de siempre.</p>
+        <div class="hueco"></div>
+        <button class="btn-dorado tecla" id="btn-crear-saga-nueva" style="min-height:68px;font-size:20px">📚 Trilogía o saga nueva</button>
+        <p class="ayuda">Varios libros en orden que se sostienen unos a otros: primero la biblia y la escaleta de la saga, después el libro 1.</p>
+        <div class="hueco"></div>
+        <button class="btn-dorado tecla" id="btn-crear-continuacion" style="min-height:68px;font-size:20px">🔗 Continuación de un libro mío</button>
+        <p class="ayuda">Una saga que continúa un libro de tu biblioteca: hereda sus personajes, su biblia y su canon.</p>
       </section>
 
       <!-- ============ PANTALLA: CREAR LIBRO (PLANTILLA COMPLETA) ============ -->
@@ -636,14 +689,14 @@
         </div>
 
         <div class="hueco"></div>
-        <button class="btn-granate" id="btn-crear-libro" style="min-height:64px;font-size:19px">Crear el libro con esta plantilla</button>
+        <button class="btn-granate tecla" id="btn-crear-libro" style="min-height:64px;font-size:19px">Crear el libro con esta plantilla</button>
         <p class="ayuda centro">Crear el libro no gasta nada: solo guarda lo marcado y te deja en la fase 1, Personajes. Escribir y revisar lo hará tu LM Studio cuando tú lo pidas, y solo con personajes, biblia y escaleta ya guardados.</p>
       </section>
 
       <!-- ============ PANTALLA: CREAR SAGA / TRILOGÍA / CONTINUACIÓN ============ -->
       <section id="scr-saga-crear" class="oculto">
         <button class="btn-fantasma btn-pequeno volver" data-volver="inicio">← Volver</button>
-        <h2>Crear trilogía o continuación</h2>
+        <h2>Crear saga o continuación</h2>
         <p>Una saga es varios libros que se escriben <b>en orden</b> y se sostienen unos a otros. Marca la plantilla como al crear un libro, di si es saga nueva o continuación de uno de tu biblioteca, cuántas partes tendrá y cuál es su motor. Con eso, la copia monta primero la <b>biblia de la saga</b> y la <b>escaleta completa</b> (el arco general y qué pasa en cada libro, con el final de cada parte enganchando con la siguiente) para que las veas y las edites antes de escribir nada. Todo con tu LM Studio: 0 tokens.</p>
         <div id="mensaje-saga-crear"></div>
 
@@ -738,7 +791,7 @@
         <p class="ayuda">Estas tres marcas se copian en cada libro de la saga al crearlo; dentro de cada libro se pueden cambiar. El motor es siempre tu LM Studio, en esta pestaña: 0 tokens.</p>
 
         <div class="hueco"></div>
-        <button class="btn-granate" id="btn-crear-saga" style="min-height:64px;font-size:19px">Crear la saga con esta plantilla</button>
+        <button class="btn-granate tecla" id="btn-crear-saga" style="min-height:64px;font-size:19px">Crear la saga con esta plantilla</button>
         <p class="ayuda centro">Crear la saga no escribe ningún libro todavía: en la pantalla siguiente montarás la biblia y la escaleta completa con tu LM Studio y las podrás editar antes de crear el libro 1.</p>
       </section>
 
@@ -970,7 +1023,9 @@
             </select>
             <button class="btn-pequeno estrecho" id="btn-guardar-estado">Guardar estado</button>
           </div>
-          <p class="ayuda">Al marcarlo «Listo para KDP» o «Publicado» aparece en «★ Libros terminados» con su portada, su nota y su descarga. Si en la plantilla dejaste marcada una traducción al terminar, este es el momento: usa el panel «Traducir novela» de arriba.</p>
+          <p class="ayuda">Al marcarlo «Listo para KDP» o «Publicado» y tocar «Guardar estado», el libro se exporta a tu carpeta «Libros terminados» (EPUB, portada si la hay, ficha y pack KDP si está generado), se verifica en el disco y sale de la app: aquí queda solo su ficha, para que la app no engorde. Si la exportación falla o la cancelas, el libro se queda dentro, intacto. Si en la plantilla dejaste marcada una traducción al terminar, este es el momento: usa el panel «Traducir novela» de arriba.</p>
+          <button id="btn-exp-sacar-ficha" style="min-height:56px">📁 Exportar a mi carpeta y sacarlo de la app</button>
+          <p class="ayuda">Para un libro ya marcado como terminado que siga dentro de la app: lo exporta a la carpeta, lo verifica y lo saca, dejando solo la ficha.</p>
           <div class="fila">
             <button id="btn-desc-epub">Descargar EPUB</button>
             <button id="btn-desc-pdf">Descargar PDF</button>
@@ -1075,18 +1130,6 @@
         <div id="rev-final-zona"></div>
       </section>
 
-      <!-- ============ PANTALLA: EXPORTAR TODO ============ -->
-      <section id="scr-exportar" class="oculto">
-        <button class="btn-fantasma btn-pequeno volver" data-volver="inicio">← Volver</button>
-        <h2>Exportar todo</h2>
-        <p>Todos los libros de esta copia, en un solo archivo, para guardarlos o llevarlos a la Máquina de Muse.</p>
-        <div class="fila">
-          <button class="btn-dorado" id="btn-exp-todo-json">Todo en JSON</button>
-          <button class="btn-dorado" id="btn-exp-todo-zip">Todo en ZIP</button>
-        </div>
-        <p class="ayuda">El ZIP lleva un JSON por libro (y la portada si la hay), para importar libro a libro donde quieras.</p>
-      </section>
-
       <!-- ============ PANTALLA: SUBIR LIBRO Y ARREGLAR ============ -->
       <section id="scr-subir" class="oculto">
         <button class="btn-fantasma btn-pequeno volver" data-volver="inicio">← Volver</button>
@@ -1109,11 +1152,12 @@
       <section id="scr-terminados" class="oculto">
         <button class="btn-fantasma btn-pequeno volver" data-volver="inicio">← Volver</button>
         <h2>★ Libros terminados</h2>
-        <p class="suave">Solo las versiones finales buenas, con su EPUB con carátula, índice visible y capítulos separados. Nada de borradores ni respaldos.</p>
+        <p class="suave">Las versiones finales viven fuera de la app, en la carpeta «Libros terminados» de tu Carpeta de la Máquina: aquí quedan sus fichas. Los libros terminados que aún estén dentro de la app traen su botón «Exportar y sacar de la app».</p>
+        <p class="ayuda" id="carpeta-terminados-info"></p>
         <div id="lista-terminados"></div>
         <h3>Tus libros dados por terminados en esta copia</h3>
         <div id="lista-terminados-propios"></div>
-        <p class="suave pequeno" id="sin-terminados-propios">Ninguno todavía: en la ficha de un libro, en «8 · Versión final», puedes marcarlo «Listo para KDP» o «Publicado» y aparecerá aquí con su portada, su nota y su descarga.</p>
+        <p class="suave pequeno" id="sin-terminados-propios">Ninguno todavía: en la ficha de un libro, en «8 · Versión final», márcalo «Listo para KDP» o «Publicado» y saldrá a tu carpeta «Libros terminados»; aquí quedará su ficha.</p>
       </section>
 
       <!-- ============ PANTALLA: PEGAR DE OTRA MÁQUINA ============ -->
@@ -1182,9 +1226,11 @@
         <h2>Qué no hace esta copia</h2>
         <p>Esta copia es una página suelta: vive en tu navegador y habla solo con tu LM Studio. En llano, lo que <b>no</b> viaja con ella:</p>
         <div class="panel">
+          <p><b>Una sola versión: The 80s.</b> Esta misma página sirve en el ordenador grande y en el pequeño: es la única versión que hay que subir y mantener. Los datos viven en cada ordenador (su archivo de trabajo y su carpeta), así que las dos máquinas no se pisan. Al estrenarla, trae sola lo guardado por la copia anterior de ese ordenador (la de casa o la del portátil) a sus claves nuevas, sin borrar lo viejo, que queda como respaldo.</p>
+          <p><b>La carpeta de la Máquina.</b> Una sola carpeta elegida por ti guarda los libros terminados (en «Libros terminados», una subcarpeta por libro) y las copias de seguridad automáticas (en «Copias de seguridad», con fecha y un máximo de 10). Un libro solo sale de la app cuando su exportación a esa carpeta ha quedado verificada en el disco; si algo falla, el libro se queda dentro, intacto.</p>
           <p><b>Sin motor Muse.</b> Aquí no hay Muse ni ninguna otra IA de internet. Todo lo escribe y lo revisa tu LM Studio, en tu aparato, a <b>0 tokens</b>.</p>
           <p><b>Sin trabajo con la página cerrada.</b> Lo que en la Máquina principal corre en su servidor con la app cerrada (cadenas automáticas, trabajos en segundo plano) aquí no existe: esta copia trabaja solo mientras la pestaña está abierta y tu LM Studio encendido. A cambio, todo lo hecho queda guardado en tu archivo de trabajo tras cada cambio, y al volver a abrirla el trabajo se reanuda desde lo guardado: con «❄ Hibernar» congelas el punto exacto (libro, capítulo, fase y cola de revisión) y lo retomas tal cual.</p>
-          <p><b>Chrome puede dormir pestañas que no se ven.</b> Aunque el PC no se duerma, Chrome puede descartar o dormir una pestaña que lleva horas sin verse (su ahorro de memoria), y una petición a LM Studio que se queda colgada ya no espera para siempre: a los 180 segundos sin llegar ni un fragmento se corta y se reintenta hasta 3 veces, y si las 3 fallan la cola se pausa sola con el motivo escrito. Mientras haya trabajo en marcha, la copia pide el «modo despierto» para que la pantalla no se apague, y si la página se recarga con una cola, una escritura, una revisión o una saga en marcha, al reabrirla se retoma sola desde el capítulo guardado. Aun así, si la dejas trabajando de noche: deja la copia en su propia ventana visible o minimizada, pero no cubierta por otra ventana a pantalla completa, y desactiva el ahorro de memoria para esta página en los ajustes de Chrome.</p>
+          <p><b>Chrome puede dormir pestañas que no se ven.</b> Aunque el PC no se duerma, Chrome puede descartar o dormir una pestaña que lleva horas sin verse (su ahorro de memoria), y una petición a LM Studio que se queda colgada ya no espera para siempre: a los 600 segundos sin llegar ni un fragmento (o 300 segundos de silencio si la respuesta ya había empezado) se corta y se reintenta hasta 3 veces, y si las 3 fallan la cola se pausa sola con el motivo escrito. Mientras haya trabajo en marcha, la copia pide el «modo despierto» para que la pantalla no se apague, y si la página se recarga con una cola, una escritura, una revisión o una saga en marcha, al reabrirla se retoma sola desde el capítulo guardado. Aun así, si la dejas trabajando de noche: deja la copia en su propia ventana visible o minimizada, pero no cubierta por otra ventana a pantalla completa, y desactiva el ahorro de memoria para esta página en los ajustes de Chrome.</p>
           <p><b>Sin cuentas ni nube.</b> Los libros se guardan en tu archivo de trabajo: un archivo de tu disco duro que eliges una sola vez, y ahí se guarda todo automáticamente tras cada cambio y de ahí se lee al abrir. El navegador guarda solo el acceso a ese archivo y una copia de emergencia, que se usa únicamente si el archivo no está disponible o el permiso ha caducado (la copia te lo dice en llano y te deja reconectarlo con un botón). No hay sincronización: para mover los libros, lleva el archivo o exporta en JSON o ZIP.</p>
           <p><b>Sin acceso directo al Drive de Iris.</b> Una página suelta de GitHub Pages no puede entrar en el Google Drive de Iris sin montar una autorización de Google aparte (cuenta, consentimiento y claves), y esta copia no la monta: no te promete Drive porque no lo tiene. La segunda copia en Drive se hace a mano y funciona: el botón «Descargar respaldo completo (para Drive)», en «Más opciones», baja un JSON con todo; lo subes tú a la carpeta «Copias Máquina de escribir de Iris» y queda a salvo. Y «❄ Hibernar» descarga ese mismo respaldo completo.</p>
           <p><b>El espacio es el de tu disco.</b> El archivo de trabajo crece con tus libros y no tiene el límite pequeño del antiguo guardado del navegador: una biblioteca entera de 32 libros ocupa unos 17 MB y entra sin problema. Solo si el disco se llenara de verdad te avisaría la copia, diciendo cuánto ocupa la biblioteca y qué hacer.</p>
@@ -1321,14 +1367,14 @@ function subgenerosDisponibles(generosMarcados){
    del estado, que se usa únicamente si el archivo no está disponible
    o el permiso ha caducado. localStorage solo se lee una vez, para
    migrar sin pérdida lo guardado por la versión anterior de la copia. */
-var CLAVE = "maquina-iris-casa-v1"; /* clave antigua en localStorage: solo migración */
-var IDB_NOMBRE = "maquina-iris-casa";
+var CLAVE = "maquina-iris-the80s-v1"; /* localStorage: migración y respaldo */
+var IDB_NOMBRE = "maquina-iris-the80s";
 var IDB_TIENDA = "datos";
 var memoriaTemporal = null; /* último recurso si todo lo demás falla */
 var estado = estadoVacio();
 
 function estadoVacio(){
-  return { libros: [], plantillas: [], sagas: [], colaContinuar: null, hibernacion: null, ultimoGuardado: "", guardadoISO: "", registro: [], trabajoEnMarcha: null, ui: { enCursoPlegado: false, terminadosPlegado: false }, motor: { direccion: "http://localhost:1234", modelo: "", modelos: [] } };
+  return { libros: [], plantillas: [], sagas: [], colaContinuar: null, hibernacion: null, ultimoGuardado: "", guardadoISO: "", registro: [], trabajoEnMarcha: null, terminadosExportados: [], carpetaMadreNombre: "", ui: { enCursoPlegado: false, terminadosPlegado: false }, motor: { direccion: "http://localhost:1234", modelo: "", modelos: [] } };
 }
 /* Estado de las secciones plegables del inicio: vive DENTRO del
    estado de la app, así que se guarda con el mismo guardado de
@@ -1429,6 +1475,8 @@ function prepararEstado(datos){
   if (!datos || !Array.isArray(datos.libros)) return vacio;
   datos.motor = Object.assign(vacio.motor, datos.motor || {});
   if (!Array.isArray(datos.plantillas)) datos.plantillas = [];
+  if (!Array.isArray(datos.terminadosExportados)) datos.terminadosExportados = [];
+  if (typeof datos.carpetaMadreNombre !== "string") datos.carpetaMadreNombre = "";
   if (!Array.isArray(datos.sagas)) datos.sagas = [];
   datos.sagas.forEach(normalizarSaga);
   if (!datos.colaContinuar || !Array.isArray(datos.colaContinuar.librosIds)) datos.colaContinuar = null;
@@ -1481,6 +1529,80 @@ function idbPut(clave, valor){
   });
 }
 
+/* ---------- Migración de claves al estrenar The 80s ----------
+   Las claves nuevas son maquina-iris-the80s*. Si están vacías, se
+   busca lo guardado por las copias anteriores EN ESTE ORDENADOR
+   (primero la de casa, después la del portátil) y se copia a las
+   nuevas: biblioteca (copia de emergencia) y acceso al archivo de
+   trabajo. Lo viejo NO se borra: queda como respaldo. Así, al abrir
+   The 80s en el grande sale la biblioteca del grande y al abrirla en
+   el pequeño, la del pequeño, sin pisarse. */
+function esTipoRespaldo(tipo){
+  return tipo === "respaldo-hibernacion-maquina-the80s" ||
+         tipo === "respaldo-hibernacion-maquina-iris-casa" ||
+         tipo === "respaldo-hibernacion-maquina-iris-portatil";
+}
+var GUARDADOS_ANTERIORES = [
+  { db: "maquina-iris-casa", ls: "maquina-iris-casa-v1", nombre: "la copia de casa (OEM)" },
+  { db: "maquina-iris-portatil", ls: "maquina-iris-portatil-v1", nombre: "la copia del portátil (ASUS)" }
+];
+function idbAbrirSiExiste(nombre){
+  return new Promise(function(res){
+    if (!("indexedDB" in window)){ res(null); return; }
+    var creada = false;
+    var req;
+    try { req = indexedDB.open(nombre, 1); } catch (e) { res(null); return; }
+    req.onupgradeneeded = function(){ creada = true; };
+    req.onsuccess = function(){
+      var db = req.result;
+      if (creada){ /* no existia: es una base vacia recien creada; se retira */
+        try { db.close(); } catch (e) {}
+        try { indexedDB.deleteDatabase(nombre); } catch (e) {}
+        res(null); return;
+      }
+      res(db);
+    };
+    req.onerror = function(){ res(null); };
+  });
+}
+function idbGetEn(db, clave){
+  return new Promise(function(res){
+    try {
+      var req = db.transaction(IDB_TIENDA, "readonly").objectStore(IDB_TIENDA).get(clave);
+      req.onsuccess = function(){ res(req.result === undefined ? null : req.result); };
+      req.onerror = function(){ res(null); };
+    } catch (e) { res(null); }
+  });
+}
+async function migrarGuardadoAnterior(){
+  try {
+    var cacheNueva = await idbGet("cache");
+    var handleNueva = await idbGet("handle");
+    var lsNuevo = null;
+    try { lsNuevo = localStorage.getItem(CLAVE); } catch (e) {}
+    if (cacheNueva || handleNueva || lsNuevo) return "";
+    for (var i = 0; i < GUARDADOS_ANTERIORES.length; i++){
+      var f = GUARDADOS_ANTERIORES[i];
+      var dbVieja = await idbAbrirSiExiste(f.db);
+      var cacheVieja = null, handleVieja = null;
+      if (dbVieja){
+        cacheVieja = await idbGetEn(dbVieja, "cache");
+        handleVieja = await idbGetEn(dbVieja, "handle");
+        try { dbVieja.close(); } catch (e) {}
+      }
+      var lsViejo = null;
+      try { lsViejo = localStorage.getItem(f.ls); } catch (e) {}
+      if (cacheVieja || handleVieja || lsViejo){
+        if (cacheVieja){ try { await idbPut("cache", cacheVieja); } catch (e) {} }
+        if (handleVieja){ try { await idbPut("handle", handleVieja); } catch (e) {} }
+        if (!cacheVieja && lsViejo){ try { localStorage.setItem(CLAVE, lsViejo); } catch (e) {} }
+        return f.nombre;
+      }
+    }
+  } catch (e) {}
+  return "";
+}
+
 /* ---------- Archivo de trabajo (File System Access) ---------- */
 var archivoHandle = null;        /* FileSystemFileHandle, o null si aún no hay */
 var archivoPermiso = "sin-archivo"; /* granted | prompt | denied | sin-archivo */
@@ -1505,7 +1627,7 @@ async function leerArchivoTrabajo(){
   var texto = await file.text();
   if (!texto || !texto.trim()) return null;
   var datos = JSON.parse(texto);
-  if (datos && datos.tipo === "respaldo-hibernacion-maquina-iris-casa" && datos.estado) datos = datos.estado;
+  if (datos && esTipoRespaldo(datos.tipo) && datos.estado) datos = datos.estado;
   if (!datos || !Array.isArray(datos.libros)) throw new Error("El archivo elegido no contiene una biblioteca de esta Máquina.");
   return prepararEstado(datos);
 }
@@ -1524,8 +1646,8 @@ async function conectarArchivoNuevo(){
   var h;
   try {
     h = await window.showSaveFilePicker({
-      suggestedName: "maquina-casa.json",
-      types: [{ description: "Biblioteca de la Máquina de Iris (JSON)", accept: { "application/json": [".json"] } }]
+      suggestedName: "maquina-the80s.json",
+      types: [{ description: "Biblioteca de la Máquina The 80s (JSON)", accept: { "application/json": [".json"] } }]
     });
   } catch (e) { avisoSelector(e); return; }
   archivoHandle = h;
@@ -1539,7 +1661,7 @@ async function conectarArchivoExistente(){
   var elegidos;
   try {
     elegidos = await window.showOpenFilePicker({
-      types: [{ description: "Biblioteca o respaldo de la Máquina de Iris (JSON)", accept: { "application/json": [".json"] } }],
+      types: [{ description: "Biblioteca o respaldo de la Máquina The 80s (JSON)", accept: { "application/json": [".json"] } }],
       multiple: false
     });
   } catch (e) { avisoSelector(e); return; }
@@ -1593,9 +1715,311 @@ function refrescarTrasCarga(){
   dibujarRetomar();
 }
 
+/* ================= Carpeta de la Máquina (carpeta madre) =================
+   UNA sola localización, elegida por David con el selector de
+   carpeta, sirve para todo: dentro, la app crea «Libros terminados»
+   (una subcarpeta por libro) y «Copias de seguridad» (las copias
+   automáticas, con fecha en el nombre y un máximo de 10), y desde
+   ella se puede importar. El permiso se guarda en IndexedDB, como el
+   del archivo de trabajo. Es un ajuste nuevo de The 80s: no hay nada
+   que migrar, se pide en el primer arranque de cada ordenador.
+   Sin selector de carpeta en el navegador, los terminados se
+   descargan a Descargas, como siempre. */
+var carpetaHandle = null;
+var carpetaPermiso = "sin-carpeta"; /* granted | prompt | denied | sin-carpeta */
+var carpetaSoportada = typeof window.showDirectoryPicker === "function";
+var carpetaSaltada = false;
+var ultimaCopiaCarpetaMs = 0;
+
+async function permisoCarpeta(pedir){
+  if (!carpetaHandle) return "sin-carpeta";
+  var opciones = { mode: "readwrite" };
+  try {
+    if (typeof carpetaHandle.queryPermission === "function"){
+      var p = await carpetaHandle.queryPermission(opciones);
+      if (p === "granted" || !pedir) return p;
+    }
+    if (pedir && typeof carpetaHandle.requestPermission === "function"){
+      return await carpetaHandle.requestPermission(opciones);
+    }
+  } catch (e) {}
+  return "granted";
+}
+async function cargarCarpetaInicial(){
+  var h = null;
+  if (idbDB){ try { h = await idbGet("carpetaMadre"); } catch (e) {} }
+  if (h){
+    carpetaHandle = h;
+    carpetaPermiso = await permisoCarpeta(false);
+    if (h.name && estado.carpetaMadreNombre !== h.name) estado.carpetaMadreNombre = h.name;
+  }
+  dibujarCarpeta();
+}
+async function subcarpetaMadre(nombre){
+  return await carpetaHandle.getDirectoryHandle(nombre, { create: true });
+}
+async function elegirCarpetaMadre(){
+  if (!carpetaSoportada){
+    mostrarModal("Este navegador no deja elegir carpeta",
+      "El selector de carpetas es una función de Chrome. En este navegador, los libros terminados se descargarán a tu carpeta de Descargas, como siempre, y las copias quedan en tu archivo de trabajo.",
+      [{ texto: "Entendido", clase: "btn-dorado" }]);
+    return false;
+  }
+  var h;
+  try { h = await window.showDirectoryPicker({ mode: "readwrite" }); }
+  catch (e) { if (e && e.name === "AbortError") return false; mostrarModal("No se ha podido abrir el selector de carpeta", "Inténtalo otra vez desde una pestaña normal de Chrome.", [{ texto: "Entendido", clase: "btn-dorado" }]); return false; }
+  carpetaHandle = h;
+  carpetaPermiso = await permisoCarpeta(false);
+  if (idbDB){ try { await idbPut("carpetaMadre", h); } catch (e) {} }
+  estado.carpetaMadreNombre = h.name || "";
+  carpetaSaltada = false;
+  try { await subcarpetaMadre("Libros terminados"); await subcarpetaMadre("Copias de seguridad"); } catch (e) {}
+  registroAnadir("Carpeta de la Máquina elegida: «" + (h.name || "") + "». Dentro quedan «Libros terminados» y «Copias de seguridad».");
+  guardarEstado();
+  dibujarCarpeta();
+  return carpetaPermiso === "granted";
+}
+async function asegurarCarpetaLista(){
+  if (!carpetaSoportada) return false;
+  if (carpetaHandle && carpetaPermiso === "granted") return true;
+  if (carpetaHandle){
+    carpetaPermiso = await permisoCarpeta(true);
+    if (carpetaPermiso === "granted"){ dibujarCarpeta(); return true; }
+    return false;
+  }
+  return await elegirCarpetaMadre();
+}
+function dibujarCarpeta(){
+  var zona = $("zona-carpeta");
+  var est = $("carpeta-estado");
+  var btn = $("btn-elegir-carpeta");
+  var infoT = $("carpeta-terminados-info");
+  var nombre = (carpetaHandle && carpetaHandle.name) || estado.carpetaMadreNombre || "";
+  if (btn) btn.textContent = carpetaHandle ? "📁 Cambiar la carpeta de la Máquina" : "📁 Elegir la carpeta de la Máquina";
+  if (!carpetaSoportada){
+    if (zona) zona.innerHTML = "";
+    if (est) est.textContent = "Este navegador no deja elegir carpeta (esa función es de Chrome): los libros terminados se descargarán a Descargas, como siempre, y las copias quedan en tu archivo de trabajo.";
+    if (infoT) infoT.textContent = "Sin selector de carpeta en este navegador: los terminados se descargan a Descargas.";
+    return;
+  }
+  if (est) est.textContent = carpetaHandle
+    ? "Tu carpeta es «" + nombre + "»: dentro están «Libros terminados» y «Copias de seguridad»."
+    : "Todavía sin carpeta elegida: los libros terminados te la pedirán al terminar, y las copias automáticas en carpeta esperan a que la elijas.";
+  if (infoT) infoT.textContent = carpetaHandle
+    ? "📁 Carpeta de la Máquina: «" + nombre + "» → subcarpeta «Libros terminados»."
+    : "📁 Aún sin Carpeta de la Máquina: al terminar un libro, la app te pedirá elegirla.";
+  if (!zona) return;
+  if (carpetaHandle && carpetaPermiso === "granted"){
+    zona.innerHTML = '<div class="aviso aviso-ok"><p>📁 <b>Carpeta de la Máquina:</b> «' + esc(nombre) + '» — ahí van los libros terminados y las copias de seguridad.</p></div>';
+    return;
+  }
+  if (carpetaHandle){
+    zona.innerHTML = '<div class="aviso aviso-mal"><p><b>📁 Tu carpeta «' + esc(nombre) + '» necesita tu permiso otra vez.</b> El navegador lo pide de nuevo al cabo de un tiempo: es un toque y sigues. Mientras tanto, los terminados se quedan dentro de la app, sin perderse.</p><div class="hueco"></div><button class="btn-dorado" id="btn-carpeta-reconectar" style="min-height:56px">Reconectar la carpeta</button></div>';
+    $("btn-carpeta-reconectar").addEventListener("click", async function(){
+      carpetaPermiso = await permisoCarpeta(true);
+      dibujarCarpeta();
+    });
+    return;
+  }
+  if (carpetaSaltada){
+    zona.innerHTML = '<p class="ayuda">📁 Sin carpeta de la Máquina elegida todavía: te la pedirá al terminar un libro, o elígela en «Más opciones → Carpeta de la Máquina».</p>';
+    return;
+  }
+  zona.innerHTML = '<div class="aviso aviso-info" style="border:2px solid var(--dorado)"><p style="font-size:20px;margin-top:0"><b>🏠 Elige dónde vive la Máquina</b></p><p>Elige una carpeta de tu disco: ahí irán los <b>libros terminados</b> y las <b>copias de seguridad</b> automáticas, y desde ahí podrás <b>importar</b>. Dentro, la Máquina crea sola dos subcarpetas: «Libros terminados» y «Copias de seguridad».</p><div class="hueco"></div><button class="btn-dorado" id="btn-carpeta-elegir" style="min-height:60px;font-size:19px">📁 Elegir carpeta</button><div class="hueco"></div><button id="btn-carpeta-ahora-no">Ahora no</button></div>';
+  $("btn-carpeta-elegir").addEventListener("click", function(){ elegirCarpetaMadre(); });
+  $("btn-carpeta-ahora-no").addEventListener("click", function(){ carpetaSaltada = true; dibujarCarpeta(); });
+}
+async function escribirArchivoEn(dir, nombre, blob){
+  var fh = await dir.getFileHandle(nombre, { create: true });
+  var w = await fh.createWritable();
+  await w.write(blob);
+  await w.close();
+  var f = await fh.getFile();
+  return f.size === blob.size;
+}
+/* Copia de seguridad automática en la carpeta madre: la escribe el
+   guardado de hitos (guardarAlTerminar), como mucho una cada 10
+   minutos, con fecha en el nombre y rotación prudente (las 10
+   últimas copias propias; no se toca nada más de la carpeta). Si la
+   carpeta no está, no pasa nada: manda el guardado de siempre. */
+async function copiaSeguridadEnCarpeta(forzar){
+  if (!carpetaHandle || carpetaPermiso !== "granted") return;
+  var ahora = Date.now();
+  if (!forzar && ahora - ultimaCopiaCarpetaMs < 10 * 60 * 1000) return;
+  ultimaCopiaCarpetaMs = ahora;
+  try {
+    var dir = await subcarpetaMadre("Copias de seguridad");
+    var d = new Date();
+    var nombre = "copia-the80s-" + d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") + "-" + String(d.getHours()).padStart(2, "0") + String(d.getMinutes()).padStart(2, "0") + ".json";
+    var respaldo = { tipo: "respaldo-hibernacion-maquina-the80s", version: 1, fecha: d.toISOString(), estado: estado };
+    var blob = new Blob([JSON.stringify(respaldo, null, 2)], { type: "application/json;charset=utf-8" });
+    if (await escribirArchivoEn(dir, nombre, blob)){
+      registroAnadir("Copia de seguridad automática en tu carpeta («Copias de seguridad»/" + nombre + ").");
+      var nombres = [];
+      for await (var entrada of dir.values()){
+        if (entrada.kind === "file" && /^copia-the80s-.*\.json$/.test(entrada.name)) nombres.push(entrada.name);
+      }
+      nombres.sort();
+      while (nombres.length > 10){
+        var vieja = nombres.shift();
+        try { await dir.removeEntry(vieja); } catch (e) {}
+      }
+    }
+  } catch (e) { /* la copia en carpeta es un extra: si falla, manda el guardado de siempre */ }
+}
+
+/* ================= Terminar un libro: sale a la carpeta =================
+   Al marcar «Listo para KDP» o «Publicado», el libro se exporta a
+   «Libros terminados»/subcarpeta-del-libro (EPUB, portada si la hay,
+   ficha.json y pack-kdp.json si está generado), con cada escritura
+   verificada en el disco. SOLO entonces el libro sale del guardado
+   y en «Libros terminados» queda una ficha ligera. Si algo falla o
+   David cancela, el libro queda intacto y el motivo va al registro. */
+function fichaDeTerminado(libro){
+  var m = metricasLibro(libro);
+  var total = (libro.capitulos || []).reduce(function(s2, c){ return s2 + palabras(c.texto); }, 0);
+  return {
+    tipo: "ficha-libro-terminado-the80s",
+    titulo: libro.titulo || "Sin título",
+    estadoLibro: libro.estadoLibro || "En curso",
+    estadoAmazon: libro.estadoLibro === "Publicado" ? "Publicado en Amazon" : "Listo para KDP (pendiente de subir a Amazon)",
+    nota: m.notaMedia,
+    olor: m.olorMedio,
+    palabras: total,
+    capitulos: (libro.capitulos || []).length,
+    exportadoEl: new Date().toLocaleString("es-ES"),
+    libro: libroAJson(libro)
+  };
+}
+function sacarLibroDeLaApp(libro, carpetaTxt, archivos){
+  var m = metricasLibro(libro);
+  estado.libros = estado.libros.filter(function(l){ return l.id !== libro.id; });
+  if (!Array.isArray(estado.terminadosExportados)) estado.terminadosExportados = [];
+  estado.terminadosExportados.unshift({
+    id: libro.id,
+    titulo: libro.titulo || "Sin título",
+    estadoLibro: libro.estadoLibro || "",
+    nota: m.notaMedia,
+    fecha: new Date().toLocaleString("es-ES"),
+    carpeta: carpetaTxt,
+    archivos: archivos
+  });
+  guardarAlTerminar("«" + (libro.titulo || "Sin título") + "» terminado y exportado a la carpeta");
+}
+async function exportarTerminado(libro){
+  /* Devuelve "exportado" | "cancelado" | "fallo". */
+  var titulo = libro.titulo || "Sin título";
+  var blobEpub = epubBlobDe(libro);
+  var blobFicha = new Blob([JSON.stringify(fichaDeTerminado(libro), null, 2)], { type: "application/json;charset=utf-8" });
+  var blobPack = libro.packKdp ? new Blob([JSON.stringify(libro.packKdp, null, 2)], { type: "application/json;charset=utf-8" }) : null;
+  var bytesPortada = null;
+  if (libro.portada){
+    try {
+      var b64 = libro.portada.split(",")[1] || "";
+      var bin = atob(b64);
+      bytesPortada = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytesPortada[i] = bin.charCodeAt(i);
+    } catch (e) {}
+  }
+  if (carpetaSoportada){
+    var lista = await asegurarCarpetaLista();
+    if (!lista){
+      registroAnadir("«" + titulo + "» no se ha exportado: no hay carpeta de la Máquina disponible (elección cancelada o sin permiso). El libro queda intacto en la app.");
+      return "cancelado";
+    }
+    try {
+      var dirLibros = await subcarpetaMadre("Libros terminados");
+      var slug = nombreArchivo(titulo, "epub").replace(/\.epub$/, "");
+      var dir = await dirLibros.getDirectoryHandle(slug, { create: true });
+      var archivos = [];
+      if (!await escribirArchivoEn(dir, nombreArchivo(titulo, "epub"), blobEpub)) throw new Error("el EPUB no se ha podido verificar en el disco");
+      archivos.push(nombreArchivo(titulo, "epub"));
+      if (bytesPortada && bytesPortada.length){
+        if (!await escribirArchivoEn(dir, "portada.jpg", new Blob([bytesPortada], { type: "image/jpeg" }))) throw new Error("la portada no se ha podido verificar en el disco");
+        archivos.push("portada.jpg");
+      }
+      if (!await escribirArchivoEn(dir, "ficha.json", blobFicha)) throw new Error("la ficha no se ha podido verificar en el disco");
+      archivos.push("ficha.json");
+      if (blobPack){
+        if (!await escribirArchivoEn(dir, "pack-kdp.json", blobPack)) throw new Error("el pack KDP no se ha podido verificar en el disco");
+        archivos.push("pack-kdp.json");
+      }
+      var carpetaTxt = "«" + (estado.carpetaMadreNombre || (carpetaHandle && carpetaHandle.name) || "tu carpeta") + "»/Libros terminados/" + slug;
+      sacarLibroDeLaApp(libro, carpetaTxt, archivos);
+      registroAnadir("«" + titulo + "» exportado y verificado en " + carpetaTxt + " (" + archivos.join(", ") + "). El libro ha salido de la app: aquí queda solo su ficha.");
+      dibujarInicio();
+      dibujarTerminados();
+      mostrarModal("📁 Libro terminado y guardado en tu carpeta",
+        "«" + esc(titulo) + "» está en " + esc(carpetaTxt) + ": " + esc(archivos.join(", ")) + ".<br><br>El libro ha salido de la app para que no engorde: aquí queda solo su ficha en «★ Libros terminados».",
+        [{ texto: "Entendido", clase: "btn-dorado" }]);
+      return "exportado";
+    } catch (e) {
+      registroAnadir("«" + titulo + "» no se ha exportado: " + (e && e.message ? e.message : e) + ". El libro queda intacto en la app.");
+      mostrarModal("No se ha podido exportar",
+        "«" + esc(titulo) + "» no ha salido de la app: " + esc(e && e.message ? e.message : String(e)) + ".<br><br>El libro queda intacto, dentro de la app, hasta que la exportación funcione.",
+        [{ texto: "Entendido", clase: "btn-dorado" }]);
+      return "fallo";
+    }
+  }
+  /* Sin selector de carpeta: descarga normal a Descargas, y el libro
+     solo sale si David confirma que ha visto las descargas. */
+  descargar(nombreArchivo(titulo, "epub"), blobEpub);
+  descargar("ficha-" + nombreArchivo(titulo, "json"), blobFicha);
+  if (bytesPortada && bytesPortada.length) descargar("portada-" + nombreArchivo(titulo, "jpg"), new Blob([bytesPortada], { type: "image/jpeg" }));
+  if (blobPack) descargar("pack-kdp-" + nombreArchivo(titulo, "json"), blobPack);
+  return await new Promise(function(res){
+    mostrarModal("Descargado a Descargas",
+      "Este navegador no deja elegir carpeta, así que «" + esc(titulo) + "» se ha descargado a tu carpeta de Descargas (EPUB, ficha y lo que hubiera).<br><br>¿Lo saco de la app y dejo solo su ficha? Solo si ya has visto las descargas en tu disco.",
+      [
+        { texto: "Sí, ya está en Descargas: sácalo", clase: "btn-dorado", accion: function(){
+          sacarLibroDeLaApp(libro, "Descargas", [nombreArchivo(titulo, "epub"), "ficha-" + nombreArchivo(titulo, "json")]);
+          registroAnadir("«" + titulo + "» descargado a Descargas y sacado de la app por confirmación de David.");
+          dibujarInicio();
+          dibujarTerminados();
+          res("exportado");
+        } },
+        { texto: "No, déjalo dentro", clase: "", accion: function(){
+          registroAnadir("«" + titulo + "» descargado a Descargas pero sigue dentro de la app (David no confirmó la descarga).");
+          res("cancelado");
+        } }
+      ]);
+  });
+}
+function botonExportarSacar(libro, alTerminar){
+  var b = document.createElement("button");
+  b.textContent = "📁 Exportar y sacar de la app";
+  b.addEventListener("click", function(){
+    mostrarModal("Exportar y sacar de la app",
+      "«" + esc(libro.titulo || "Sin título") + "» se exportará a tu carpeta «Libros terminados» (EPUB, portada si la hay, ficha y pack KDP si está generado) y, solo si la exportación queda verificada en el disco, saldrá de la app: aquí quedará solo su ficha.<br><br>Si algo falla o lo cancelas, el libro no se toca.",
+      [
+        { texto: "Cancelar", clase: "" },
+        { texto: "Exportar y sacar", clase: "btn-dorado", accion: async function(){
+          var r = await exportarTerminado(libro);
+          if (r === "exportado" && alTerminar) alTerminar();
+        } }
+      ]);
+  });
+  return b;
+}
+function tarjetaFichaExportada(rec){
+  var div = document.createElement("div");
+  div.className = "tarjeta";
+  div.innerHTML = '<p class="titulo-libro">' + esc(rec.titulo || "Sin título") + "</p>" +
+    '<span class="etiqueta">' + esc(rec.estadoLibro || "") + "</span>" +
+    (typeof rec.nota === "number"
+      ? '<span class="etiqueta">Nota ' + (Math.round(rec.nota * 100) / 100).toString().replace(".", ",") + "/5</span>"
+      : '<span class="etiqueta">sin revisar</span>') +
+    '<p class="suave">📁 Está en tu carpeta: ' + esc(rec.carpeta || "") + "<br>Archivos: " + esc((rec.archivos || []).join(", ")) + "<br>Exportado el " + esc(rec.fecha || "") + ". Dentro de la app queda solo esta ficha: el libro ya no pesa aquí.</p>";
+  return div;
+}
+
 /* ---------- Carga al abrir ---------- */
 function cargarEstadoInicial(fin){
   idbAbrir().then(async function(){
+    /* 0) Migración de claves: si The 80s aún no tiene nada y la copia
+       anterior de este ordenador sí, se trae sin borrar lo viejo. */
+    var origenMigracion = await migrarGuardadoAnterior();
+    if (origenMigracion) window.__migracionOrigen = origenMigracion;
     /* 1) Archivo de trabajo recordado: si el permiso sigue vivo, manda él. */
     var h = null;
     try { h = await idbGet("handle"); } catch (e) {}
@@ -1711,6 +2135,7 @@ function guardarAlTerminar(motivo){
   marcarGuardadoHora();
   if (motivo && typeof registroAnadir === "function") registroAnadir("Guardado automático: " + motivo + ".");
   lanzarOGuardarPendiente();
+  copiaSeguridadEnCarpeta(false);
 }
 async function lanzarGuardado(){
   guardandoAhora = true;
@@ -1742,7 +2167,7 @@ function pintarGuardado(enArchivo){
      guardando (el NOMBRE del archivo de trabajo —la ruta completa
      no la da Chrome—) y a qué hora se guardó por última vez. */
   if (archivoHandle && archivoPermiso === "granted"){
-    gi.textContent = "📁 Archivo de trabajo: " + (archivoHandle.name || "maquina-casa.json") + " · Guardado " + (estado.ultimoGuardado || "—");
+    gi.textContent = "📁 Archivo de trabajo: " + (archivoHandle.name || "maquina-the80s.json") + " · Guardado " + (estado.ultimoGuardado || "—");
   } else {
     gi.textContent = "Sin archivo conectado: estoy guardando solo en el navegador" + (estado.ultimoGuardado ? " · Guardado " + estado.ultimoGuardado : "");
   }
@@ -1806,7 +2231,7 @@ function libroActual(){
 }
 
 /* ================= Navegación: una cosa por pantalla ================= */
-var PANTALLAS = ["inicio", "motor", "crear", "saga-crear", "saga-ver", "cola", "libro", "paso", "capitulos", "capitulo", "revision", "exportar", "honestidad", "voz", "guia", "subir", "terminados", "pegar", "vivo"];
+var PANTALLAS = ["inicio", "motor", "crear-tipo", "crear", "saga-crear", "saga-ver", "cola", "libro", "paso", "capitulos", "capitulo", "revision", "honestidad", "voz", "guia", "subir", "terminados", "pegar", "vivo"];
 /* Pantallas de trabajo: en ellas se ve el panel lateral del motor
    (docked en pantalla ancha; con botón «📊 Motor» en estrecha). */
 var PANTALLAS_TRABAJO = ["paso", "capitulos", "capitulo", "revision", "cola", "saga-ver", "libro"];
@@ -2187,7 +2612,7 @@ function registroDescargarTodo(){
     return "=== " + d + " ===\n" + copia[d].map(function(l){ return (l.hora || "") + "  " + (l.texto || ""); }).join("\n");
   }).join("\n\n");
   if (!texto) texto = "Todavía no hay registro guardado.";
-  descargar("registro-maquina-iris-" + hoy + ".txt", new Blob([texto], { type: "text/plain;charset=utf-8" }));
+  descargar("registro-maquina-the80s-" + hoy + ".txt", new Blob([texto], { type: "text/plain;charset=utf-8" }));
 }
 document.addEventListener("click", function(e){
   var b = e.target && e.target.closest ? e.target.closest(".registro-descargar") : null;
@@ -2272,7 +2697,7 @@ function registroVivoPintar(){
   } else if (registroVivo.fase === "carga" || (!registroVivo.ultimoTrozo && segs >= 10 && typeof modeloEstado !== "undefined" && modeloEstado === "cargando")){
     /* Mientras Bionic carga el modelo bajo demanda, la línea lo
        dice en llano y cuenta los segundos: no parece un cuelgue.
-       Esta espera NO cuenta para el corte de 180 s (ver peticionLM
+       Esta espera NO cuenta para el corte de 600 s (ver peticionLM
        y leerRespuestaStreaming: el reloj de silencio arranca cuando
        el modelo ya respondió). */
     txt = "Cargando el modelo en tu Bionic… (puede tardar 1-3 minutos la primera vez) · " + segs + " s";
@@ -2590,7 +3015,7 @@ function abrirComoVa(){
    primera petición: en el portátil pequeño, cargar el Gemma 12B
    tarda 1-3 minutos, sin que llegara ni un fragmento. La copia solo
    enseñaba «generando… 0 palabras» (parecía colgada) y, peor, el
-   reloj de silencio de 180 s corría DESDE el inicio de la petición,
+   reloj de silencio de 600 s corría DESDE el inicio de la petición,
    así que la carga podía comerse el margen o provocar el corte y
    sus 3 reintentos, multiplicando la espera.
    ARREGLO: al abrir la página (y al conectar el archivo, al
@@ -2602,7 +3027,7 @@ function abrirComoVa(){
    cargando… / listo / sin conexión» se ve junto a los medidores.
    Si Bionic no responde: una sola línea y ningún reintento en
    bucle; la página sigue usable. Y mientras el modelo carga, el
-   corte de 180 s NO corre: peticionLM va empujando su reloj
+   corte de 600 s NO corre: peticionLM va empujando su reloj
    mientras el estado sea «cargando» y leerRespuestaStreaming mide
    el silencio desde que llegan las cabeceras, no desde que se
    pidió. */
@@ -2668,7 +3093,7 @@ function calentarModelo(motivo){
 }
 /* Espera a que el modelo esté listo antes de la primera petición
    de trabajo, enseñándolo en la línea viva con los segundos. Esta
-   espera queda FUERA del corte de 180 s: las peticiones de capítulo
+   espera queda FUERA del corte de 600 s: las peticiones de capítulo
    ni siquiera han salido todavía. Devuelve true si quedó listo. */
 async function esperarModeloListo(){
   if (modeloEstado === "listo" && modeloCalentadoId === (estado.motor.modelo || "")) return true;
@@ -2683,11 +3108,11 @@ async function esperarModeloListo(){
 
 /* ================= Límites de espera por petición =================
    Ninguna petición a LM Studio espera eternamente:
-   - si en 180 s no llega NI UN fragmento (ni siquiera las cabeceras),
-     se aborta, se anota en el registro («sin respuesta en 180 s:
+   - si en 600 s no llega NI UN fragmento (ni siquiera las cabeceras),
+     se aborta, se anota en el registro («sin respuesta en 600 s:
      reintento 1 de 3») y se reintenta, hasta 3 reintentos;
    - si la respuesta en streaming ya empezó pero se corta y pasan
-     120 s sin datos, se aborta igual y se reintenta igual.
+     300 s sin datos, se aborta igual y se reintenta igual.
    Si los reintentos se agotan, la petición falla con la marca
    «timeoutAgotado» y quien la pidió (la cola, la escritura, la
    revisión) se PAUSA solo con el motivo escrito, nunca se queda
@@ -2697,8 +3122,8 @@ async function esperarModeloListo(){
 function limitesLM(){
   var w = (typeof window !== "undefined" && window.__limitesLM) || {};
   return {
-    sinFragmentoMs: (typeof w.sinFragmentoMs === "number" && w.sinFragmentoMs > 0) ? w.sinFragmentoMs : 180000,
-    corteMs: (typeof w.corteMs === "number" && w.corteMs > 0) ? w.corteMs : 120000,
+    sinFragmentoMs: (typeof w.sinFragmentoMs === "number" && w.sinFragmentoMs > 0) ? w.sinFragmentoMs : 600000,
+    corteMs: (typeof w.corteMs === "number" && w.corteMs > 0) ? w.corteMs : 300000,
     reintentos: (typeof w.reintentos === "number" && w.reintentos >= 0) ? Math.floor(w.reintentos) : 3
   };
 }
@@ -2714,7 +3139,7 @@ function errorTimeoutLM(tipo, segs){
    acumula el texto trozo a trozo y va contando las palabras ya
    recibidas para la línea viva. Si el servidor responde con un JSON
    normal (sin streaming), también lo aprovecha. Vigila los silencios:
-   180 s sin el primer fragmento o 120 s sin datos tras empezar
+   600 s sin el primer fragmento o 300 s sin datos tras empezar
    abortan la lectura con un error de tiempo límite. */
 async function leerRespuestaStreaming(resp, inicioMs){
   var lim = limitesLM();
@@ -2817,7 +3242,7 @@ async function leerRespuestaStreaming(resp, inicioMs){
   return acumulado;
 }
 /* Una petición completa a un modelo, con su límite para las
-   cabeceras: si en 180 s no llega ni la respuesta inicial, el
+   cabeceras: si en 600 s no llega ni la respuesta inicial, el
    AbortController la corta y sale un error de tiempo límite. */
 async function peticionLMReal(base, modelo, mensajes, maxTokens, inicioMs){
   var lim = limitesLM();
@@ -2826,7 +3251,7 @@ async function peticionLMReal(base, modelo, mensajes, maxTokens, inicioMs){
   /* El reloj de silencio para las CABECERAS no cuenta el tiempo de
      CARGA del modelo: mientras el estado sea «cargando» (el
      calentamiento sigue en Bionic), el inicio de la espera se va
-     empujando, así que los 180 s empiezan cuando el modelo ya está
+     empujando, así que los 600 s empiezan cuando el modelo ya está
      cargado y en ello, no mientras se carga. */
   var esperaDesde = Date.now();
   var temporizador = setInterval(function(){
@@ -2908,7 +3333,7 @@ async function chatLM(mensajes, maxTokens, opciones){
      nadie lo ha calentado todavía, se espera AQUÍ, antes de que
      salga la primera petición: esa espera se ve en la línea viva
      («esperando a que el modelo termine de cargar…») y no cuenta
-     para el corte de 180 s. Si ya está listo, esto no espera nada
+     para el corte de 600 s. Si ya está listo, esto no espera nada
      y la primera petición sale al instante. */
   await esperarModeloListo();
   for (var i = 0; i < orden.length; i++){
@@ -2947,7 +3372,7 @@ async function chatLM(mensajes, maxTokens, opciones){
         if (e && e.modeloCargando && !esperoCarga){
           /* El servidor respondió «modelo cargando»: se espera a
              que termine de cargar (línea viva contando, fuera del
-             corte de 180 s) y se reintenta SIN gastar reintentos. */
+             corte de 600 s) y se reintenta SIN gastar reintentos. */
           esperoCarga = true;
           registroAnadir("Bionic está cargando el modelo: sigo esperando a que termine de cargar…");
           registroVivoIniciar("espera-carga");
@@ -3081,7 +3506,7 @@ function aplicarPlegados(){
   }
   var propios = librosTerminadosPropios();
   var tituloTerm = $("titulo-terminados-inicio");
-  if (tituloTerm) tituloTerm.textContent = "★ Libros terminados (" + propios.length + ")";
+  if (tituloTerm) tituloTerm.textContent = "★ Libros terminados (" + (propios.length + (estado.terminadosExportados || []).length) + ")";
   var bloqueTerm = $("bloque-terminados-inicio");
   if (bloqueTerm) bloqueTerm.classList.toggle("oculto", !!ui.terminadosPlegado);
   var btnTerm = $("btn-plegar-terminados");
@@ -3094,7 +3519,8 @@ function dibujarTerminadosInicio(){
   var zona = $("lista-terminados-inicio");
   if (!zona) return;
   var propios = librosTerminadosPropios();
-  $("sin-terminados-inicio").style.display = propios.length ? "none" : "block";
+  var exportados = estado.terminadosExportados || [];
+  $("sin-terminados-inicio").style.display = (propios.length || exportados.length) ? "none" : "block";
   zona.innerHTML = "";
   propios.forEach(function(l){
     var m = metricasLibro(l);
@@ -3114,9 +3540,11 @@ function dibujarTerminadosInicio(){
       dibujarLibro();
       ir("libro");
     });
+    div.appendChild(botonExportarSacar(l, function(){ dibujarInicio(); }));
     div.appendChild(botonEliminarLibro(l, function(){ dibujarInicio(); }));
     zona.appendChild(div);
   });
+  exportados.forEach(function(rec){ zona.appendChild(tarjetaFichaExportada(rec)); });
 }
 
 /* ================= Pantalla de inicio ================= */
@@ -3185,14 +3613,14 @@ $("btn-plegar-terminados").addEventListener("click", function(){
 $("btn-como-va-inicio").addEventListener("click", abrirComoVa);
 $("bp-como-va").addEventListener("click", abrirComoVa);
 $("btn-ir-motor").addEventListener("click", function(){ ir("motor"); });
-$("btn-ir-crear").addEventListener("click", function(){ ir("crear"); });
+$("btn-ir-crear").addEventListener("click", function(){ ir("crear-tipo"); });
 $("btn-ir-honestidad").addEventListener("click", function(){ ir("honestidad"); });
 $("btn-ir-voz").addEventListener("click", function(){ ir("voz"); });
 $("btn-ir-guia").addEventListener("click", function(){ ir("guia"); });
-$("btn-exportar-todo").addEventListener("click", function(){ ir("exportar"); });
+$("btn-exportar-todo").addEventListener("click", function(){ exportarTodoZip(); });
 $("btn-descargar-respaldo").addEventListener("click", function(){ descargarRespaldo(); });
 $("btn-descargar-pagina").addEventListener("click", function(){
-  descargar("maquina-de-escribir-de-iris-casa.html", new Blob([PAGINA_HTML], { type: "text/html;charset=utf-8" }));
+  descargar("maquina-de-escribir-the80s.html", new Blob([PAGINA_HTML], { type: "text/html;charset=utf-8" }));
 });
 
 /* ================= Pantalla del motor ================= */
@@ -3775,9 +4203,30 @@ function dibujarLibro(){
     ? '<img class="portada-mini" src="' + libro.portada + '" alt="Portada del libro" />'
     : '<p class="suave">Sin portada. No pasa nada: el EPUB saldrá sin ella.</p>';
 }
-$("btn-guardar-estado").addEventListener("click", function(){
+$("btn-guardar-estado").addEventListener("click", async function(){
   var libro = libroActual(); if (!libro) return;
-  libro.estadoLibro = $("libro-estado").value;
+  var anterior = libro.estadoLibro || "En curso";
+  var nuevo = $("libro-estado").value;
+  var esTerminado = (nuevo === "Listo para KDP" || nuevo === "Publicado");
+  var eraTerminado = (anterior === "Listo para KDP" || anterior === "Publicado");
+  libro.estadoLibro = nuevo;
+  if (esTerminado && !eraTerminado){
+    guardarEstado();
+    var r = await exportarTerminado(libro);
+    if (r !== "exportado"){
+      /* Sin exportación verificada no hay terminado: el estado
+         vuelve a como estaba y el libro queda intacto. */
+      libro.estadoLibro = anterior;
+      guardarEstado();
+      dibujarLibro();
+      mostrarModal("El libro sigue dentro de la app",
+        "«" + esc(libro.titulo || "Sin título") + "» no ha salido a tu carpeta, así que su estado vuelve a «" + esc(anterior) + "» y el libro queda intacto. Cuando la carpeta esté lista, márcalo otra vez.",
+        [{ texto: "Entendido", clase: "btn-dorado" }]);
+      return;
+    }
+    ir("inicio");
+    return;
+  }
   guardarEstado();
   dibujarLibro();
 });
@@ -5330,10 +5779,7 @@ $("btn-exp-zip").addEventListener("click", function(){
   }
   descargar(nombreArchivo(libro.titulo, "zip"), zipCrear(archivos));
 });
-$("btn-exp-todo-json").addEventListener("click", function(){
-  descargarJson("maquina-iris-casa-todos-los-libros.json", { libros: estado.libros.map(libroAJson) });
-});
-$("btn-exp-todo-zip").addEventListener("click", function(){
+function exportarTodoZip(){
   var usados = {};
   var archivos = estado.libros.map(function(libro){
     var nombre = nombreArchivo(libro.titulo, "json");
@@ -5341,8 +5787,8 @@ $("btn-exp-todo-zip").addEventListener("click", function(){
     usados[nombre] = true;
     return { nombre: nombre, datos: ENC.encode(JSON.stringify({ libros: [libroAJson(libro)] }, null, 2)) };
   });
-  descargar("maquina-iris-casa-todos-los-libros.zip", zipCrear(archivos));
-});
+  descargar("maquina-the80s-todos-los-libros.zip", zipCrear(archivos));
+}
 /* «⬇ Exportar JSON» del inicio: la exportación completa de la
    biblioteca, con el MISMO formato de siempre ({ libros: [...] }
    con libroAJson, el que importa cualquier copia sin pérdida).
@@ -5351,13 +5797,13 @@ $("btn-exp-todo-zip").addEventListener("click", function(){
    Descargas y la app dice el nombre exacto del archivo. No es
    ❄ Hibernar: esto es la copia de los libros, sin punto de trabajo. */
 async function exportarJsonInicio(){
-  var nombre = "maquina-iris-casa-todos-los-libros.json";
+  var nombre = "maquina-the80s-todos-los-libros.json";
   var blob = new Blob([JSON.stringify({ libros: estado.libros.map(libroAJson) }, null, 2)], { type: "application/json;charset=utf-8" });
   if (typeof window.showSaveFilePicker === "function"){
     try {
       var h = await window.showSaveFilePicker({
         suggestedName: nombre,
-        types: [{ description: "Biblioteca de la Máquina de Iris (JSON)", accept: { "application/json": [".json"] } }]
+        types: [{ description: "Biblioteca de la Máquina The 80s (JSON)", accept: { "application/json": [".json"] } }]
       });
       var w = await h.createWritable();
       await w.write(blob);
@@ -5414,7 +5860,7 @@ $("btn-desc-epub").addEventListener("click", function(){
   }
   descargarEpubDeVerdad(libro);
 });
-function descargarEpubDeVerdad(libro){
+function epubBlobDe(libro){
   var idLibro = "urn:uuid:" + libro.id + "-" + Date.now();
   var archivos = [];
   archivos.push({ nombre: "mimetype", datos: ENC.encode("application/epub+zip"), primeroSinExtra: true });
@@ -5457,7 +5903,10 @@ function descargarEpubDeVerdad(libro){
     (tienePortada ? '<meta name="cover" content="portada-img"/>' : "") +
     "</metadata><manifest>" + manifiesto.join("") + "</manifest><spine>" + espina.join("") + "</spine></package>";
   archivos.splice(2, 0, { nombre: "OEBPS/content.opf", datos: ENC.encode(opf) });
-  descargar(nombreArchivo(libro.titulo, "epub"), zipCrear(archivos));
+  return zipCrear(archivos);
+}
+function descargarEpubDeVerdad(libro){
+  descargar(nombreArchivo(libro.titulo, "epub"), epubBlobDe(libro));
 }
 
 /* ================= Importar JSON / ZIP ================= */
@@ -5466,7 +5915,9 @@ $("archivo-importar").addEventListener("change", async function(){
   var file = this.files && this.files[0];
   this.value = "";
   if (!file) return;
-  var zona = $("mensaje-importar");
+  await procesarImportacionArchivo(file, $("mensaje-importar"));
+});
+async function procesarImportacionArchivo(file, zona){
   try {
     var nuevos = [];
     if (/\.zip$/i.test(file.name)){
@@ -5539,7 +5990,7 @@ $("archivo-importar").addEventListener("change", async function(){
   } catch (e) {
     aviso(zona, "mal", "<p>No se ha podido importar: " + esc(e.message) + "</p>");
   }
-});
+}
 
 /* ================= Prompt de carátula + sinopsis con gancho =================
    El pack de libro terminado: prompt de imagen para Gemini y
@@ -5817,6 +6268,9 @@ $("archivo-subir").addEventListener("change", async function(){
   var file = this.files && this.files[0];
   this.value = "";
   if (!file) return;
+  await procesarSubidaArchivo(file);
+});
+async function procesarSubidaArchivo(file){
   var zona = $("mensaje-subir");
   aviso(zona, "info", "<p>Leyendo «" + esc(file.name) + "»…</p>");
   try {
@@ -5825,7 +6279,7 @@ $("archivo-subir").addEventListener("change", async function(){
   } catch (e) {
     aviso(zona, "mal", "<p>No se ha podido leer ese archivo: " + esc(e.message) + "</p>");
   }
-});
+}
 $("btn-pegar-arreglar").addEventListener("click", function(){
   var texto = $("pegar-texto").value;
   if (!texto.trim()){
@@ -5962,7 +6416,7 @@ function dibujarTerminados(){
   var zonaP = $("lista-terminados-propios");
   zonaP.innerHTML = "";
   var propios = estado.libros.filter(function(l){ return l.estadoLibro === "Listo para KDP" || l.estadoLibro === "Publicado"; });
-  $("sin-terminados-propios").style.display = propios.length ? "none" : "block";
+  $("sin-terminados-propios").style.display = (propios.length || (estado.terminadosExportados || []).length) ? "none" : "block";
   propios.forEach(function(l){
     var m = metricasLibro(l);
     var div = document.createElement("div");
@@ -5998,12 +6452,14 @@ function dibujarTerminados(){
     bA.textContent = "Abrir el libro";
     bA.addEventListener("click", function(){ window.__libroId = l.id; dibujarLibro(); ir("libro"); });
     fila.appendChild(bA);
+    fila.appendChild(botonExportarSacar(l, function(){ dibujarTerminados(); dibujarInicio(); }));
     div.appendChild(fila);
     bloquePackCaratula(div, { titulo: l.titulo || "Sin título", genero: (l.generos || []).concat(l.subgeneros || []).join(", "), tono: l.tonoSexual || "", escena: extracto(l.idea, 500) },
       l.coverPrompt || promptDeLibro(l), l.sinopsis || sinopsisDeLibro(l));
     div.appendChild(botonEliminarLibro(l, function(){ dibujarTerminados(); dibujarInicio(); }));
     zonaP.appendChild(div);
   });
+  (estado.terminadosExportados || []).forEach(function(rec){ zonaP.appendChild(tarjetaFichaExportada(rec)); });
 }
 $("btn-ir-terminados").addEventListener("click", function(){ dibujarTerminados(); ir("terminados"); });
 
@@ -6548,6 +7004,10 @@ function dibujarSagasInicio(){
   if (!zona) return;
   zona.innerHTML = "";
   var sagas = estado.sagas || [];
+  /* Una saga, una tarjeta: si el mismo id viniera dos veces en los
+     datos, al pintar sale una sola vez. Los datos no se tocan. */
+  var idsVistosSaga = {};
+  sagas = sagas.filter(function(sg){ if (!sg || idsVistosSaga[sg.id]) return false; idsVistosSaga[sg.id] = true; return true; });
   $("sin-sagas").style.display = sagas.length ? "none" : "block";
   sagas.forEach(function(saga){
     var p = progresoSaga(saga);
@@ -6588,7 +7048,6 @@ $("btn-ir-saga-desde-libro").addEventListener("click", function(){
 });
 
 /* ---------- Crear saga: la plantilla ---------- */
-$("btn-ir-saga").addEventListener("click", function(){ actualizarOrigenesSaga(); ir("saga-crear"); });
 function dibujarSubgenerosSaga(){
   var marcados = checksMarcados("saga-checks-genero");
   var previas = checksMarcados("saga-checks-subgenero");
@@ -7586,8 +8045,8 @@ async function ejecutarCola(){
 
 /* ================= Hibernar y retomar ================= */
 function descargarRespaldo(){
-  var respaldo = { tipo: "respaldo-hibernacion-maquina-iris-casa", version: 1, fecha: new Date().toISOString(), estado: estado };
-  descargar("maquina-iris-casa-respaldo-" + new Date().toISOString().slice(0, 10) + ".json",
+  var respaldo = { tipo: "respaldo-hibernacion-maquina-the80s", version: 1, fecha: new Date().toISOString(), estado: estado };
+  descargar("maquina-the80s-respaldo-" + new Date().toISOString().slice(0, 10) + ".json",
     new Blob([JSON.stringify(respaldo, null, 2)], { type: "application/json;charset=utf-8" }));
 }
 function hibernar(pantalla){
@@ -7793,7 +8252,7 @@ $("archivo-respaldo").addEventListener("change", async function(){
   var zona = $("mensaje-hibernar");
   try {
     var datos = JSON.parse(await file.text());
-    var nuevo = datos && datos.tipo === "respaldo-hibernacion-maquina-iris-casa" ? datos.estado : datos;
+    var nuevo = datos && esTipoRespaldo(datos.tipo) ? datos.estado : datos;
     if (!nuevo || !Array.isArray(nuevo.libros)) throw new Error("no es un respaldo de esta Máquina");
     estado = nuevo;
     if (!Array.isArray(estado.plantillas)) estado.plantillas = [];
@@ -7938,6 +8397,67 @@ function comprobarReanudacionAutomatica(){
   limpiarTrabajoEnMarcha();
 }
 
+/* ================= Enlaces de la unificación The 80s ================= */
+$("btn-elegir-carpeta").addEventListener("click", async function(){
+  var ok = await elegirCarpetaMadre();
+  if (ok) aviso($("mensaje-carpeta"), "ok", "<p>Carpeta guardada: «" + esc(estado.carpetaMadreNombre) + "». Dentro están «Libros terminados» y «Copias de seguridad».</p>");
+});
+$("btn-importar-carpeta").addEventListener("click", async function(){
+  var zona = $("lista-importar-carpeta");
+  var msg = $("mensaje-importar");
+  if (!carpetaSoportada){
+    aviso(msg, "info", "<p>Este navegador no deja leer tu carpeta (esa función es de Chrome): usa el botón normal de importar y elige el archivo, como siempre.</p>");
+    return;
+  }
+  var listaOk = await asegurarCarpetaLista();
+  if (!listaOk){
+    aviso(msg, "info", "<p>Sin la Carpeta de la Máquina no puedo listar nada: elígela con el botón «📁 Elegir carpeta» del inicio o en «Carpeta de la Máquina», aquí en Más opciones.</p>");
+    return;
+  }
+  zona.innerHTML = "";
+  var encontrados = 0;
+  try {
+    for await (var entrada of carpetaHandle.values()){
+      if (entrada.kind !== "file") continue;
+      if (!/\.(json|zip|epub|txt|md)$/i.test(entrada.name)) continue;
+      encontrados++;
+      var b = document.createElement("button");
+      b.textContent = "📄 " + entrada.name;
+      (function(ent){
+        b.addEventListener("click", async function(){
+          var f = await ent.getFile();
+          if (/\.(epub|txt|md)$/i.test(f.name)){ ir("subir"); await procesarSubidaArchivo(f); }
+          else await procesarImportacionArchivo(f, $("mensaje-importar"));
+        });
+      })(entrada);
+      zona.appendChild(b);
+    }
+  } catch (e) {}
+  if (!encontrados) aviso(msg, "info", "<p>En tu carpeta «" + esc(estado.carpetaMadreNombre || "") + "» no hay archivos importables (.json, .zip, .epub, .txt, .md) a la vista. Copia ahí el archivo y vuelve a tocar el botón.</p>");
+});
+function abrirSagaCrear(tipo){
+  actualizarOrigenesSaga();
+  var r = document.querySelector('input[name="saga-tipo"][value="' + tipo + '"]');
+  if (r) r.checked = true;
+  $("zona-saga-origen").classList.toggle("oculto", tipo !== "continuacion");
+  ir("saga-crear");
+}
+$("btn-crear-suelto").addEventListener("click", function(){ ir("crear"); });
+$("btn-crear-saga-nueva").addEventListener("click", function(){ abrirSagaCrear("nueva"); });
+$("btn-crear-continuacion").addEventListener("click", function(){ abrirSagaCrear("continuacion"); });
+$("btn-exp-sacar-ficha").addEventListener("click", async function(){
+  var libro = libroActual(); if (!libro) return;
+  if (libro.estadoLibro !== "Listo para KDP" && libro.estadoLibro !== "Publicado"){
+    mostrarModal("Primero márcalo como terminado",
+      "«" + esc(libro.titulo || "Sin título") + "» aún está «" + esc(libro.estadoLibro || "En curso") + "»: elige «Listo para KDP» o «Publicado» en el estado de arriba y toca «Guardar estado»; la propia marcación ya lo exporta y lo saca.",
+      [{ texto: "Entendido", clase: "btn-dorado" }]);
+    return;
+  }
+  var r = await exportarTerminado(libro);
+  if (r === "exportado") ir("inicio");
+  else dibujarLibro();
+});
+
 /* ================= Arranque =================
    Primero se lee el estado (del archivo de trabajo si su permiso
    sigue vivo; si no, de la copia de emergencia, migrando el guardado
@@ -7948,7 +8468,7 @@ function comprobarReanudacionAutomatica(){
     dibujarModelos();
     if (estado.motor.modelo) $("campo-modelo").value = estado.motor.modelo;
     if (estado.ultimoGuardado) pintarGuardado(archivoHandle && archivoPermiso === "granted");
-    else if (archivoHandle && archivoPermiso === "granted") $("guardado-info").textContent = "📁 Archivo de trabajo: " + (archivoHandle.name || "maquina-casa.json");
+    else if (archivoHandle && archivoPermiso === "granted") $("guardado-info").textContent = "📁 Archivo de trabajo: " + (archivoHandle.name || "maquina-the80s.json");
     else $("guardado-info").textContent = "Sin archivo conectado: estoy guardando solo en el navegador";
     $("voz-texto").textContent = VOZ_IRIS;
     $("voz-david-texto").textContent = VOZ_DAVID;
@@ -7960,6 +8480,12 @@ function comprobarReanudacionAutomatica(){
     dibujarInicio();
     dibujarRetomar();
     dibujarArchivo();
+    if (window.__migracionOrigen){
+      registroAnadir("Migración automática a The 80s: he traído tu biblioteca de " + window.__migracionOrigen + " a las claves nuevas (maquina-iris-the80s), sin borrar lo de la copia anterior, que queda como respaldo.");
+      window.__migracionOrigen = "";
+      guardarEstado();
+    }
+    cargarCarpetaInicial();
     ir("inicio");
     pintarEstadoModelo();
     /* Calentamiento al abrir: una sola petición diminuta para que
