@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="maquina-version" content="v26-2026-12-25-the80s" />
+    <meta name="maquina-version" content="v27-2026-12-25-the80s" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>Máquina de escribir The 80s</title>
@@ -428,7 +428,7 @@
       <!-- ============ PANTALLA: INICIO / MIS LIBROS ============ -->
       <section id="scr-inicio">
         <h1>Máquina de escribir The 80s</h1>
-        <p class="suave pequeno" id="version-visible">Máquina de escribir The 80s · Versión v26-2026-12-25-the80s · solo código · una sola versión para los dos ordenadores · con prompts por género · con la Voz de Iris y David · consejos del profesor aplicados en cada encargo (no se leen: se usan como prompt) · los terminados salen a tu carpeta · canon compacto = menos tokens</p>
+        <p class="suave pequeno" id="version-visible">Máquina de escribir The 80s · Versión v27-2026-12-25-the80s · solo código · una sola versión para los dos ordenadores · con prompts por género · con la Voz de Iris y David · consejos del profesor aplicados en cada encargo (no se leen: se usan como prompt) · los terminados salen a tu carpeta · canon compacto = menos tokens</p>
         <p class="suave">Copia suelta para GitHub Pages. Escribe y revisa con tu LM Studio, desde tu navegador, a 0 tokens.</p>
 
         <div class="estado-motor">
@@ -492,11 +492,7 @@
         <div id="mensaje-exportar-inicio"></div>
 
 
-        <details>
-          <summary style="min-height:52px;padding:12px 0;font-size:19px;font-weight:700;cursor:pointer">Más opciones</summary>
-          <h3>Mis sagas</h3>
-          <div id="lista-sagas"></div>
-          <p class="suave pequeno" id="sin-sagas">Todavía no hay sagas: crea la primera con el botón «➕ Crear» del inicio, eligiendo «Trilogía o saga nueva» o «Continuación de un libro mío».</p>
+
           <div class="hueco"></div>
           <button class="btn-dorado" id="btn-ir-subir" style="min-height:60px;font-size:18px">Subir libro y arreglar: Lector 0 + anti IA</button>
           <p class="ayuda">Eliges tu libro (EPUB, TXT o MD, o pegas el texto) y lo arregla capítulo a capítulo. Tu original no se toca.</p>
@@ -536,7 +532,6 @@
           <p class="ayuda">El espíritu y el alma de la casa al escribir: los dos bloques de estilo fijos —la Voz de Iris y la Voz de David— que viajan juntos dentro de todos los encargos de escritura y de revisión que se le hacen a tu LM Studio. Ahí dentro están enteros, tal cual se envían.</p>
           <div class="hueco"></div>
           <p class="ayuda">Los libros se guardan en tu archivo de trabajo, en tu disco, con guardado automático tras cada cambio; en este navegador queda solo una copia de emergencia. Si cambias de aparato, lleva contigo el archivo de trabajo y elígelo al abrir la copia, o usa «❄ Hibernar» o exporta en JSON o ZIP.</p>
-        </details>
       </section>
 
       <!-- ============ PANTALLA: MOTOR LM STUDIO ============ -->
@@ -1823,7 +1818,7 @@ function dibujarCarpeta(){
     return;
   }
   if (carpetaSaltada){
-    zona.innerHTML = '<p class="ayuda">📁 Sin carpeta de la Máquina elegida todavía: te la pedirá al terminar un libro, o elígela en «Más opciones → Carpeta de la Máquina».</p>';
+    zona.innerHTML = '<p class="ayuda">📁 Sin carpeta de la Máquina elegida todavía: te la pedirá al terminar un libro, o elígela en «Carpeta de la Máquina» del inicio.</p>';
     return;
   }
   zona.innerHTML = '<div class="aviso aviso-info" style="border:2px solid var(--dorado)"><p style="font-size:20px;margin-top:0"><b>🏠 Elige dónde vive la Máquina</b></p><p>Elige una carpeta de tu disco: ahí irán los <b>libros terminados</b> y las <b>copias de seguridad</b> automáticas, y desde ahí podrás <b>importar</b>. Dentro, la Máquina crea sola dos subcarpetas: «Libros terminados» y «Copias de seguridad».</p><div class="hueco"></div><button class="btn-dorado" id="btn-carpeta-elegir" style="min-height:60px;font-size:19px">📁 Elegir carpeta</button><div class="hueco"></div><button id="btn-carpeta-ahora-no">Ahora no</button></div>';
@@ -2870,7 +2865,7 @@ function dibujarArchivo(){
   if (archivoHandle && archivoPermiso === "granted"){
     /* Conectado: la línea fija de arriba («📁 Archivo de trabajo:
        nombre · Guardado HH:MM») ya lo dice todo; sin panel extra.
-       Cambiar de archivo vive en «Más opciones». */
+       Cambiar de archivo vive en el inicio. */
     zona.innerHTML = "";
     return;
   }
@@ -5009,7 +5004,7 @@ function fichaLibro(libro){
    profesional y revisión final) que esta copia le hace a su motor,
    siempre acompañada por la Voz de David (constante VOZ_DAVID, justo
    debajo de esta). Es visible en la app, tal cual se envía, en
-   «Más opciones → Voz de Iris y David». Las voces acompañan: el
+   «Voz de Iris y David» del inicio. Las voces acompañan: el
    género, el tono elegido y el canon de cada libro mandan, y los
    propios bloques lo dicen. */
 var VOZ_IRIS = "VOZ DE IRIS (el espíritu y el alma de esta casa al escribir y al revisar; acompaña siempre, sin pisar nada):\n" +
@@ -5031,7 +5026,7 @@ var VOZ_IRIS = "VOZ DE IRIS (el espíritu y el alma de esta casa al escribir y a
    cada libro mandan, y el propio bloque lo dice. La broma picante
    queda atada al tono sexual elegido para el libro y a las reglas
    de adultos con consentimiento claro de esta copia. Es visible en
-   la app, tal cual se envía, en «Más opciones → Voz de Iris y David». */
+   la app, tal cual se envía, en «Voz de Iris y David» del inicio. */
 var VOZ_DAVID = "VOZ DE DAVID (la otra mitad de la firma; acompaña a la Voz de Iris en cada encargo):\n" +
   "- Humor negro sin pedir perdón: la muerte, la vejez y el desastre se miran de frente y se les saca la frase que pincha; si la escena es grave, el humor la hace más grave, no la disuelve.\n" +
   "- Broma picante: el doble sentido y la insinuación forman parte del juego entre adultos, siempre dentro del tono sexual elegido para el libro y con consentimiento claro; sin tono que lo pida, la picardía se queda en guiño.\n" +
@@ -9110,7 +9105,7 @@ function hibernar(pantalla){
     (libro ? "libro «" + esc(estado.hibernacion.libroTitulo) + "», fase «" + esc(fase) + "»" + (cola.length ? ", con " + cola.length + " capítulo(s) en la cola de revisión" : "") : (sagaH ? "la saga «" + esc(sagaH.nombre || "") + "», en su medidor y su lista de libros" : "la pantalla de inicio")) +
     (estado.hibernacion.sagaId ? "<br>La saga «" + esc(estado.hibernacion.sagaNombre) + "»" + (estado.hibernacion.sagaParte ? " (este trabajo es su libro " + estado.hibernacion.sagaParte + ")" : "") + " viaja entera en el respaldo —biblia, escaleta, libros y medidor— y se retoma en el mismo punto." : "") +
     (estado.hibernacion.colaLibros ? "<br>La cola de «Continuar todo lo pendiente» (" + estado.hibernacion.colaLibros + " libro(s), con su ritmo de escritura) también queda congelada en su punto: al retomar seguirá por el mismo libro y el mismo capítulo, sin rehacer ningún capítulo que ya tenga texto." : "") +
-    ".<br><br>Se ha descargado el respaldo completo (JSON) con todos los libros, las sagas, la cola y el estado: guárdalo en tu disco duro (es el mismo archivo que puedes subir a mano al Drive de Iris como segunda copia). También queda guardado en tu archivo de trabajo y en la copia de emergencia de este navegador.<br><br>Al volver: abre esta página en este mismo navegador y toca «Retomar», o carga el archivo de respaldo desde «Más opciones → Cargar respaldo de hibernación». La copia seguirá desde ese mismo punto, sin perder ni rehacer nada.",
+    ".<br><br>Se ha descargado el respaldo completo (JSON) con todos los libros, las sagas, la cola y el estado: guárdalo en tu disco duro (es el mismo archivo que puedes subir a mano al Drive de Iris como segunda copia). También queda guardado en tu archivo de trabajo y en la copia de emergencia de este navegador.<br><br>Al volver: abre esta página en este mismo navegador y toca «Retomar», o carga el archivo de respaldo desde «Cargar respaldo de hibernación» del inicio. La copia seguirá desde ese mismo punto, sin perder ni rehacer nada.",
     [{ texto: "Entendido", clase: "btn-dorado" }]);
   dibujarRetomar();
 }
@@ -9429,7 +9424,7 @@ $("btn-importar-carpeta").addEventListener("click", async function(){
   }
   var listaOk = await asegurarCarpetaLista();
   if (!listaOk){
-    aviso(msg, "info", "<p>Sin la Carpeta de la Máquina no puedo listar nada: elígela con el botón «📁 Elegir carpeta» del inicio o en «Carpeta de la Máquina», aquí en Más opciones.</p>");
+    aviso(msg, "info", "<p>Sin la Carpeta de la Máquina no puedo listar nada: elígela con el botón «📁 Elegir carpeta» del inicio o en «Carpeta de la Máquina», aquí en el inicio.</p>");
     return;
   }
   zona.innerHTML = "";

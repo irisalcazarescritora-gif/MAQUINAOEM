@@ -1,40 +1,25 @@
-MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v26 (v26-2026-12-25-the80s)
+MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v27 (v27-2026-12-25-the80s)
 La misma Máquina The 80s de siempre, una sola versión para los dos
 ordenadores. Sustituye el index donde tengas servida la The 80s.
 Claves de guardado intactas (maquina-iris-the80s): no pierdes nada.
 Señal de que la nueva vive: bajo el título se lee
-«Versión v26-2026-12-25-the80s».
+«Versión v27-2026-12-25-the80s».
 
-NOVEDAD 1: CONTEXTO RÁPIDO
-El modelo no guarda nada entre llamadas (eso no existe en ningún
-motor), así que la app compensa como puede:
-- En el encargo de capítulo, lo que NO cambia entre capítulos de
-  un libro (la ficha, el género, los consejos del profesor) va
-  ahora ANTES que lo que cambia (el canon de ese capítulo y el
-  resumen anterior), para que LM Studio reutilice esa lectura de
-  una llamada a la siguiente en vez de releerla entera.
-- El Corrector ya no recibe la biblia entera: recibe el canon
-  compacto, que es lo que necesita para no contradecirla.
-- La revisión ya iba bien ordenada y la guía al escribir ya era
-  la corta; ahí no había nada que recortar sin perder calidad.
+NOVEDAD: EL INICIO, SIN CAJONES
+- Fuera el bloque «Mis sagas» del inicio: esas tarjetas ya no
+  salen. Las sagas quedan como dato, los libros de una saga salen
+  por su título en «Mis libros en curso» y «Libros terminados»,
+  y dentro de cada libro de saga sigue su botón «Ir a la saga».
+- Fuera la pestaña «Más opciones»: todo lo que vivía dentro
+  queda ahora visible y seguido en el inicio, en el mismo orden
+  de tus capturas: Subir libro y arreglar, Importar mi copia,
+  Importar desde mi carpeta, Cambiar el archivo de trabajo,
+  Carpeta de la Máquina, Pegar de otra Máquina, Exportar todo en
+  ZIP, Cargar respaldo de hibernación, Descargar respaldo
+  completo, Descargar esta página y Voz de Iris y David.
+- El plegable «Más opciones de la cola», el de la pantalla de la
+  cola, se queda: ese no era el de las capturas.
 
-NOVEDAD 2: ESCRITURA EN TANDAS (ajustable por libro)
-En la pantalla «Capítulos», nuevo selector «Tandas por capítulo»:
-1, 2, 3 o 4 tandas; el 2 viene marcado de casa.
-- Cada capítulo se escribe en piezas cortas (con 2 tandas, de
-  unas 1.300 palabras si el objetivo es 2.600) y cada pieza se
-  guarda en cuanto llega.
-- Si paras a mitad, el capítulo queda «a mitad (en tandas)» en el
-  resumen de la pantalla, y la próxima vez que escribas se sigue
-  por la tanda que falte, sin reescribir lo ya hecho.
-- El capítulo terminado es el mismo de siempre: entero, con su
-  título, y la revisión lo trata como un solo capítulo.
-- Con 1 tanda todo funciona como antes de esta versión.
-
-Lo honesto: las tandas no reducen las palabras totales que el
-modelo escribe; reducen los cortes, las repeticiones largas y lo
-que se pierde cuando una generación larga se tuerce. Y el
-contexto rápido recorta la lectura repetida, no la escritura.
-
-Esta v26 incluye todo lo de la v25 (el botón único de revisión
-con el informe dentro y sus arreglos).
+Esta v27 incluye todo lo de la v26 (contexto rápido y escritura
+en tandas ajustables) y lo de la v25 (el botón único de revisión
+con el informe dentro).
