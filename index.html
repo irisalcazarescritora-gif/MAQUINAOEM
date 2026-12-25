@@ -78,8 +78,11 @@
       .fila .estrecho{ flex:0 1 auto; }
       .hueco{ height:14px; }
       .vivo-preview{ white-space:pre-wrap; font-size:15px; line-height:1.5; max-height:200px; overflow:auto; border:1px solid var(--borde); border-radius:8px; padding:8px 10px; margin:6px 0; background:var(--fondo2); }
-      .grupo-hibernar{ display:flex; flex-direction:column; gap:10px; margin:14px 0; }
+      .grupo-hibernar{ display:flex; flex-direction:column; gap:10px; margin:14px 0; background:var(--panel); border:1px solid var(--borde); border-radius:var(--radio); padding:16px; }
       .grupo-hibernar > button{ width:100%; }
+      .grupo-hibernar .ayuda{ margin:0; }
+      .grupo-hibernar #mensaje-hibernar:empty{ display:none; }
+      .grupo-hibernar #zona-retomar:empty{ display:none; }
       .grupo-hibernar #zona-retomar > .aviso{ margin:0; }
 
       /* Paneles y tarjetas */
@@ -334,6 +337,13 @@
 
       /* Pack KDP: campos de la ficha, uno a uno con su Copiar */
       .kdp-campo{ border-top:1px solid var(--borde); padding:12px 0 4px; }
+      .nombre-terminado-inicio{ font-size:19px; margin:8px 0; }
+      .pub-bloque{ border-top:1px solid var(--borde); padding:12px 0 4px; margin-top:12px; }
+      .pub-bloque h4{ margin:0 0 6px; }
+      .pub-bloque textarea{ width:100%; box-sizing:border-box; }
+      .pub-bloque input[type="number"]{ width:110px; }
+      .pub-bloque select{ max-width:100%; }
+      .pub-hoja{ white-space:pre-wrap; font-size:14px; background:var(--panel); border:1px solid var(--borde); border-radius:8px; padding:10px; }
       .kdp-campo p{ margin:4px 0 6px; }
 
       /* Botón Eliminar grande y visible en cada ficha */
@@ -416,7 +426,6 @@
       <section id="scr-inicio">
         <h1>Máquina de escribir The 80s</h1>
         <p class="suave pequeno" id="version-visible">Máquina de escribir The 80s · Versión v23-2026-12-25-the80s · solo código · una sola versión para los dos ordenadores · con prompts por género · con la Voz de Iris y David · consejos del profesor aplicados en cada encargo (no se leen: se usan como prompt) · los terminados salen a tu carpeta · canon compacto = menos tokens</p>
-        <div style="background:#0d2d5a;border:1px solid var(--dorado,#4b9be0);border-radius:10px;padding:10px 14px;margin:10px 0;font-size:16px"><strong>🖥️ Una sola Máquina para los dos ordenadores.</strong><br>La misma página en el grande y en el pequeño: los datos viven en cada ordenador, en su archivo de trabajo y en su carpeta, y no se pisan. Al estrenarla en un ordenador, trae sola lo guardado por la copia anterior de ese ordenador, sin borrarlo.</div>
         <p class="suave">Copia suelta para GitHub Pages. Escribe y revisa con tu LM Studio, desde tu navegador, a 0 tokens.</p>
 
         <div class="estado-motor">
@@ -431,12 +440,12 @@
         <div class="regla-carro" aria-hidden="true"></div>
         <p id="guardado-info" style="font-size:16px;font-weight:600;margin:10px 0">Cargando tu biblioteca…</p>
         <div id="zona-carpeta"></div>
-                <div id="grupo-hibernar" class="grupo-hibernar">
-        <button id="btn-hibernar-inicio" style="min-height:64px;font-size:19px">❄ Hibernar</button>
-        <p class="ayuda">Congela el trabajo en el punto exacto (libro, capítulo y cola) para retomarlo aquí tal cual al volver. Para una copia de los libros sin el punto de trabajo, usa «⬇ Exportar JSON».</p>
-        <input type="file" id="archivo-respaldo" accept=".json,application/json" class="oculto" />
-        <div id="mensaje-hibernar"></div>
-        <div id="zona-retomar"></div>
+        <div id="grupo-hibernar" class="grupo-hibernar">
+          <button id="btn-hibernar-inicio" style="min-height:64px;font-size:19px">❄ Hibernar</button>
+          <p class="ayuda">Congela el trabajo en el punto exacto (libro, capítulo y cola) para retomarlo aquí tal cual al volver. Para una copia de los libros sin el punto de trabajo, usa «⬇ Exportar JSON».</p>
+          <input type="file" id="archivo-respaldo" accept=".json,application/json" class="oculto" />
+          <div id="mensaje-hibernar"></div>
+          <div id="zona-retomar"></div>
         </div>
         <div id="zona-cola"></div>
         <div id="zona-archivo"></div>
@@ -469,10 +478,9 @@
         </div>
         <div id="bloque-terminados-inicio">
           <div id="lista-terminados-inicio"></div>
-          <p class="suave pequeno" id="sin-terminados-inicio">Ningún libro terminado todavía: en la ficha de un libro, en «8 · Versión final», márcalo «Listo para KDP» o «Publicado» y saldrá solo a la carpeta «Libros terminados» de tu Carpeta de la Máquina; aquí quedará solo su ficha.</p>
+          <p class="suave pequeno" id="sin-terminados-inicio">Ningún libro terminado todavía.</p>
           <div class="hueco"></div>
           <button class="btn-dorado" id="btn-ir-terminados" style="min-height:64px;font-size:19px">★ Ver los libros terminados</button>
-          <p class="ayuda">Abre la pantalla de terminados: las fichas de los libros que ya salieron a tu carpeta y los que aún están dentro de la app.</p>
         </div>
 
         <div class="hueco"></div>
@@ -1022,7 +1030,7 @@
             </select>
             <button class="btn-pequeno estrecho" id="btn-guardar-estado">Guardar estado</button>
           </div>
-          <p class="ayuda">Al marcarlo «Listo para KDP» o «Publicado» y tocar «Guardar estado», el libro se exporta a tu carpeta «Libros terminados» (EPUB, portada si la hay, ficha y pack KDP si está generado), se verifica en el disco y sale de la app: aquí queda solo su ficha, para que la app no engorde. Si la exportación falla o la cancelas, el libro se queda dentro, intacto. Si en la plantilla dejaste marcada una traducción al terminar, este es el momento: usa el panel «Traducir novela» de arriba.</p>
+          <p class="ayuda">Al marcarlo «Listo para KDP» o «Publicado» y tocar «Guardar estado», el libro se exporta a tu carpeta «Libros terminados» (EPUB, portada si la hay, ficha, índice y prompt de carátula si ya está generado), se verifica en el disco y sale de la app: aquí queda solo su ficha, para que la app no engorde. Si la exportación falla o la cancelas, el libro se queda dentro, intacto. Si en la plantilla dejaste marcada una traducción al terminar, este es el momento: usa el panel «Traducir novela» de arriba.</p>
           <button id="btn-exp-sacar-ficha" style="min-height:56px">📁 Exportar a mi carpeta y sacarlo de la app</button>
           <p class="ayuda">Para un libro ya marcado como terminado que siga dentro de la app: lo exporta a la carpeta, lo verifica y lo saca, dejando solo la ficha.</p>
           <div class="fila">
@@ -1151,7 +1159,7 @@
       <section id="scr-terminados" class="oculto">
         <button class="btn-fantasma btn-pequeno volver" data-volver="inicio">← Volver</button>
         <h2>★ Libros terminados</h2>
-        <p class="suave">Las versiones finales viven fuera de la app, en la carpeta «Libros terminados» de tu Carpeta de la Máquina: aquí quedan sus fichas. Los libros terminados que aún estén dentro de la app traen su botón «Exportar y sacar de la app».</p>
+        <p class="suave">Los libros terminados viven fuera de la app, en la carpeta «Libros terminados» de tu Carpeta de la Máquina. Aquí queda el taller de publicación de cada uno: su prompt de carátula, su sinopsis y presentación, y su pack para subirlo a Amazon en Kindle, tapa blanda y tapa dura. Los libros terminados que aún estén dentro de la app traen su botón «Exportar y sacar de la app».</p>
         <p class="ayuda" id="carpeta-terminados-info"></p>
         <div id="lista-terminados"></div>
         <h3>Tus libros dados por terminados en esta copia</h3>
@@ -1849,6 +1857,41 @@ async function copiaSeguridadEnCarpeta(forzar){
    verificada en el disco. SOLO entonces el libro sale del guardado
    y en «Libros terminados» queda una ficha ligera. Si algo falla o
    David cancela, el libro queda intacto y el motivo va al registro. */
+function textoIndiceLibro(libro){
+  /* El índice del libro como archivo propio (indice.md): la lista
+     numerada de capítulos tal como va en el libro. */
+  var lineas = ["# Índice", "", "«" + (libro.titulo || "Sin título") + "»", "de " + FIRMA_CARATULA, ""];
+  (libro.capitulos || []).forEach(function(c, i){
+    lineas.push((i + 1) + ". " + (c.titulo || ("Capítulo " + (i + 1))));
+  });
+  return lineas.join("\n") + "\n";
+}
+function datosPubDeLibro(libro){
+  /* Foto ligera del libro para el taller de publicación de la
+     pantalla de terminados: con esto (idea, canon compacto,
+     personajes y títulos de capítulo) la ficha exportada puede
+     generar su prompt de carátula, su sinopsis y su pack de Amazon
+     sin que el libro entero siga dentro de la app. */
+  var total = (libro.capitulos || []).reduce(function(s, c){ return s + palabras(c.texto); }, 0);
+  var canon = "";
+  try { canon = construirCanonCompactoV18(libro) || ""; } catch (e) { canon = ""; }
+  if (!canon) canon = extracto(libro.biblia, 4000);
+  return {
+    generos: (libro.generos || []).slice(),
+    subgeneros: (libro.subgeneros || []).slice(),
+    tematicas: (libro.tematicas || []).slice(),
+    tonos: (libro.tonos || []).slice(),
+    tonoSexual: libro.tonoSexual || "",
+    idea: libro.idea || "",
+    personajes: extracto(libro.personajes, 2500),
+    canon: canon,
+    titulosCapitulos: (libro.capitulos || []).map(function(c, i){ return c.titulo || ("Capítulo " + (i + 1)); }),
+    palabras: total,
+    numCapitulos: (libro.capitulos || []).length,
+    sinopsisPrevia: libro.sinopsis || "",
+    descripcionPrevia: (libro.packKdp && libro.packKdp.descripcion) || ""
+  };
+}
 function fichaDeTerminado(libro){
   var m = metricasLibro(libro);
   var total = (libro.capitulos || []).reduce(function(s2, c){ return s2 + palabras(c.texto); }, 0);
@@ -1865,7 +1908,7 @@ function fichaDeTerminado(libro){
     libro: libroAJson(libro)
   };
 }
-function sacarLibroDeLaApp(libro, carpetaTxt, archivos){
+function sacarLibroDeLaApp(libro, carpetaTxt, archivos, slug){
   var m = metricasLibro(libro);
   estado.libros = estado.libros.filter(function(l){ return l.id !== libro.id; });
   if (!Array.isArray(estado.terminadosExportados)) estado.terminadosExportados = [];
@@ -1876,7 +1919,20 @@ function sacarLibroDeLaApp(libro, carpetaTxt, archivos){
     nota: m.notaMedia,
     fecha: new Date().toLocaleString("es-ES"),
     carpeta: carpetaTxt,
-    archivos: archivos
+    archivos: archivos,
+    slug: slug || "",
+    datos: datosPubDeLibro(libro),
+    pub: {
+      promptCaratula: libro.coverPrompt || "",
+      sinopsis: "",
+      descripcion: (libro.packKdp && libro.packKdp.descripcion) || libro.sinopsis || "",
+      frases: [],
+      textoBase: "",
+      paginas: 0,
+      corte: "15,24x22,86",
+      papel: "blanco",
+      packGeneradoEl: ""
+    }
   });
   guardarAlTerminar("«" + (libro.titulo || "Sin título") + "» terminado y exportado a la carpeta");
 }
@@ -1914,12 +1970,18 @@ async function exportarTerminado(libro){
       }
       if (!await escribirArchivoEn(dir, "ficha.json", blobFicha)) throw new Error("la ficha no se ha podido verificar en el disco");
       archivos.push("ficha.json");
+      if (!await escribirArchivoEn(dir, "indice.md", new Blob([textoIndiceLibro(libro)], { type: "text/markdown;charset=utf-8" }))) throw new Error("el índice no se ha podido verificar en el disco");
+      archivos.push("indice.md");
       if (blobPack){
         if (!await escribirArchivoEn(dir, "pack-kdp.json", blobPack)) throw new Error("el pack KDP no se ha podido verificar en el disco");
         archivos.push("pack-kdp.json");
       }
+      if (libro.coverPrompt && String(libro.coverPrompt).trim()){
+        if (!await escribirArchivoEn(dir, "prompt-caratula.txt", new Blob([String(libro.coverPrompt)], { type: "text/plain;charset=utf-8" }))) throw new Error("el prompt de carátula no se ha podido verificar en el disco");
+        archivos.push("prompt-caratula.txt");
+      }
       var carpetaTxt = "«" + (estado.carpetaMadreNombre || (carpetaHandle && carpetaHandle.name) || "tu carpeta") + "»/Libros terminados/" + slug;
-      sacarLibroDeLaApp(libro, carpetaTxt, archivos);
+      sacarLibroDeLaApp(libro, carpetaTxt, archivos, slug);
       registroAnadir("«" + titulo + "» exportado y verificado en " + carpetaTxt + " (" + archivos.join(", ") + "). El libro ha salido de la app: aquí queda solo su ficha.");
       dibujarInicio();
       dibujarTerminados();
@@ -1939,6 +2001,8 @@ async function exportarTerminado(libro){
      solo sale si David confirma que ha visto las descargas. */
   descargar(nombreArchivo(titulo, "epub"), blobEpub);
   descargar("ficha-" + nombreArchivo(titulo, "json"), blobFicha);
+  descargar("indice-" + nombreArchivo(titulo, "md"), new Blob([textoIndiceLibro(libro)], { type: "text/markdown;charset=utf-8" }));
+  if (libro.coverPrompt && String(libro.coverPrompt).trim()) descargar("prompt-caratula-" + nombreArchivo(titulo, "txt"), new Blob([String(libro.coverPrompt)], { type: "text/plain;charset=utf-8" }));
   if (bytesPortada && bytesPortada.length) descargar("portada-" + nombreArchivo(titulo, "jpg"), new Blob([bytesPortada], { type: "image/jpeg" }));
   if (blobPack) descargar("pack-kdp-" + nombreArchivo(titulo, "json"), blobPack);
   return await new Promise(function(res){
@@ -1964,7 +2028,7 @@ function botonExportarSacar(libro, alTerminar){
   b.textContent = "📁 Exportar y sacar de la app";
   b.addEventListener("click", function(){
     mostrarModal("Exportar y sacar de la app",
-      "«" + esc(libro.titulo || "Sin título") + "» se exportará a tu carpeta «Libros terminados» (EPUB, portada si la hay, ficha y pack KDP si está generado) y, solo si la exportación queda verificada en el disco, saldrá de la app: aquí quedará solo su ficha.<br><br>Si algo falla o lo cancelas, el libro no se toca.",
+      "«" + esc(libro.titulo || "Sin título") + "» se exportará a tu carpeta «Libros terminados» (EPUB, portada si la hay, ficha, índice y prompt de carátula si ya está generado) y, solo si la exportación queda verificada en el disco, saldrá de la app: aquí quedará solo su ficha.<br><br>Si algo falla o lo cancelas, el libro no se toca.",
       [
         { texto: "Cancelar", clase: "" },
         { texto: "Exportar y sacar", clase: "btn-dorado", accion: async function(){
@@ -1975,7 +2039,307 @@ function botonExportarSacar(libro, alTerminar){
   });
   return b;
 }
+/* ================= Taller de publicación del terminado =================
+   La ficha ligera de un libro ya exportado conserva una foto de sus
+   datos (rec.datos: idea, canon compacto, personajes, títulos de
+   capítulo) y su trabajo de publicación (rec.pub). Desde la pantalla
+   «★ Libros terminados» se compone el prompt de la carátula, se
+   genera la sinopsis y la presentación con el motor y se prepara el
+   pack de Amazon (Kindle, tapa blanda y tapa dura) con las medidas
+   reales de KDP. Todo se guarda en la ficha y en la subcarpeta del
+   libro dentro de «Libros terminados». La app NO genera imágenes:
+   compone el prompt y las especificaciones de la carátula completa. */
+function datosDeRec(rec){
+  var d = rec.datos || {};
+  return {
+    generos: d.generos || [], subgeneros: d.subgeneros || [], tematicas: d.tematicas || [],
+    tonos: d.tonos || [], tonoSexual: d.tonoSexual || "",
+    idea: d.idea || "", personajes: d.personajes || "", canon: d.canon || "",
+    titulosCapitulos: d.titulosCapitulos || [], palabras: d.palabras || 0,
+    numCapitulos: d.numCapitulos || 0,
+    sinopsisPrevia: d.sinopsisPrevia || "", descripcionPrevia: d.descripcionPrevia || ""
+  };
+}
+function pubDeRec(rec){
+  if (!rec.pub || typeof rec.pub !== "object") rec.pub = {};
+  var p = rec.pub;
+  if (typeof p.promptCaratula !== "string") p.promptCaratula = "";
+  if (typeof p.sinopsis !== "string") p.sinopsis = "";
+  if (typeof p.descripcion !== "string") p.descripcion = "";
+  if (!Array.isArray(p.frases)) p.frases = [];
+  if (typeof p.textoBase !== "string") p.textoBase = "";
+  if (typeof p.paginas !== "number") p.paginas = 0;
+  if (typeof p.packPaginasUsadas !== "number") p.packPaginasUsadas = 0;
+  if (typeof p.corte !== "string" || !p.corte) p.corte = "15,24x22,86";
+  if (typeof p.papel !== "string" || !p.papel) p.papel = "blanco";
+  if (typeof p.packGeneradoEl !== "string") p.packGeneradoEl = "";
+  if (!("packHojas" in p)) p.packHojas = null;
+  return p;
+}
+function slugDeRec(rec){
+  return rec.slug || nombreArchivo(rec.titulo || "Sin título", "epub").replace(/\.epub$/, "");
+}
+async function dirDeLibroTerminado(rec){
+  var lista = await asegurarCarpetaLista();
+  if (!lista) return null;
+  var dirLibros = await subcarpetaMadre("Libros terminados");
+  return await dirLibros.getDirectoryHandle(slugDeRec(rec), { create: true });
+}
+async function escribirEnLibroTerminado(rec, ruta, texto){
+  /* ruta con subcarpetas separadas por "/": p. ej.
+     "pack-amazon/tapa-blanda/medidas.txt". Devuelve true solo si el
+     archivo quedó escrito y verificado en el disco. */
+  try {
+    var dir = await dirDeLibroTerminado(rec);
+    if (!dir) return false;
+    var partes = ruta.split("/");
+    var nombre = partes.pop();
+    for (var i = 0; i < partes.length; i++) dir = await dir.getDirectoryHandle(partes[i], { create: true });
+    return await escribirArchivoEn(dir, nombre, new Blob([texto], { type: "text/plain;charset=utf-8" }));
+  } catch (e) { return false; }
+}
+function anotarArchivoEnFicha(rec, nombre){
+  if (!Array.isArray(rec.archivos)) rec.archivos = [];
+  if (rec.archivos.indexOf(nombre) < 0) rec.archivos.push(nombre);
+}
+function promptCaratulaTerminado(rec){
+  var d = datosDeRec(rec);
+  var titulo = rec.titulo || "Sin título";
+  var tono = [d.tonoSexual].concat(d.tonos || []).filter(Boolean).join(", ");
+  var L = [];
+  L.push("Crea la CARÁTULA (portada) de esta novela, en vertical, proporción 2:3 (si puedes, 1600 × 2400 px o más), con una composición clara que se lea también en miniatura.");
+  L.push("");
+  L.push("EL LIBRO:");
+  L.push("- Título: «" + titulo + "»");
+  L.push("- Autora: Iris Alcázar");
+  if (d.generos.length) L.push("- Género: " + d.generos.join(", "));
+  if (d.subgeneros.length) L.push("- Subgénero: " + d.subgeneros.join(", "));
+  if (d.tematicas.length) L.push("- Temática: " + d.tematicas.join(", "));
+  if (tono) L.push("- Tono: " + tono);
+  L.push("");
+  L.push("TEXTO EXACTO EN LA IMAGEN, SIN ERRORES DE ORTOGRAFÍA:");
+  L.push("- Arriba, en grande y bien legible, solo el título: «" + titulo + "»");
+  L.push("- Abajo, como firma, exactamente: «" + FIRMA_CARATULA + "»");
+  L.push("- Ningún otro texto: sin subtítulos, sin frases promocionales, sin logos, sin marcas de agua y sin letras sueltas.");
+  if (d.idea){ L.push(""); L.push("LA HISTORIA (para acertar con la escena; no la cuentes entera ni enseñes el final):"); L.push(extracto(d.idea, 600)); }
+  if (d.personajes){ L.push(""); L.push("PERSONAJES QUE PODRÍAN SALIR (fieles a esta descripción):"); L.push(extracto(d.personajes, 500)); }
+  L.push("");
+  L.push("ESENCIA DE LA VOZ DE LA CASA, QUE SE NOTE EN EL AIRE DE LA IMAGEN: ironía fina con una ceja levantada; lo fantástico sentado dentro de lo cotidiano, entre la compra y el café, como si nada; ternura por lo raro y por quien no encaja; humor con filo cuando el género lo pide; nada de grandilocuencia ni de postureo.");
+  L.push("");
+  L.push("LA IMAGEN DEBE LLEVAR:");
+  L.push("- Una sola escena o un símbolo potente que represente el libro de un vistazo, acorde con el género y el tono de arriba.");
+  L.push("- [HUECO PARA DAVID: la escena o el símbolo exacto que quieres, si ya lo tienes pensado: …]");
+  L.push("- Espacio libre arriba para el título y abajo para la firma, con márgenes seguros: nada importante a menos de 9,5 mm del borde.");
+  L.push("");
+  L.push("LA IMAGEN NO DEBE LLEVAR:");
+  L.push("- Ningún texto que no sea el título y la firma.");
+  L.push("- Nada que destripe secretos del canon ni el desenlace del libro.");
+  L.push("- [HUECO PARA DAVID: lo que quieras prohibir en esta portada en concreto: …]");
+  return L.join("\n");
+}
+function repartirSinopsisGenerada(texto){
+  /* El motor responde con tres cabeceras: SINOPSIS:,
+     DESCRIPCIÓN PARA AMAZON: y FRASES DE PRESENTACIÓN:. Si no las
+     trae en orden, todo el texto va a la descripción y quien lee lo
+     reparte a mano: nunca se inventa el reparto. */
+  var t = String(texto || "").trim();
+  var r = { sinopsis: "", descripcion: "", frases: [], completo: false };
+  var iS = t.search(/^\s*(#{1,3}\s*)?SINOPSIS\s*:/im);
+  var iD = t.search(/^\s*(#{1,3}\s*)?DESCRIPCI[ÓO]N(\s+PARA\s+AMAZON)?\s*:/im);
+  var iF = t.search(/^\s*(#{1,3}\s*)?FRASES(\s+DE\s+PRESENTACI[ÓO]N)?\s*:/im);
+  if (iS < 0 || iD < 0 || iF < 0 || !(iS < iD && iD < iF)){
+    r.descripcion = t;
+    return r;
+  }
+  function trozo(desde, hasta){
+    return t.slice(desde, hasta).replace(/^\s*(#{1,3}\s*)?[^:\n]{0,60}:\s*/, "").trim();
+  }
+  r.sinopsis = trozo(iS, iD);
+  r.descripcion = trozo(iD, iF);
+  var bloqueFrases = trozo(iF, t.length);
+  r.frases = bloqueFrases.split(/\n+/).map(function(l){
+    return l.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, "").replace(/^«\s*/, "").replace(/\s*»$/, "").trim();
+  }).filter(function(l){ return l.length > 3; }).slice(0, 3);
+  r.completo = !!(r.sinopsis && r.descripcion);
+  return r;
+}
+async function generarSinopsisTerminado(rec){
+  var d = datosDeRec(rec), p = pubDeRec(rec);
+  var hayBase = !!((d.idea && d.idea.trim()) || (d.canon && d.canon.trim()) || (p.textoBase && p.textoBase.trim()));
+  if (!hayBase){
+    mostrarModal("Falta la ficha de este libro",
+      "«" + esc(rec.titulo || "Sin título") + "» no guarda idea ni canon en su ficha, así que la sinopsis no se puede generar sin inventarse el libro. Pega un texto base fiel (la idea o un resumen del libro) en la caja «Texto base» de su panel y vuelve a tocar «Generar».",
+      [{ texto: "Entendido", clase: "btn-dorado" }]);
+    return false;
+  }
+  var ficha = [
+    "TÍTULO: «" + (rec.titulo || "Sin título") + "»",
+    "AUTORA: Iris Alcázar",
+    d.generos.length ? "GÉNERO: " + d.generos.join(", ") : "",
+    d.subgeneros.length ? "SUBGÉNERO: " + d.subgeneros.join(", ") : "",
+    d.tematicas.length ? "TEMÁTICA: " + d.tematicas.join(", ") : "",
+    d.tonoSexual ? "TONO: " + d.tonoSexual : "",
+    d.idea ? "\nIDEA DEL LIBRO:\n" + d.idea : "",
+    d.personajes ? "\nPERSONAJES:\n" + d.personajes : "",
+    d.canon ? "\nCANON (no puede romperse; y sus secretos no se cuentan):\n" + d.canon : "",
+    d.titulosCapitulos.length ? "\nÍNDICE DEL LIBRO:\n" + d.titulosCapitulos.map(function(t, i){ return (i + 1) + ". " + t; }).join("\n") : "",
+    p.textoBase ? "\nTEXTO BASE PEGADO POR LA AUTORA:\n" + p.textoBase : ""
+  ].filter(Boolean).join("\n");
+  var resp = await chatLM([
+    { role: "system", content: "Eres la editora de la casa: escribes los textos de venta de las novelas de Iris Alcázar. Breve, con gancho y sin destripar jamás el final ni los secretos del canon." },
+    { role: "user", content: ficha + "\n\nTAREA: escribe los textos de presentación de esta novela, en español, respondiendo EXACTAMENTE con estas tres cabeceras y nada más:\n\nSINOPSIS:\n(La sinopsis corta del libro, de 60 a 110 palabras: la que iría en la contraportada. Premisa y gancho, sin el desenlace.)\n\nDESCRIPCIÓN PARA AMAZON:\n(La descripción de la ficha de Amazon, de 130 a 220 palabras: abre con un gancho, presenta a los personajes y el conflicto, promete el tono del libro y cierra invitando a seguir leyendo. Sin spoilers del final.)\n\nFRASES DE PRESENTACIÓN:\n(Tres frases cortas y con filo, una por línea, para presentar el libro en redes y en la contraportada.)\n\n" + VOZ_IRIS + "\n\n" + VOZ_DAVID }
+  ], 1800, { pedir: "la sinopsis y la presentación de «" + (rec.titulo || "Sin título") + "»" });
+  var r = repartirSinopsisGenerada(resp);
+  p.sinopsis = r.sinopsis;
+  p.descripcion = r.descripcion;
+  if (r.frases.length) p.frases = r.frases;
+  guardarEstado();
+  registroAnadir("Sinopsis y presentación generadas para «" + (rec.titulo || "Sin título") + "»" + (r.completo ? "." : " (el motor no separó las tres partes: todo quedó en la descripción, para repartirlo a mano)."));
+  return true;
+}
+function textoSinopsisYPresentacion(rec){
+  var p = pubDeRec(rec);
+  var L = ["SINOPSIS Y PRESENTACIÓN — «" + (rec.titulo || "Sin título") + "»", "de Iris Alcázar", ""];
+  L.push("SINOPSIS (contraportada):", p.sinopsis || "(sin generar todavía)", "");
+  L.push("DESCRIPCIÓN PARA AMAZON:", p.descripcion || "(sin generar todavía)", "");
+  L.push("FRASES DE PRESENTACIÓN:");
+  if (p.frases && p.frases.length) p.frases.forEach(function(f, i){ L.push((i + 1) + ". " + f); });
+  else L.push("(sin generar todavía)");
+  return L.join("\n") + "\n";
+}
+/* ---------- Pack de Amazon: medidas reales de KDP ---------- */
+var CORTES_KDP = [
+  { id: "13,97x21,59", nombre: "13,97 × 21,59 cm (5,5 × 8,5 in)", anchoMm: 139.7, altoMm: 215.9 },
+  { id: "15,24x22,86", nombre: "15,24 × 22,86 cm (6 × 9 in)", anchoMm: 152.4, altoMm: 228.6 },
+  { id: "15,6x23,39", nombre: "15,6 × 23,39 cm (6,14 × 9,21 in)", anchoMm: 156.0, altoMm: 233.9 },
+  { id: "17,78x25,4", nombre: "17,78 × 25,4 cm (7 × 10 in)", anchoMm: 177.8, altoMm: 254.0 },
+  { id: "20,96x27,94", nombre: "20,96 × 27,94 cm (8,25 × 11 in)", anchoMm: 209.6, altoMm: 279.4 }
+];
+function corteKdp(id){
+  for (var i = 0; i < CORTES_KDP.length; i++) if (CORTES_KDP[i].id === id) return CORTES_KDP[i];
+  return CORTES_KDP[1];
+}
+/* Grueso de una página según la calculadora de KDP: papel blanco
+   0,002252 in = 0,0572 mm/página; papel crema 0,0025 in =
+   0,0635 mm/página. */
+var MM_POR_PAGINA_KDP = { blanco: 0.0572, crema: 0.0635 };
+function fmtMm(n){ return (Math.round(n * 10) / 10).toFixed(1).replace(".", ","); }
+function fmtIn(mm){ return (Math.round(mm / 25.4 * 100) / 100).toString().replace(".", ","); }
+function px300(mm){ return Math.round(mm / 25.4 * 300); }
+function medidasPackAmazon(cfg){
+  /* cfg: {titulo, paginas, paginasEstimadas, corteId, papel,
+     sinopsisCorta, frase} → {kindle, blanda, dura}: la hoja de
+     medidas de cada formato, lista para montar la carátula
+     completa con la IA de imágenes o con el creador de KDP. */
+  var corte = corteKdp(cfg.corteId);
+  var papel = MM_POR_PAGINA_KDP[cfg.papel] ? cfg.papel : "blanco";
+  var mmPag = MM_POR_PAGINA_KDP[papel];
+  var P = Math.max(1, Math.round(cfg.paginas || 0));
+  var A = corte.anchoMm, H = corte.altoMm;
+  var avisoPags = cfg.paginasEstimadas
+    ? "⚠ OJO: el nº de páginas (" + P + ") es ESTIMADO desde las palabras del libro (unas 250 por página en este corte). Cuando el interior esté maquetado, pon el número real en el panel y rehace el pack: el lomo depende de él al milímetro."
+    : "";
+  var contra = (cfg.sinopsisCorta || "").trim();
+  var frase = (cfg.frase || "").trim();
+  var bloqueContra = "TEXTO DE LA CONTRAPORTADA (cópialo tal cual):\n" + (contra || "(Genera antes la sinopsis en el panel: aquí va su versión corta.)") + (frase ? "\n\nFrase de enganche: " + frase : "") + "\n\nDeja libre, abajo a la derecha de la contraportada, un hueco de unos 51 × 31 mm (2 × 1,2 in): ahí pone KDP el código de barras con el ISBN.";
+  var kindle = [
+    "CARÁTULA KINDLE — «" + cfg.titulo + "»",
+    "================================",
+    "Solo la PORTADA FRONTAL: en Kindle no hay contraportada ni lomo.",
+    "",
+    "TAMAÑO EXACTO: 2560 × 1600 px (ancho × alto), proporción 1,6:1.",
+    "Formato del archivo: JPG (o TIFF), en color RGB.",
+    "El título y la firma deben leerse en miniatura: así es como se ve el libro en la tienda.",
+    "La imagen llega hasta el borde, pero deja el texto importante a unos 60 px de los bordes, que no se pegue al marco de la tienda."
+  ].join("\n") + "\n";
+  var lomoB = P * mmPag;
+  var anchoB = 3.2 + A + lomoB + A + 3.2;
+  var altoB = 3.2 + H + 3.2;
+  var blanda = [
+    "CARÁTULA COMPLETA · TAPA BLANDA — «" + cfg.titulo + "»",
+    "================================",
+    "Datos: interior de " + P + " páginas · papel " + papel + " · tamaño de corte " + corte.nombre + ".",
+    avisoPags,
+    "EL LOMO: " + P + " páginas × " + String(mmPag).replace(".", ",") + " mm por página (fórmula de KDP para papel " + papel + ") = " + fmtMm(lomoB) + " mm (" + fmtIn(lomoB) + " in).",
+    "",
+    "LIENZO TOTAL (un solo archivo con las tres piezas: contraportada, lomo y portada):",
+    "- Ancho: 3,2 (sangrado) + " + fmtMm(A) + " (contraportada) + " + fmtMm(lomoB) + " (lomo) + " + fmtMm(A) + " (portada) + 3,2 (sangrado) = " + fmtMm(anchoB) + " mm (" + fmtIn(anchoB) + " in · " + px300(anchoB) + " px a 300 ppp).",
+    "- Alto: 3,2 (sangrado) + " + fmtMm(H) + " (corte) + 3,2 (sangrado) = " + fmtMm(altoB) + " mm (" + fmtIn(altoB) + " in · " + px300(altoB) + " px a 300 ppp).",
+    "",
+    "ORDEN DE LAS PIEZAS, de izquierda a derecha: sangrado 3,2 mm | CONTRAPORTADA | LOMO | PORTADA | sangrado 3,2 mm.",
+    "SANGRADO: 3,2 mm por cada borde exterior; la imagen de fondo debe llegar hasta el borde del sangrado por los cuatro lados.",
+    "MARGEN DE SEGURIDAD: ningún texto, cara ni elemento importante a menos de 9,5 mm del borde de corte.",
+    lomoB >= 6
+      ? "TEXTO DEL LOMO (centrado, girado para leerse con el libro de pie): «" + cfg.titulo + "» · Iris Alcázar."
+      : "LOMO ESTRECHO (" + fmtMm(lomoB) + " mm): mejor sin texto en el lomo; KDP lo admite vacío.",
+    "",
+    bloqueContra
+  ].filter(function(l){ return l !== ""; }).join("\n") + "\n";
+  var tabA = A + 5, tabH = H + 6;
+  var lomoD = P * mmPag + 4.8;
+  var anchoD = 15 + tabA + lomoD + tabA + 15;
+  var altoD = 15 + tabH + 15;
+  var avisoRango = (P < 76 || P > 550)
+    ? "⚠ OJO: la tapa dura de KDP admite entre 76 y 550 páginas y este libro tiene " + P + ": ajusta el interior o descarta este formato."
+    : "";
+  var dura = [
+    "CARÁTULA COMPLETA · TAPA DURA — «" + cfg.titulo + "»",
+    "================================",
+    "Datos: interior de " + P + " páginas · papel " + papel + " · tamaño de corte " + corte.nombre + ".",
+    avisoPags,
+    avisoRango,
+    "La tapa dura de KDP es una cubierta rígida: la lámina impresa se pega a dos tableros y se dobla alrededor de ellos. Por eso no lleva sangrado, sino VUELTA.",
+    "",
+    "EL TABLERO (cada una de las dos tapas): ancho = corte + 5 mm = " + fmtMm(tabA) + " mm · alto = corte + 6 mm = " + fmtMm(tabH) + " mm.",
+    "EL LOMO: " + P + " páginas × " + String(mmPag).replace(".", ",") + " mm + 4,8 mm de la rigidez de la tapa = " + fmtMm(lomoD) + " mm (" + fmtIn(lomoD) + " in).",
+    "LA VUELTA: 15 mm por cada borde exterior; se dobla alrededor del tablero, así que nada importante va ahí.",
+    "LA BISAGRA: 10 mm a cada lado del lomo, sin texto ni caras: ahí se pliega la cubierta al abrir el libro.",
+    "",
+    "LIENZO TOTAL (un solo archivo):",
+    "- Ancho: 15 (vuelta) + " + fmtMm(tabA) + " (contraportada) + " + fmtMm(lomoD) + " (lomo) + " + fmtMm(tabA) + " (portada) + 15 (vuelta) = " + fmtMm(anchoD) + " mm (" + fmtIn(anchoD) + " in · " + px300(anchoD) + " px a 300 ppp).",
+    "- Alto: 15 (vuelta) + " + fmtMm(tabH) + " (tablero) + 15 (vuelta) = " + fmtMm(altoD) + " mm (" + fmtIn(altoD) + " in · " + px300(altoD) + " px a 300 ppp).",
+    "",
+    "ORDEN DE LAS PIEZAS, de izquierda a derecha: vuelta 15 mm | CONTRAPORTADA (tablero) | bisagra 10 mm | LOMO | bisagra 10 mm | PORTADA (tablero) | vuelta 15 mm.",
+    "MARGEN DE SEGURIDAD: ningún texto ni cara dentro de la bisagra, ni a menos de 9,5 mm del borde del tablero.",
+    "TEXTO DEL LOMO (centrado): «" + cfg.titulo + "» · Iris Alcázar.",
+    "",
+    bloqueContra
+  ].filter(function(l){ return l !== ""; }).join("\n") + "\n";
+  return { kindle: kindle, blanda: blanda, dura: dura };
+}
+async function prepararPackAmazon(rec){
+  var d = datosDeRec(rec), p = pubDeRec(rec);
+  var estimadas = !(p.paginas > 0);
+  var paginas = estimadas ? Math.max(24, Math.round((d.palabras || 0) / 250) || 200) : p.paginas;
+  var hojas = medidasPackAmazon({
+    titulo: rec.titulo || "Sin título",
+    paginas: paginas, paginasEstimadas: estimadas,
+    corteId: p.corte, papel: p.papel,
+    sinopsisCorta: p.sinopsis || extracto(d.sinopsisPrevia, 600),
+    frase: (p.frases && p.frases[0]) || ""
+  });
+  p.packHojas = hojas;
+  p.packPaginasUsadas = paginas;
+  p.packGeneradoEl = new Date().toLocaleString("es-ES");
+  guardarEstado();
+  var descTxt = p.descripcion || d.descripcionPrevia || d.sinopsisPrevia || "(Genera antes la sinopsis y la presentación: aquí irá la descripción lista para pegar en Amazon.)";
+  var okDesc = await escribirEnLibroTerminado(rec, "pack-amazon/descripcion.txt", descTxt + "\n");
+  var okK = await escribirEnLibroTerminado(rec, "pack-amazon/kindle/medidas.txt", hojas.kindle);
+  var okB = await escribirEnLibroTerminado(rec, "pack-amazon/tapa-blanda/medidas.txt", hojas.blanda);
+  var okD = await escribirEnLibroTerminado(rec, "pack-amazon/tapa-dura/medidas.txt", hojas.dura);
+  var enCarpeta = !!(okDesc && okK && okB && okD);
+  if (enCarpeta){
+    anotarArchivoEnFicha(rec, "pack-amazon/descripcion.txt");
+    anotarArchivoEnFicha(rec, "pack-amazon/kindle/medidas.txt");
+    anotarArchivoEnFicha(rec, "pack-amazon/tapa-blanda/medidas.txt");
+    anotarArchivoEnFicha(rec, "pack-amazon/tapa-dura/medidas.txt");
+    guardarEstado();
+  }
+  registroAnadir("Pack de Amazon preparado para «" + (rec.titulo || "Sin título") + "»: " + paginas + " páginas" + (estimadas ? " (estimadas desde las palabras)" : "") + ", corte " + corteKdp(p.corte).nombre + ", papel " + p.papel + (enCarpeta ? ". Guardado en su carpeta, dentro de pack-amazon/." : ". Sin acceso a su carpeta: queda guardado en la ficha."));
+  return enCarpeta;
+}
 function tarjetaFichaExportada(rec){
+  var d = datosDeRec(rec), p = pubDeRec(rec);
   var div = document.createElement("div");
   div.className = "tarjeta";
   div.innerHTML = '<p class="titulo-libro">' + esc(rec.titulo || "Sin título") + "</p>" +
@@ -1983,7 +2347,236 @@ function tarjetaFichaExportada(rec){
     (typeof rec.nota === "number"
       ? '<span class="etiqueta">Nota ' + (Math.round(rec.nota * 100) / 100).toString().replace(".", ",") + "/5</span>"
       : '<span class="etiqueta">sin revisar</span>') +
-    '<p class="suave">📁 Está en tu carpeta: ' + esc(rec.carpeta || "") + "<br>Archivos: " + esc((rec.archivos || []).join(", ")) + "<br>Exportado el " + esc(rec.fecha || "") + ". Dentro de la app queda solo esta ficha: el libro ya no pesa aquí.</p>";
+    '<p class="suave">📁 Está en tu carpeta: ' + esc(rec.carpeta || "") + "<br>Archivos: " + esc((rec.archivos || []).join(", ")) + "<br>Exportado el " + esc(rec.fecha || "") + ". Dentro de la app queda solo esta ficha y su taller de publicación:</p>";
+
+  /* ---- b) Prompt de la carátula ---- */
+  var bCar = document.createElement("div");
+  bCar.className = "pub-bloque";
+  var hCar = document.createElement("h4");
+  hCar.textContent = "🎨 Prompt de la carátula (para tu IA de imágenes)";
+  bCar.appendChild(hCar);
+  var ayCar = document.createElement("p");
+  ayCar.className = "ayuda";
+  ayCar.textContent = "La app no crea imágenes: compone el prompt con los datos guardados del libro y tú generas la carátula fuera, como siempre. Puedes editarlo antes de guardarlo en su carpeta.";
+  bCar.appendChild(ayCar);
+  var taPrompt = document.createElement("textarea");
+  taPrompt.style.minHeight = "180px";
+  taPrompt.value = p.promptCaratula || "";
+  taPrompt.setAttribute("aria-label", "Prompt de la carátula de " + (rec.titulo || ""));
+  bCar.appendChild(taPrompt);
+  var filaCar = document.createElement("div");
+  filaCar.className = "fila";
+  filaCar.style.marginTop = "8px";
+  var bComponer = document.createElement("button");
+  bComponer.className = "btn-pequeno";
+  bComponer.textContent = "Componer el prompt";
+  bComponer.addEventListener("click", function(){ taPrompt.value = promptCaratulaTerminado(rec); });
+  var bCopiarPrompt = document.createElement("button");
+  bCopiarPrompt.className = "btn-pequeno";
+  bCopiarPrompt.textContent = "📋 Copiar prompt";
+  bCopiarPrompt.addEventListener("click", function(){
+    if (!taPrompt.value.trim()) taPrompt.value = promptCaratulaTerminado(rec);
+    copiarTexto(taPrompt.value, bCopiarPrompt);
+  });
+  var bGuardarPrompt = document.createElement("button");
+  bGuardarPrompt.className = "btn-pequeno";
+  bGuardarPrompt.textContent = "💾 Guardar en su carpeta";
+  bGuardarPrompt.addEventListener("click", async function(){
+    p.promptCaratula = taPrompt.value;
+    guardarEstado();
+    var ok = await escribirEnLibroTerminado(rec, "prompt-caratula.txt", taPrompt.value);
+    if (ok){ anotarArchivoEnFicha(rec, "prompt-caratula.txt"); guardarEstado(); }
+    mostrarModal(ok ? "Prompt guardado en su carpeta" : "Prompt guardado en la ficha",
+      ok
+        ? "El prompt de la carátula de «" + esc(rec.titulo || "") + "» está en su carpeta, como prompt-caratula.txt, junto al libro y su índice."
+        : "Ahora no hay acceso a su carpeta: el prompt queda guardado en esta ficha. Cuando la carpeta esté conectada, vuelve a tocar «Guardar en su carpeta».",
+      [{ texto: "Vale", clase: "btn-dorado" }]);
+    if (ok) dibujarTerminados();
+  });
+  filaCar.appendChild(bComponer);
+  filaCar.appendChild(bCopiarPrompt);
+  filaCar.appendChild(bGuardarPrompt);
+  bCar.appendChild(filaCar);
+  div.appendChild(bCar);
+
+  /* ---- c) Sinopsis y presentación ---- */
+  var bSin = document.createElement("div");
+  bSin.className = "pub-bloque";
+  var hSin = document.createElement("h4");
+  hSin.textContent = "📝 Sinopsis y presentación";
+  bSin.appendChild(hSin);
+  var aySin = document.createElement("p");
+  aySin.className = "ayuda";
+  aySin.textContent = "Se genera con el motor, desde la ficha guardada del libro (idea, canon y personajes), con las voces de la casa y sin destripar el final. Todo es editable antes de guardar.";
+  bSin.appendChild(aySin);
+  var taBase = null;
+  if (!((d.idea && d.idea.trim()) || (d.canon && d.canon.trim()))){
+    var ayBase = document.createElement("p");
+    ayBase.className = "ayuda";
+    ayBase.textContent = "⚠ La ficha de este libro no guarda idea ni canon: sin un texto base fiel, la app no se inventa el libro. Pega aquí la idea o un resumen del libro y la generación se apoyará en él.";
+    bSin.appendChild(ayBase);
+    taBase = document.createElement("textarea");
+    taBase.style.minHeight = "90px";
+    taBase.placeholder = "Texto base del libro (idea o resumen fiel)…";
+    taBase.value = p.textoBase || "";
+    taBase.setAttribute("aria-label", "Texto base de " + (rec.titulo || ""));
+    bSin.appendChild(taBase);
+  }
+  function campoSin(etiqueta, valor, alto){
+    var lab = document.createElement("p");
+    lab.className = "ayuda";
+    lab.style.margin = "10px 0 4px";
+    lab.textContent = etiqueta;
+    bSin.appendChild(lab);
+    var ta = document.createElement("textarea");
+    ta.style.minHeight = alto;
+    ta.value = valor || "";
+    bSin.appendChild(ta);
+    return ta;
+  }
+  var taSin = campoSin("Sinopsis (la corta, para la contraportada):", p.sinopsis, "110px");
+  var taDesc = campoSin("Descripción para Amazon (lista para pegar en la ficha):", p.descripcion, "150px");
+  var taFrases = campoSin("Frases de presentación (una por línea, tres):", (p.frases || []).join("\n"), "80px");
+  var filaSin = document.createElement("div");
+  filaSin.className = "fila";
+  filaSin.style.marginTop = "8px";
+  var bGenerar = document.createElement("button");
+  bGenerar.className = "btn-pequeno";
+  bGenerar.textContent = "✨ Generar con el motor";
+  bGenerar.addEventListener("click", async function(){
+    if (taBase) p.textoBase = taBase.value;
+    guardarEstado();
+    bGenerar.disabled = true;
+    bGenerar.textContent = "Generando…";
+    try {
+      var ok = await generarSinopsisTerminado(rec);
+      if (ok){ dibujarTerminados(); return; }
+    } catch (e) {
+      mostrarModal("El motor no ha respondido",
+        "No se ha podido generar la sinopsis de «" + esc(rec.titulo || "") + "»: " + esc(e && e.message ? e.message : String(e)),
+        [{ texto: "Vale", clase: "btn-dorado" }]);
+    }
+    bGenerar.disabled = false;
+    bGenerar.textContent = "✨ Generar con el motor";
+  });
+  var bGuardarSin = document.createElement("button");
+  bGuardarSin.className = "btn-pequeno";
+  bGuardarSin.textContent = "💾 Guardar";
+  bGuardarSin.addEventListener("click", async function(){
+    p.sinopsis = taSin.value;
+    p.descripcion = taDesc.value;
+    p.frases = taFrases.value.split(/\n+/).map(function(l){ return l.trim(); }).filter(Boolean);
+    if (taBase) p.textoBase = taBase.value;
+    guardarEstado();
+    var ok = await escribirEnLibroTerminado(rec, "sinopsis-y-presentacion.txt", textoSinopsisYPresentacion(rec));
+    if (ok){ anotarArchivoEnFicha(rec, "sinopsis-y-presentacion.txt"); guardarEstado(); }
+    mostrarModal(ok ? "Guardado en su carpeta" : "Guardado en la ficha",
+      ok
+        ? "La sinopsis y la presentación de «" + esc(rec.titulo || "") + "» están en su carpeta, como sinopsis-y-presentacion.txt, y también en esta ficha."
+        : "Ahora no hay acceso a su carpeta: la sinopsis queda guardada en esta ficha. Cuando la carpeta esté conectada, vuelve a tocar «Guardar».",
+      [{ texto: "Vale", clase: "btn-dorado" }]);
+    if (ok) dibujarTerminados();
+  });
+  filaSin.appendChild(bGenerar);
+  filaSin.appendChild(bGuardarSin);
+  bSin.appendChild(filaSin);
+  div.appendChild(bSin);
+
+  /* ---- d) Preparar para Amazon ---- */
+  var bPack = document.createElement("div");
+  bPack.className = "pub-bloque";
+  var hPack = document.createElement("h4");
+  hPack.textContent = "📦 Preparar para Amazon (Kindle, tapa blanda y tapa dura)";
+  bPack.appendChild(hPack);
+  var ayPack = document.createElement("p");
+  ayPack.className = "ayuda";
+  ayPack.textContent = "El pack monta la descripción lista para pegar y la hoja de medidas de la carátula COMPLETA de cada formato, con las medidas reales de KDP calculadas desde el libro. La imagen la sigues creando fuera, con tu IA o con el creador de KDP: aquí van el prompt (arriba) y las medidas exactas.";
+  bPack.appendChild(ayPack);
+  var filaDatos = document.createElement("div");
+  filaDatos.className = "fila";
+  var labPag = document.createElement("label");
+  labPag.textContent = "Páginas del interior: ";
+  var inPag = document.createElement("input");
+  inPag.type = "number";
+  inPag.min = "1";
+  inPag.value = p.paginas > 0 ? String(p.paginas) : "";
+  inPag.placeholder = d.palabras ? "≈ " + Math.max(24, Math.round(d.palabras / 250)) + " (estimadas)" : "nº real";
+  labPag.appendChild(inPag);
+  filaDatos.appendChild(labPag);
+  var labCorte = document.createElement("label");
+  labCorte.textContent = "Tamaño de corte: ";
+  var selCorte = document.createElement("select");
+  CORTES_KDP.forEach(function(c){
+    var op = document.createElement("option");
+    op.value = c.id;
+    op.textContent = c.nombre;
+    if (c.id === p.corte) op.selected = true;
+    selCorte.appendChild(op);
+  });
+  labCorte.appendChild(selCorte);
+  filaDatos.appendChild(labCorte);
+  var labPapel = document.createElement("label");
+  labPapel.textContent = "Papel: ";
+  var selPapel = document.createElement("select");
+  [["blanco", "Blanco"], ["crema", "Crema"]].forEach(function(par){
+    var op = document.createElement("option");
+    op.value = par[0];
+    op.textContent = par[1];
+    if (par[0] === p.papel) op.selected = true;
+    selPapel.appendChild(op);
+  });
+  labPapel.appendChild(selPapel);
+  filaDatos.appendChild(labPapel);
+  bPack.appendChild(filaDatos);
+  if (!(p.paginas > 0)){
+    var ayEst = document.createElement("p");
+    ayEst.className = "ayuda";
+    ayEst.textContent = "⚠ Este libro no trae el nº de páginas en su ficha: si dejas la casilla vacía, se estima desde sus palabras (unas 250 por página) y la hoja lo avisa. Cuando tengas el interior maquetado, pon el número real y rehace el pack.";
+    bPack.appendChild(ayEst);
+  }
+  var bPreparar = document.createElement("button");
+  bPreparar.className = "btn-dorado";
+  bPreparar.style.marginTop = "8px";
+  bPreparar.textContent = "📦 Preparar pack para Amazon";
+  bPreparar.addEventListener("click", async function(){
+    var n = parseInt(inPag.value, 10);
+    p.paginas = (n && n > 0) ? n : 0;
+    p.corte = selCorte.value;
+    p.papel = selPapel.value;
+    guardarEstado();
+    bPreparar.disabled = true;
+    bPreparar.textContent = "Preparando…";
+    var enCarpeta = await prepararPackAmazon(rec);
+    dibujarTerminados();
+    mostrarModal(enCarpeta ? "Pack guardado en su carpeta" : "Pack preparado en la ficha",
+      "El pack de «" + esc(rec.titulo || "") + "» está " + (enCarpeta ? "en su carpeta, dentro de pack-amazon/: la descripción lista para pegar y las hojas de medidas de Kindle, tapa blanda y tapa dura." : "guardado en esta ficha (sin acceso a la carpeta ahora): cuando esté conectada, vuelve a tocar «Preparar pack para Amazon» y caerá en pack-amazon/."),
+      [{ texto: "Vale", clase: "btn-dorado" }]);
+  });
+  bPack.appendChild(bPreparar);
+  if (p.packHojas){
+    var estPack = document.createElement("p");
+    estPack.className = "ayuda";
+    estPack.textContent = "Pack preparado el " + (p.packGeneradoEl || "") + " · " + (p.packPaginasUsadas || "") + " páginas · corte " + corteKdp(p.corte).nombre + " · papel " + p.papel + ". Archivos: pack-amazon/descripcion.txt y las medidas de cada formato:";
+    bPack.appendChild(estPack);
+    [["kindle", "Kindle — solo portada frontal"], ["blanda", "Tapa blanda — carátula completa"], ["dura", "Tapa dura — carátula completa"]].forEach(function(par){
+      var h5 = document.createElement("p");
+      h5.className = "ayuda";
+      h5.style.margin = "10px 0 4px";
+      h5.innerHTML = "<b>" + esc(par[1]) + "</b>";
+      bPack.appendChild(h5);
+      var hoja = document.createElement("div");
+      hoja.className = "pub-hoja";
+      hoja.textContent = p.packHojas[par[0]] || "";
+      bPack.appendChild(hoja);
+      var bCop = document.createElement("button");
+      bCop.className = "btn-pequeno";
+      bCop.style.marginTop = "6px";
+      bCop.textContent = "📋 Copiar medidas";
+      bCop.addEventListener("click", function(){ copiarTexto(p.packHojas[par[0]] || "", bCop); });
+      bPack.appendChild(bCop);
+    });
+  }
+  div.appendChild(bPack);
   return div;
 }
 
@@ -3490,35 +4083,25 @@ function aplicarPlegados(){
   }
 }
 function dibujarTerminadosInicio(){
+  /* En el inicio, de los terminados solo se ven los NOMBRES (orden de
+     David): los libros viven fuera, en su carpeta, y su trabajo de
+     publicación está en la pantalla «★ Libros terminados». Ni fichas,
+     ni descargas, ni botones por libro aquí. */
   var zona = $("lista-terminados-inicio");
   if (!zona) return;
   var propios = librosTerminadosPropios();
   var exportados = estado.terminadosExportados || [];
-  $("sin-terminados-inicio").style.display = (propios.length || exportados.length) ? "none" : "block";
+  var nombres = [];
+  propios.forEach(function(l){ nombres.push(l.titulo || "Sin título"); });
+  exportados.forEach(function(rec){ nombres.push(rec.titulo || "Sin título"); });
+  $("sin-terminados-inicio").style.display = nombres.length ? "none" : "block";
   zona.innerHTML = "";
-  propios.forEach(function(l){
-    var m = metricasLibro(l);
-    var div = document.createElement("div");
-    div.className = "tarjeta";
-    div.innerHTML = (l.portada ? '<img class="portada-mini" src="' + l.portada + '" alt="Portada de «' + esc(l.titulo || "Sin título") + '»" />' : "") +
-      '<p class="titulo-libro">' + esc(l.titulo || "Sin título") + "</p>" +
-      '<span class="etiqueta">' + esc(l.estadoLibro) + "</span>" +
-      (m.notaMedia === null ? '<span class="etiqueta">sin revisar</span>' : "") +
-      (m.notaMedia !== null ? '<span class="etiqueta">Nota ' + (Math.round(m.notaMedia * 100) / 100).toString().replace(".", ",") + "/5</span>" : "") +
-      (m.notaCMedia !== null && m.notaCMedia !== undefined ? '<span class="etiqueta">Corrector ' + (Math.round(m.notaCMedia * 100) / 100).toString().replace(".", ",") + "/5</span>" : "") +
-      (m.olorMedio !== null ? '<span class="etiqueta">Olor ' + Math.round(m.olorMedio) + "/100</span>" : "") +
-      '<div class="hueco"></div>' +
-      '<button class="btn-dorado btn-abrir-term-inicio">Abrir el libro</button>';
-    div.querySelector(".btn-abrir-term-inicio").addEventListener("click", function(){
-      window.__libroId = l.id;
-      dibujarLibro();
-      ir("libro");
-    });
-    div.appendChild(botonExportarSacar(l, function(){ dibujarInicio(); }));
-    div.appendChild(botonEliminarLibro(l, function(){ dibujarInicio(); }));
-    zona.appendChild(div);
+  nombres.forEach(function(n){
+    var p = document.createElement("p");
+    p.className = "nombre-terminado-inicio";
+    p.textContent = "★ " + n;
+    zona.appendChild(p);
   });
-  exportados.forEach(function(rec){ zona.appendChild(tarjetaFichaExportada(rec)); });
 }
 
 /* ================= Pantalla de inicio ================= */
