@@ -1,41 +1,19 @@
-MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v59 (v59-2026-12-26-the80s)
-Señal de la nueva: «Versión v59-2026-12-26-the80s». Claves
+MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v60 (v60-2026-12-26-the80s)
+Señal de la nueva: «Versión v60-2026-12-26-the80s». Claves
 intactas; la cola se retoma igual. Sube a la raíz del repo
 el index, el manifest.json, el sw.js y los iconos, como
-siempre. ESTA v59 LO TRAE TODO (v54–v58 dentro): sube
+siempre. ESTA v60 LO TRAE TODO (v54–v59 dentro): sube
 solo esta.
 
-TODO AL DISCO DURO:
-Cómo guardaba hasta ahora, leído en el código: cada
-guardado va a la copia de emergencia del navegador y, SOLO
-si el archivo de trabajo está conectado Y con el permiso
-concedido, también a tu disco. Tras cada recarga el permiso
-suele quedar «en espera», y entonces la escritura al disco
-ni se intentaba: todo quedaba en el navegador sin decirlo
-claro. Y si la escritura fallaba, salía la ventana de error
-sin dejar el motivo escrito en ningún sitio.
+LO NUEVO: LA HOJA DE PAPEL
+Lo pediste tú al ver el capítulo abierto: el texto ya no
+va a todo ancho sobre el fondo azul. Ahora el capítulo se
+lee y se escribe sobre una hoja crema centrada —la misma
+hoja del boceto de la carcasa—: papel crema, tinta oscura,
+letra serif de libro, texto justificado, interlineado
+generoso, márgenes de página de verdad y la sombra de la
+hoja sobre el escritorio azul. En el móvil la hoja se
+estrecha sola, con sus márgenes más cortos.
 
-La v59 pone el disco primero:
-- Si hay archivo pero falta el permiso, la app lo pide con
-  tu primer toque o tecla dentro de la app (Chrome solo
-  deja pedirlo con un gesto tuyo) y, en cuanto lo concedes,
-  vuelca todo al disco y lo anota en el registro:
-  «Permiso concedido: a partir de ahora todo se guarda en
-  tu archivo de trabajo, en el disco».
-- La línea de guardado del inicio dice la verdad, en tres
-  estados: «📁 Archivo de trabajo: … · Guardado HH:MM»
-  (todo al disco), «⚠ Archivo conectado, pero falta el
-  permiso…» (toca cualquier sitio y se concede), o «Sin
-  archivo conectado: estoy guardando solo en el navegador».
-- Si la escritura en el archivo falla, se reintenta una
-  vez a los 1,5 segundos (los bloqueos suelen ser
-  pasajeros: el archivo abierto en otra pestaña, el disco
-  ocupado) y, si vuelve a fallar, el error queda escrito
-  en el registro con su nombre y su mensaje, para saber
-  qué pasa en vez de adivinar.
-
-OJO: si la línea dice «Sin archivo conectado», ninguna
-página puede escribir en tu disco sin que le des el
-archivo una vez: conéctalo desde el panel del archivo del
-inicio (tu archivo de trabajo, dentro de tu carpeta) y de
-ahí en adelante todo va al disco solo.
+Es la pantalla del capítulo (donde se abre cada capítulo
+para leerlo o tocarlo). El resto de la app no cambia.
