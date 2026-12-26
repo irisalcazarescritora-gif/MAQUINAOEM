@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icono-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="icono-180.png" />
     <meta name="theme-color" content="#0d1b2e" />
-    <meta name="maquina-version" content="v52-2026-12-26-the80s" />
+    <meta name="maquina-version" content="v53-2026-12-26-the80s" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>Máquina de escribir The 80s</title>
@@ -520,7 +520,7 @@
       <section id="scr-inicio">
         <div class="carcasa-papel">
         <h1>Máquina de escribir The 80s</h1>
-        <p class="suave pequeno" id="version-visible">Máquina de escribir The 80s · Versión v52-2026-12-26-the80s · solo código · una sola versión para los dos ordenadores · con prompts por género · con la Voz de Iris y David · consejos del profesor aplicados en cada encargo (no se leen: se usan como prompt) · los terminados salen a tu carpeta · canon compacto = menos tokens</p>
+        <p class="suave pequeno" id="version-visible">Máquina de escribir The 80s · Versión v53-2026-12-26-the80s · solo código · una sola versión para los dos ordenadores · con prompts por género · con la Voz de Iris y David · consejos del profesor aplicados en cada encargo (no se leen: se usan como prompt) · los terminados salen a tu carpeta · canon compacto = menos tokens</p>
         
 
         <div class="fila-motor">
@@ -9739,6 +9739,11 @@ async function crearFasesQueFaltan(libro){
    PARADA de verdad, con el motivo en pantalla, en vez de un
    «En marcha» en falso. */
 function vigiaCola(){
+  /* Modo despierto continuo (v53): si la cola o un trabajo
+     están en marcha y el cerrojo de pantalla se ha soltado
+     (su gracia de 15 s entre piezas o el cambio de pestaña),
+     se vuelve a pedir. */
+  if ((colaCorriendo || (estado.trabajoEnMarcha && estado.trabajoEnMarcha.tipo)) && document.visibilityState === "visible" && !wakeLockObj) wakeLockIniciar();
   if (typeof versionPendienteAplicar !== "undefined" && versionPendienteAplicar && !colaCorriendo && !(estado.trabajoEnMarcha && estado.trabajoEnMarcha.tipo)){
     var vP = versionPendienteAplicar;
     versionPendienteAplicar = "";
@@ -9756,19 +9761,36 @@ function vigiaCola(){
   registroAnadir("⚠ Vigía de la cola: llevaba " + Math.round(quietoMs / 60000) + " min sin actividad ni generación y el medidor seguía en «En marcha»: el bucle se había quedado colgado.");
   colaGeneracion++;
   colaCorriendo = false;
-  if (vigiaColaRelances <= 2){
-    registroAnadir("Reinicio la cola sola desde el punto guardado (relance " + vigiaColaRelances + " de 2).");
+  if (vigiaColaRelances <= 4){
+    registroAnadir("Reinicio la cola sola desde el punto guardado (relance " + vigiaColaRelances + " de 4).");
     ultimaActividadCola = Date.now();
     ejecutarCola();
   } else {
     cola.enMarcha = false;
     cola.pausada = true;
-    cola.motivoPausa = "El bucle se colgó dos veces seguidas sin actividad: la cola está parada de verdad. Toca «Empezar / Seguir» para intentarlo otra vez.";
+    cola.motivoPausa = "El bucle se colgó cuatro veces seguidas sin actividad: la cola está parada de verdad. Toca «Empezar / Seguir» para intentarlo otra vez.";
     guardarEstado();
     dibujarCola();
     registroAnadir("La cola queda PARADA de verdad, nada de «En marcha» en falso: " + cola.motivoPausa);
   }
 }
+/* Red global de fallos (v53): cualquier error que escape a
+   los try/catch —una promesa sin gestionar, un fallo en un
+   temporizador— queda ESCRITO en el registro con su mensaje,
+   en vez de matar el trabajo en silencio. La causa de un
+   cuelgue se lee en el propio registro. */
+window.addEventListener("unhandledrejection", function(ev){
+  try {
+    var r = ev && ev.reason;
+    var msg = r && r.message ? r.message : String(r || "sin detalle");
+    if (typeof registroAnadir === "function") registroAnadir("⚠ Fallo atrapado por la red global: " + msg);
+  } catch (e) {}
+});
+window.addEventListener("error", function(ev){
+  try {
+    if (ev && ev.message && typeof registroAnadir === "function") registroAnadir("⚠ Error atrapado por la red global: " + ev.message);
+  } catch (e) {}
+});
 setInterval(vigiaCola, 30000);
 async function ejecutarCola(){
   if (colaCorriendo) return;

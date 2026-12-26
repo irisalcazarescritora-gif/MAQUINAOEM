@@ -1,41 +1,36 @@
-MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v52 (v52-2026-12-26-the80s)
-Señal de la nueva: «Versión v52-2026-12-26-the80s». Claves
+MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v53 (v53-2026-12-26-the80s)
+Señal de la nueva: «Versión v53-2026-12-26-the80s». Claves
 intactas; la cola se retoma igual. Sube a la raíz del repo
 el index, el manifest.json, el sw.js y los iconos, como
-siempre. ESTA v52 LO TRAE TODO (v51, v50, v49…): sube solo
-esta.
+siempre. ESTA v53 LO TRAE TODO (v52, v51, v50…): sube solo
+esta. Y es la última por una temporada: nada de más
+actualizaciones hasta que la cola corra estable.
 
-1) CREAR = PASO A PASO (lo que pediste con la captura de
-los dos botones)
-Queda UN solo botón de crear: «➕ Crear paso a paso: libro,
-saga o continuación», y abre directamente el asistente que
-no se deja ningún campo. El botón duplicado del asistente
-desaparece. La saga sigue a un toque: es la cuarta opción
-del primer paso del asistente; al elegirla y darle a
-Siguiente, te lleva a su formulario.
-Y si dejas el campo de la idea VACÍO (con «una idea de
-partida»), el asistente ya no se bloquea: al llegar a
-crear, el propio programa te genera 6 ideas con el género,
-el subgénero, la temática y el tono que hayas marcado,
-eliges una y el libro se crea con esa idea. Si cierras la
-ventana sin elegir, no se crea nada.
+De tu captura de las 11:20 se leen tres cosas:
+- La restauración SÍ funcionó: tu cola ya cuenta 45 libros.
+- A las 11:15:15 el vigía cazó un cuelgue (4 min sin
+  actividad con el medidor en «En marcha») y relanzó la cola
+  solo, como debe.
+- El «Modo despierto: desactivado» con la cola en marcha.
 
-2) LA FILA DEL MOTOR, ARREGLADA (tu «queda fatal»)
-Era fallo mío: los botones de la app llevan el ancho al
-100 % por defecto y el de «Motor LM Studio» se comió la
-fila, ahogando el bloque del estado. Ahora el botón tiene
-ancho fijo (300 px), el estado tiene su mínimo para leerse
-entero —modelo y dirección sin partirse— y en pantallas
-estrechas se apilan.
+Lo que arregla esta v53, de fondo:
+1) MODO DESPIERTO CONTINUO: el cerrojo de pantalla se
+   soltaba solo a los 15 segundos sin petición (su gracia
+   entre piezas largas: crear fases, guardar 17 MB, preparar
+   packs) y Chrome lo suelta además cuando cambias de
+   pestaña; con la pantalla dormida, la pestaña se frena y
+   la cola se arrastra. Ahora, mientras la cola o un trabajo
+   estén en marcha, el vigía lo vuelve a pedir cada 30
+   segundos: despierto de verdad mientras trabaja.
+2) RED GLOBAL DE FALLOS: el bucle se moría en silencio y
+   nadie veía la línea que lo mataba. Desde esta versión,
+   cualquier error que escape queda ESCRITO en el registro
+   con su mensaje («Fallo atrapado por la red global: …»).
+   Si vuelve a colgarse, la causa se lee en el registro.
+3) El vigía relanza hasta 4 veces antes de parar (antes 2);
+   el contador se reinicia con cada pieza terminada.
 
-3) LA CONEXIÓN, SIN ESPERAS (tu «sigue sin conectarse
-solo»)
-Tu captura enseñaba el piloto gris de «sin comprobar»:
-la comprobación esperaba a que acabase el calentamiento
-del archivo antes de mirar nada, y mientras tanto la
-cabecera parecía muerta. Ahora, nada más abrir, el piloto
-se pone en «conectando» y el registro escribe «Abriendo la
-Máquina: conectando con tu motor…», y la comprobación
-pregunta al motor aunque el modelo se esté cargando, sin
-esperar a nadie. Con el motor listo, ya sabes lo de la
-v50: revisa tus libros y arranca sola con lo pendiente.
+Mientras tanto, con la versión que tienes: deja la pestaña
+de la Máquina delante y el portátil enchufado. Si el vigía
+acaba parando la cola, el registro dirá el porqué: una
+captura de esas últimas líneas me da la causa exacta.
