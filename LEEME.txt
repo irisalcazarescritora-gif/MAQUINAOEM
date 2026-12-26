@@ -1,46 +1,35 @@
-MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v48 (v48-2026-12-26-the80s)
-Señal de la nueva: «Versión v48-2026-12-26-the80s». Claves
-intactas. Sube a la raíz del repo el index, el manifest.json,
-el sw.js y los iconos, como siempre.
-ESTA v48 TRAE TAMBIÉN LA v47, LA v46, LA v45 Y LA v44:
-sube solo esta.
+MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v49 (v49-2026-12-26-the80s)
+Señal de la nueva: «Versión v49-2026-12-26-the80s». Claves
+intactas; la cola se retoma igual. Sube a la raíz del repo el
+index, el manifest.json, el sw.js y los iconos, como siempre.
+ESTA v49 TRAE TAMBIÉN LA v48, LA v47, LA v46, LA v45 Y LA
+v44: sube solo esta.
 
-1) TUS 31 LIBROS: NO SE HAN PERDIDO
-Están en tu carpeta «Copias de seguridad», en las copias de
-esta mañana (10:24 y 10:37, con la cola al 91 %). Lo de los
-3 libros pasa porque, tras la recarga, Chrome no devolvió
-el permiso de tu archivo de trabajo sin un clic y la app
-arrancó con la copia de emergencia del navegador, que es
-vieja, de cuando la biblioteca era pequeña.
+1) LOS DOS DEL MOTOR, EN UNA FILA (tu captura)
+El bloque del estado del motor (el piloto y «Modelo:
+listo») y el botón «Motor LM Studio» van ahora en la MISMA
+fila: el estado a la izquierda, ancho, y el botón a la
+derecha, a la misma altura. En pantalla estrecha se apilan
+uno sobre otro. El botón es el mismo, con la misma función;
+solo se ha movido de sitio.
 
-PARA RECUPERARLOS YA, SIN ESPERAR A ESTA VERSIÓN:
-1. Quédate con UNA sola ventana de la Máquina abierta.
-2. En el bloque del archivo de trabajo, «Conectar archivo
-   existente» → tu Carpeta de la Máquina → «Copias de
-   seguridad» → la copia de hoy a las 10:37 (la más reciente
-   de esta mañana).
-3. Si sale la ventana «Ese archivo es más antiguo», pulsa
-   «CARGAR EL ARCHIVO (descarta lo de ahora)». El otro
-   botón, «Guardar lo de ahora en el archivo», pisaría la
-   copia buena con los 3 libros de pantalla: ese NO.
-Y la v48 quita la trampa: un archivo con MÁS libros que los
-de pantalla se carga directamente, sin ventana ni preguntas,
-y si la app arranca alguna vez con la copia de emergencia,
-el registro lo dice y te recuerda la salida.
+2) LA COLA YA HACE TODOS LOS PUNTOS DE LA RUTA (tu captura
+de la «Ruta del libro»)
+Aparte de personajes, biblia y escaleta, cuando a un libro
+le falten capítulos por escribir la cola crea también:
+- el DIÁLOGO (punto 4: voces que se distinguen y subtexto), y
+- el ESTILO (punto 6: voz, punto de vista, tiempo verbal y
+  tono).
+Y no es adorno: los dos ya viajaban dentro del encargo de
+escritura cuando existían, así que los capítulos salen con
+las voces y el estilo fijados desde el principio. El candado
+de escritura no cambia (sin personajes, biblia y escaleta no
+se escribe); el diálogo y el estilo se intentan como mejor
+esfuerzo: si su creación falla, queda escrito en el registro
+y la cola sigue con los capítulos, sin saltarse el libro.
 
-2) LO QUE PEDISTE: IDEAS PARA ELEGIR
-En el formulario de crear libro y en el de crear saga hay
-un botón nuevo: «💡 Dame ideas para elegir». Con lo que
-tengas marcado en género, subgénero, temática y tono
-sexual, pide a tu motor 6 ideas distintas y te las enseña
-en una ventana, cada una con su botón «Elegir la N». La que
-elijas se pega sola en el hueco —la idea del libro o el
-tema de la saga—, lista para retocar. Dentro de la ventana
-tienes también «🔁 Pedir otras 6». En la saga, las ideas se
-piden como motor que aguante varios libros.
-
-3) Y TRAE LA v47 ENTERA: la conexión automática del motor
-sin agujeros (relevo si el calentamiento del archivo falla,
-piloto que dice la verdad —«sin conexión» en rojo en vez del
-gris «sin comprobar»— y reintento solo cada 60 segundos
-hasta que Bionic responda).
+Trae todo lo anterior: v48 (ideas para elegir y restauración
+sin trampas), v47 (conexión automática del motor reforzada),
+v46 (vigía de la cola), v45, v44, v43 (crear paso a paso),
+v41, v40, v39, v38, v37, v36, v35, v34, v33, v32, v31, v30
+y v29.
