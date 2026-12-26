@@ -1,47 +1,55 @@
-MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v75 (v75-2026-12-26-the80s)
+MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v76 (v76-2026-12-26-the80s)
 Señal de la nueva: la cabecera dice «Máquina de escribir
-de los 80 · v75 · 26-12-2026». Claves intactas; la cola
-se retoma igual. Sube a la raíz del repo el index, el
-manifest.json, el sw.js y los iconos, como siempre. ESTA
-v75 LO TRAE TODO (v54–v74 dentro): sube solo esta.
+de los 80 · v76 · 26-12-2026» y el icono lleva el sello
+«v76» abajo a la derecha, como manda la regla nueva.
+Sube a la raíz del repo el index, el manifest.json, el
+sw.js y los iconos, como siempre. ESTA v76 LO TRAE TODO
+(v54–v75 dentro): sube solo esta.
 
-LA RADIOGRAFÍA LOCAL (del análisis de detectores y
-humanizadores que trajiste, integrado a nuestra manera):
+1 · LA GUÍA DE CREAR, CON LAS FASES DENTRO.
+Al crear un libro paso a paso hay TRES pasos nuevos
+antes del resumen final, todos opcionales (si los dejas
+vacíos, el programa crea la fase con el motor, como
+siempre):
+- «Tus personajes, uno a uno»: el MISMO editor por
+  fichas de la fase de personajes —cada personaje en su
+  tarjeta, con Añadir y Quitar, y la plantilla de Papel,
+  Edad, Deseo, Herida, Voz y qué pierde si fracasa—,
+  sincronizado con su texto.
+- «La biblia»: un texto grande para escribirla tú.
+- «La escaleta»: un texto grande para escribirla tú.
+Lo que escribas queda guardado en el libro al nacer, y
+la cola ya no tiene que crear esas fases.
 
-Lo de fuera no entra, y te digo por qué: los detectores
-web (GPTZero, Copyleaks, Originality…) viven en la nube,
-cobran y devuelven probabilidades, no pruebas; desde un
-archivo local no se les puede ni llamar. Los
-«humanizadores» (Phrasly, StealthWriter…) cobran, se
-llevan tu manuscrito a su nube y encima rompen la voz de
-los personajes con sinónimos forzados. Y los editores de
-estilo externos ya tienen su papel aquí dentro: el
-Corrector local.
+2 · SIN IDEA DE PARTIDA.
+El paso 1 de la guía tiene una opción nueva: «Sin idea
+de partida». Con ella no se pide texto ni título: se
+rellenan las demás respuestas (formato, géneros,
+subgéneros, temáticas, tono, capítulos, palabras,
+protagonistas y las fases de arriba) y al final el
+programa pide al motor 10 PROPUESTAS DE NOVELA según lo
+rellenado, cada una con su título y su gancho. Las
+creas una a una, en el orden que quieras, o todas las
+que queden de golpe: puedes llegar a crear las 10. El
+botón final de la guía lo dice: «✔ Pedir las 10 novelas».
 
-Lo que sí entra es su idea buena: auditar por bloques con
-números, no a ciegas. Desde esta versión, la Máquina
-cuenta cada capítulo en tu propio ordenador, sin motor:
-
-· las frases: cuántas, su longitud media y la VARIACIÓN
-  del ritmo —la cadencia uniforme es lo que delata—;
-· el porcentaje de diálogo frente a narración;
-· las muletillas de transición («sin embargo», «en
-  definitiva», «cabe destacar»…) y cuántas veces salen;
-· los adverbios en -mente;
-· las palabras más repetidas;
-· las aperturas de frase que se repiten.
-
-Esa radiografía viaja dentro del encargo de revisión del
-Lector 0: el olor se sigue juzgando con la guía de las
-17 señales, pero apoyado en cuentas reales, y la
-reescritura ataca lo que de verdad se repite en ese
-capítulo, no impresiones.
-
-Y en la pantalla del capítulo, botón «📐 Radiografía»:
-la ves al momento, sin gastar motor. Son números
-contados, no una nota.
-
-Del mismo análisis ya venían dentro dos cosas: leer en
-voz alta (está en la hoja de ruta, botón «Escuchar») y el
-historial de versiones (salió en la v74). La hoja de ruta
-sigue con lo de Sudowrite en el orden acordado.
+3 · LOS PROMPTS POR GÉNERO, REVISADOS AL 100 %.
+Revisado de verdad, categoría a categoría: el archivo
+trae las 47 (32 subgéneros, 11 temáticas y 4 tonos),
+ninguna con el prompt vacío, y todos los valores que la
+pantalla deja elegir llegan a su prompt, incluidos los
+cuatro tonos largos. Los 9 géneros grandes no tienen
+prompt propio porque son contenedores: mandan por sus
+subgéneros, como dice el propio documento.
+PERO había un agujero, y era gordo: el bloque maestro
+viajaba al escribir capítulos, al revisar y al rehacer,
+y NO viajaba en los encargos de las fases. La escaleta
+—donde el subgénero manda en la estructura— se
+construía solo con las etiquetas de la ficha. Arreglado
+en los dos sitios donde se piden fases: el botón
+«Generar con LM Studio» de cada paso y la cola añaden
+ahora el bloque maestro entero a cada encargo de fase.
+El Corrector sigue con las categorías nombradas en la
+ficha y sin el bloque entero: su detección en dos
+tiempos se midió ligera a propósito (v37) y así se
+queda, salvo que digas otra cosa.

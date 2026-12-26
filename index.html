@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icono-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="icono-180.png" />
     <meta name="theme-color" content="#0d1b2e" />
-    <meta name="maquina-version" content="v75-2026-12-26-the80s" />
+    <meta name="maquina-version" content="v76-2026-12-26-the80s" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>Máquina de escribir de los 80</title>
@@ -5671,15 +5671,18 @@ function guiaPasos(){
       { valor: "idea", texto: "Una idea de partida" },
       { valor: "continuar", texto: "Un manuscrito a continuar (se guarda como los primeros capítulos)" },
       { valor: "continuacion", texto: "La continuación de un libro mío" },
+      { valor: "sin-idea", texto: "Sin idea de partida: relleno las respuestas y al final el programa me propone 10 novelas para elegir" },
       { valor: "saga", texto: "Una saga o trilogía nueva (varios libros): al darle a Siguiente te llevo a su formulario" } ] },
     { clave: "sourceBookId", titulo: "¿De qué libro es la continuación?", tipo: "libro",
       cuando: function(){ return d.usoTexto === "continuacion"; } },
-    { clave: "ideaText", titulo: "Escribe o pega tu texto, tal cual — o déjalo vacío: al crear, el programa te genera ideas para elegir", tipo: "texto-grande" },
+    { clave: "ideaText", titulo: "Escribe o pega tu texto, tal cual — o déjalo vacío: al crear, el programa te genera ideas para elegir", tipo: "texto-grande",
+      cuando: function(){ return d.usoTexto !== "sin-idea"; } },
     { clave: "titleMode", titulo: "¿El título?", tipo: "radios", opciones: [
       { valor: "mio", texto: "Lo escribo yo" },
-      { valor: "azar", texto: "Al azar: que lo proponga LM Studio según la historia" } ] },
+      { valor: "azar", texto: "Al azar: que lo proponga LM Studio según la historia" } ],
+      cuando: function(){ return d.usoTexto !== "sin-idea"; } },
     { clave: "title", titulo: "Escribe el título", tipo: "texto",
-      cuando: function(){ return d.titleMode === "mio"; } },
+      cuando: function(){ return d.usoTexto !== "sin-idea" && d.titleMode === "mio"; } },
     { clave: "formato", titulo: "¿Qué formato?", tipo: "formato" },
     { clave: "generos", titulo: "¿Qué géneros?", tipo: "checks",
       valores: function(){ return GENEROS; }, azarTexto: "🎲 Que salga al azar" },
@@ -5705,6 +5708,9 @@ function guiaPasos(){
       { valor: "ca", texto: "Al catalán" },
       { valor: "en", texto: "Al inglés" },
       { valor: "ambos", texto: "A los dos: catalán e inglés" } ] },
+    { clave: "personajesTexto", titulo: "Tus personajes, uno a uno (opcional: si lo dejas vacío, los crea el programa en su fase)", tipo: "personajes" },
+    { clave: "bibliaTexto", titulo: "La biblia: el mundo y sus reglas (opcional: si la dejas vacía, la crea el programa)", tipo: "fase-texto", placeholder: "El mundo, sus reglas y su atmósfera, tal cual los quieres…" },
+    { clave: "escaletaTexto", titulo: "La escaleta: el mapa de capítulos (opcional: si la dejas vacía, la crea el programa)", tipo: "fase-texto", placeholder: "Capítulo 1: …\nCapítulo 2: …" },
     { clave: "fin", titulo: "Esto es lo que va a nacer", tipo: "fin" }
   ];
   return pasos.filter(function(p){ return !p.cuando || p.cuando(); });
@@ -5717,6 +5723,7 @@ function guiaIniciar(){
     tematicas: null, tematicasAzar: false, tonoSexual: null,
     caps: null, capsAzar: false, palabras: null, palabrasAzar: false,
     protas: null, protasAzar: false,
+    personajesTexto: "", bibliaTexto: "", escaletaTexto: "",
     todos: null, estricto: null, revFinal: null, traduccion: null } };
   ir("guia");
   guiaPintar();
@@ -5732,6 +5739,8 @@ function guiaPasoValido(p){
     case "checks": return (d[p.clave] && d[p.clave].length > 0) || !!d[p.clave + "Azar"];
     case "numero": return !!d[p.azarClave] || (parseInt(d[p.clave], 10) >= 1);
     case "sino": return typeof d[p.clave] === "boolean";
+    case "personajes": return true;
+    case "fase-texto": return true;
     case "fin": return true;
   }
   return false;
@@ -5751,7 +5760,7 @@ function guiaRefrescarSiguiente(){
   var p = pasos[guia.paso];
   var b = $("guia-siguiente");
   b.disabled = !guiaPasoValido(p);
-  b.textContent = p.tipo === "fin" ? "✔ Crear el libro con estas respuestas" : "Siguiente →";
+  b.textContent = p.tipo === "fin" ? (guia.datos.usoTexto === "sin-idea" ? "✔ Pedir las 10 novelas" : "✔ Crear el libro con estas respuestas") : "Siguiente →";
   $("guia-atras").disabled = guia.paso === 0;
 }
 function guiaPintar(){
@@ -5846,9 +5855,76 @@ function guiaPintar(){
   } else if (p.tipo === "sino"){
     zona.appendChild(guiaBotonOpcion("SÍ", d[p.clave] === true, function(){ d[p.clave] = true; }));
     zona.appendChild(guiaBotonOpcion("NO", d[p.clave] === false, function(){ d[p.clave] = false; }));
+  } else if (p.tipo === "personajes"){
+    var zonaP76 = document.createElement("div");
+    zona.appendChild(zonaP76);
+    var taP76 = document.createElement("textarea");
+    taP76.className = "grande";
+    taP76.value = d.personajesTexto || "";
+    taP76.placeholder = "Las fichas de tus personajes, una tras otra. Los editores de arriba y este texto son lo mismo.";
+    taP76.addEventListener("input", function(){ d.personajesTexto = taP76.value; pintarEditoresGuia76(); });
+    function pintarEditoresGuia76(){
+      zonaP76.innerHTML = "";
+      var bloques = partirBloques(taP76.value);
+      var cab = document.createElement("p");
+      cab.innerHTML = "<b>Tus personajes (" + bloques.length + "): edítalos uno a uno</b><br><span class='suave'>Lo que dejes en el texto de abajo es lo que manda: estos editores y el texto son lo mismo.</span>";
+      zonaP76.appendChild(cab);
+      bloques.forEach(function(b, i){
+        var div = document.createElement("div");
+        div.className = "tarjeta";
+        var primera = (b.split("\n")[0] || "").replace(/^#+\s*/, "").replace(/\*\*/g, "").trim();
+        div.innerHTML = "<b>Personaje " + (i + 1) + " · " + esc(primera.split(/[:—–-]/)[0] || "") + "</b>";
+        var ta = document.createElement("textarea");
+        ta.value = b;
+        ta.setAttribute("aria-label", "Ficha del personaje " + (i + 1));
+        ta.addEventListener("input", function(){
+          var bs = partirBloques(taP76.value);
+          bs[i] = ta.value;
+          taP76.value = bs.join("\n\n");
+          d.personajesTexto = taP76.value;
+        });
+        div.appendChild(ta);
+        var quitar = document.createElement("button");
+        quitar.className = "btn-pequeno";
+        quitar.textContent = "Quitar personaje";
+        quitar.style.marginTop = "8px";
+        quitar.addEventListener("click", function(){
+          var bs = partirBloques(taP76.value);
+          bs.splice(i, 1);
+          taP76.value = bs.join("\n\n");
+          d.personajesTexto = taP76.value;
+          pintarEditoresGuia76();
+        });
+        div.appendChild(quitar);
+        zonaP76.appendChild(div);
+      });
+      var anadir = document.createElement("button");
+      anadir.textContent = "Añadir personaje";
+      anadir.addEventListener("click", function(){
+        var bs = partirBloques(taP76.value);
+        bs.push("## Nombre nuevo\nPapel: \nEdad: \nDeseo: \nHerida: \nVoz: \nQué pierde si fracasa: ");
+        taP76.value = bs.join("\n\n");
+        d.personajesTexto = taP76.value;
+        pintarEditoresGuia76();
+      });
+      zonaP76.appendChild(anadir);
+    }
+    pintarEditoresGuia76();
+    zona.appendChild(taP76);
+  } else if (p.tipo === "fase-texto"){
+    var taF76 = document.createElement("textarea");
+    taF76.className = "grande";
+    taF76.value = d[p.clave] || "";
+    if (p.placeholder) taF76.placeholder = p.placeholder;
+    taF76.addEventListener("input", function(){ d[p.clave] = taF76.value; });
+    zona.appendChild(taF76);
+    var notaF76 = document.createElement("p");
+    notaF76.className = "ayuda";
+    notaF76.textContent = "Si lo dejas vacío no pasa nada: el programa crea esta fase con tu LM Studio cuando el libro nazca, como siempre.";
+    zona.appendChild(notaF76);
   } else if (p.tipo === "fin"){
     var lineas = [];
-    lineas.push("Texto: " + (d.usoTexto === "continuar" ? "manuscrito a continuar" : (d.usoTexto === "continuacion" ? "continuación" : "idea de partida")));
+    lineas.push("Texto: " + (d.usoTexto === "continuar" ? "manuscrito a continuar" : (d.usoTexto === "continuacion" ? "continuación" : (d.usoTexto === "sin-idea" ? "SIN IDEA: al crear, el programa propone 10 novelas según estas respuestas y eliges cuáles nacen" : "idea de partida"))));
     if (d.sourceBookId) lineas.push("Continuación de: «" + ((estado.libros.find(function(l){ return l.id === d.sourceBookId; }) || {}).titulo || "Sin título") + "»");
     lineas.push("Título: " + (d.titleMode === "mio" ? "«" + (d.title || "") + "»" : "lo propone LM Studio según la historia"));
     lineas.push("Formato: " + (d.formato === "__azar" ? "al azar" : (FORMATOS[d.formato] || {}).nombre || d.formato));
@@ -5867,8 +5943,34 @@ function guiaPintar(){
   }
   guiaRefrescarSiguiente();
 }
+function fDesdeGuia(d, tituloForzado, ideaForzada){
+  return {
+    titleMode: tituloForzado ? "mio" : d.titleMode, title: tituloForzado || d.title || "",
+    generos: d.generos || [], subgeneros: d.subgeneros || [], tematicas: d.tematicas || [],
+    tonoSexual: d.tonoSexual || "",
+    formatAzar: d.formato === "__azar", formato: d.formato === "__azar" ? "novela" : d.formato,
+    capsAzar: !!d.capsAzar, caps: d.caps || 30,
+    palabrasAzar: !!d.palabrasAzar, palabras: d.palabras || 3125,
+    protasAzar: !!d.protasAzar, protas: d.protas || 5,
+    todos: !!d.todos, estricto: !!d.estricto, revFinal: !!d.revFinal,
+    traduccion: d.traduccion || "",
+    usoTexto: ideaForzada ? "idea" : d.usoTexto, ideaText: ideaForzada !== null && ideaForzada !== undefined ? ideaForzada : (d.ideaText || ""),
+    sourceBookId: d.sourceBookId || ""
+  };
+}
+function aplicarFasesGuia(fases){
+  var id = window.__libroId;
+  var l = id ? estado.libros.find(function(x){ return x.id === id; }) : null;
+  if (!l) return;
+  var toco = false;
+  if ((fases.personajes || "").trim()){ l.personajes = fases.personajes; toco = true; }
+  if ((fases.biblia || "").trim()){ l.biblia = fases.biblia; toco = true; }
+  if ((fases.escaleta || "").trim()){ l.escaleta = fases.escaleta; toco = true; }
+  if (toco){ guardarEstado(); registroAnadir("«" + (l.titulo || "Sin título") + "» nace con las fases escritas en la guía (las que traía rellenas); la cola ya no tiene que crearlas."); }
+}
 function guiaCrear(){
   var d = guia.datos;
+  if (d.usoTexto === "sin-idea"){ pedirDiezNovelas(); return; }
   if (d.usoTexto === "idea" && !(d.ideaText || "").trim()){
     /* Campo de ideas vacío (pedido de David): el programa
        genera las ideas con el género, el subgénero, la
@@ -5881,24 +5983,90 @@ function guiaCrear(){
     });
     return;
   }
-  var f = {
-    titleMode: d.titleMode, title: d.title || "",
-    generos: d.generos || [], subgeneros: d.subgeneros || [], tematicas: d.tematicas || [],
-    tonoSexual: d.tonoSexual || "",
-    formatAzar: d.formato === "__azar", formato: d.formato === "__azar" ? "novela" : d.formato,
-    capsAzar: !!d.capsAzar, caps: d.caps || 30,
-    palabrasAzar: !!d.palabrasAzar, palabras: d.palabras || 3125,
-    protasAzar: !!d.protasAzar, protas: d.protas || 5,
-    todos: !!d.todos, estricto: !!d.estricto, revFinal: !!d.revFinal,
-    traduccion: d.traduccion || "",
-    usoTexto: d.usoTexto, ideaText: d.ideaText || "",
-    sourceBookId: d.sourceBookId || ""
-  };
+  var f = fDesdeGuia(d, null, null);
+  var fasesGuia = { personajes: d.personajesTexto || "", biblia: d.bibliaTexto || "", escaleta: d.escaletaTexto || "" };
   guia = null;
   iniciarCrear();
   ir("crear");
   aplicarFormularioCrear(f);
   $("btn-crear-libro").click();
+  aplicarFasesGuia(fasesGuia);
+}
+/* ============ Sin idea de partida: las 10 novelas (v76) ====
+   Con las respuestas de la guía (formato, géneros,
+   subgéneros, temáticas, tono, tamaño), el motor propone
+   10 novelas con título y gancho. David crea las que
+   quiera, una a una o todas, hasta crear las 10. */
+function parsearDiezIdeas(texto){
+  var out = [];
+  String(texto || "").split(/\n(?=IDEA\s*\d+\s*:)/).forEach(function(b){
+    var m = b.match(/^IDEA\s*\d+\s*:\s*(.+)$/m);
+    if (!m) return;
+    var resto = b.slice(b.indexOf(m[0]) + m[0].length).trim();
+    var primera = m[1].trim();
+    var titulo = primera, idea = resto;
+    var guion = primera.indexOf(" — ");
+    if (guion > 0){ titulo = primera.slice(0, guion).trim(); idea = (primera.slice(guion + 3).trim() + (resto ? "\n" + resto : "")).trim(); }
+    if (titulo) out.push({ titulo: titulo, idea: idea || titulo });
+  });
+  return out.slice(0, 10);
+}
+async function pedirDiezNovelas(){
+  var d = guia.datos;
+  var ctx = "Formato: " + (d.formato === "__azar" ? "al azar" : ((FORMATOS[d.formato] || {}).nombre || "novela")) +
+    " · Géneros: " + (d.generosAzar || !(d.generos || []).length ? "al azar" : d.generos.join(", ")) +
+    " · Subgéneros: " + (d.subgenerosAzar || !(d.subgeneros || []).length ? "ninguno concreto" : d.subgeneros.join(", ")) +
+    " · Temáticas: " + (d.tematicasAzar || !(d.tematicas || []).length ? "ninguna concreta" : d.tematicas.join(", ")) +
+    " · Tono sexual: " + (d.tonoSexual || "sin indicar") +
+    " · Capítulos: " + (d.capsAzar ? "al azar" : (d.caps || 30)) +
+    " · Protagonistas: " + (d.protasAzar ? "al azar" : (d.protas || 5));
+  registroAnadir("Sin idea de partida: pidiendo 10 propuestas de novela según tus respuestas…");
+  try {
+    var texto = await chatLM([
+      { role: "system", content: SISTEMA_ESCRITORA },
+      { role: "user", content: "El autor no trae idea: trae estas respuestas de su guía de creación. Propón 10 novelas DISTINTAS que encajen con ellas: premisas que duelan, con un protagonista obligado a elegir entre dos pérdidas, nada de tópicos vacíos. Respeta el género, el subgénero, la temática y el tono pedidos; si algo va «al azar», elige tú lo que mejor encaje.\n\nRESPUESTAS:\n" + ctx + "\n\nFormato EXACTO, una propuesta por bloque:\nIDEA 1: Título de la novela — gancho de la historia en 2 o 3 frases: quién es el protagonista, qué quiere, qué se lo impide y qué pierde si fracasa.\nIDEA 2: …\n(así hasta IDEA 10)" }
+    ], 1700, { pedir: "proponer 10 novelas sin idea de partida" });
+    var ideas = parsearDiezIdeas(texto);
+    if (!ideas.length){ registroAnadir("Las 10 propuestas no han llegado con el formato pedido: no se ha creado nada. Prueba otra vez desde el último paso de la guía."); return; }
+    if (!guia) return;
+    guia.ideas10 = ideas;
+    guia.ideas10Creadas = {};
+    registroAnadir("10 propuestas listas: elige cuáles nacen.");
+    mostrarIdeas10();
+  } catch (e10) { registroAnadir("Las 10 propuestas no han salido (" + (e10 && e10.message ? e10.message : e10) + "). No se ha creado nada."); }
+}
+function crearLibroDeIdea10(idx){
+  if (!guia || !guia.ideas10 || !guia.ideas10[idx]) return;
+  var d = guia.datos;
+  var idea = guia.ideas10[idx];
+  var f = fDesdeGuia(d, idea.titulo, idea.idea);
+  var fasesGuia = { personajes: d.personajesTexto || "", biblia: d.bibliaTexto || "", escaleta: d.escaletaTexto || "" };
+  iniciarCrear();
+  aplicarFormularioCrear(f);
+  $("btn-crear-libro").click();
+  aplicarFasesGuia(fasesGuia);
+  guia.ideas10Creadas[idx] = true;
+  registroAnadir("Novela creada desde las propuestas: «" + idea.titulo + "».");
+  mostrarIdeas10();
+}
+function mostrarIdeas10(){
+  if (!guia || !guia.ideas10) return;
+  var creadas = guia.ideas10Creadas || {};
+  var quedan = guia.ideas10.filter(function(_, i){ return !creadas[i]; }).length;
+  var html10 = "<p>Estas son las 10 propuestas según tus respuestas. Crea las que quieras, en el orden que quieras; puedes llegar a crear las 10. Las fases que escribiste en la guía (personajes, biblia, escaleta) entran en cada libro que nazca.</p>";
+  guia.ideas10.forEach(function(it, i){
+    html10 += "<p>· <b>" + (i + 1) + ". " + esc(it.titulo) + "</b>" + (creadas[i] ? " · ✓ creada" : "") + "<br>" + esc(it.idea) + "</p>";
+  });
+  var botones10 = [];
+  guia.ideas10.forEach(function(it, i){
+    if (!creadas[i]) botones10.push({ texto: "Crear: " + it.titulo, clase: "btn-pequeno", accion: function(){ crearLibroDeIdea10(i); } });
+  });
+  if (quedan > 1) botones10.push({ texto: "Crear todas las que quedan (" + quedan + ")", clase: "btn-dorado", accion: function(){
+    guia.ideas10.forEach(function(_, i){ if (!(guia.ideas10Creadas || {})[i]) crearLibroDeIdea10(i); });
+  } });
+  botones10.push({ texto: "🔁 Pedir otras 10", clase: "btn-pequeno", accion: function(){ pedirDiezNovelas(); } });
+  botones10.push({ texto: "✔ Terminar", clase: "btn-granate", accion: function(){ guia = null; ir("inicio"); } });
+  mostrarModal("10 novelas para elegir", html10, botones10);
 }
 $("guia-salir").addEventListener("click", function(){ guia = null; ir("inicio"); });
 $("guia-atras").addEventListener("click", function(){ if (guia && guia.paso > 0){ guia.paso--; guiaPintar(); } });
@@ -7182,7 +7350,7 @@ $("btn-paso-generar").addEventListener("click", async function(){
   try {
     var texto = await chatLM([
       { role: "system", content: SISTEMA_ESCRITORA },
-      { role: "user", content: PASOS[pasoActual].encargo(libro) }
+      { role: "user", content: PASOS[pasoActual].encargo(libro) + (bloquePromptsGenero(libro) ? "\n\n" + bloquePromptsGenero(libro) : "") }
     ], PASOS[pasoActual].maxTokens, { pedir: "el paso «" + PASOS[pasoActual].titulo + "»" });
     $("paso-texto").value = texto.trim();
     aviso($("mensaje-paso"), "ok", "<p>Generado. Revísalo, corrige lo que quieras y toca «Guardar».</p>");
@@ -10954,7 +11122,7 @@ async function crearFasesQueFaltan(libro){
     try {
       textoF = await chatLM([
         { role: "system", content: SISTEMA_ESCRITORA },
-        { role: "user", content: PASOS[claveF].encargo(libro) }
+        { role: "user", content: PASOS[claveF].encargo(libro) + (bloquePromptsGenero(libro) ? "\n\n" + bloquePromptsGenero(libro) : "") }
       ], PASOS[claveF].maxTokens, { pedir: "\u00ab" + PASOS[claveF].titulo + "\u00bb de \u00ab" + (libro.titulo || "Sin título") + "\u00bb" });
       if (!String(textoF || "").trim()) throw new Error("LM Studio ha devuelto vacío " + CANDADO_FASES[claveF].nombre + " de \u00ab" + (libro.titulo || "Sin título") + "\u00bb.");
     } catch (eFase) {
