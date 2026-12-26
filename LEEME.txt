@@ -1,27 +1,19 @@
-MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v35 (v35-2026-12-26-the80s)
-La misma Máquina The 80s. Señal de la nueva: bajo el título se
-lee «Versión v35-2026-12-26-the80s». Claves intactas.
+MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v36 (v36-2026-12-26-the80s)
+Sustituye el index donde tengas servida la The 80s. Claves
+intactas; la cola se retoma igual. Señal de la nueva:
+«Versión v36-2026-12-26-the80s».
 
-ESTA VEZ SE SUBE LA CARPETA ENTERA
-El ZIP trae, además del index.html, los ficheros del icono A
-(la máquina entera, el que elegiste):
-  favicon.ico, icono-16.png, icono-32.png, icono-48.png,
-  icono-180.png, icono-192.png, icono-512.png
-Sube TODO el contenido de la carpeta a la raíz del repo, junto
-al index: con eso la pestaña del navegador, los marcadores y
-el acceso directo enseñan la máquina en azul marino y dorado.
+ARREGLO: LAS VENTANAS YA NO ATRAPAN
+La ventana de «Ver lo que hay dentro» era más alta que la
+pantalla y el botón de cerrar quedaba fuera: no se podía
+salir. Ahora, en todas las ventanas de la app:
+- La ventana se limita a la pantalla y se desplaza por dentro.
+- Los botones quedan pegados abajo, siempre a la vista.
+- Se sale también con la ✕ de arriba a la derecha, tocando
+  fuera de la ventana o con la tecla Esc.
 
-ESTA VERSIÓN TRAE TODO LO DEL DÍA:
-- v33 · La carcasa de máquina de escribir del boceto: la hoja
-  de papel con el título y el motor, el rodillo con sus
-  perillas y la palanca, la placa «IRIS · THE 80s» y la barra
-  de progreso como barra espaciadora. Lo que no se pudo vestir
-  sin tocar el funcionamiento —las tarjetas de libros dentro
-  de la hoja y el teclado literal de teclas— queda como está:
-  los botones grandes llevan relieve de tecla.
-- v34 · «Mis libros en curso» ordenados de mayor terminado a
-  menor (solo el orden en pantalla; tus datos no se reordenan).
-- v35 · El icono A enlazado en el index.
-Y dentro, todo lo anterior: v32 (ver las carpetas), v31
-(piloto fosforito), v30 (pantalla ancha), v29 (tiempo
-estimado), v28, v27 y v26.
+Trae todo lo de la v35 (icono A enlazado —recuerda subir los
+ficheros del icono junto al index—), la v34 (libros en curso
+por avance), la v33 (la carcasa del boceto), la v32 (ver las
+carpetas), la v31 (piloto fosforito), la v30 (pantalla ancha)
+y la v29 (tiempo estimado).

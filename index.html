@@ -8,7 +8,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icono-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="icono-180.png" />
     <meta name="theme-color" content="#0d1b2e" />
-    <meta name="maquina-version" content="v35-2026-12-26-the80s" />
+    <meta name="maquina-version" content="v36-2026-12-26-the80s" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>Máquina de escribir The 80s</title>
@@ -452,7 +452,9 @@
         position:fixed; inset:0; background:#000a; z-index:80;
         display:flex; align-items:center; justify-content:center; padding:18px;
       }
-      #modal-caja{ background:var(--panel); border:1px solid var(--dorado); border-radius:var(--radio); padding:20px; max-width:520px; width:100%; }
+      #modal-caja{ background:var(--panel); border:1px solid var(--dorado); border-radius:var(--radio); padding:20px; max-width:520px; width:100%; max-height:88dvh; overflow-y:auto; position:relative; }
+      #modal-botones{ position:sticky; bottom:-20px; background:var(--panel); padding:12px 0 2px; margin-top:12px; }
+      #modal-x{ position:absolute; top:8px; right:8px; width:40px; height:40px; min-height:40px; border-radius:50%; padding:0; font-size:18px; line-height:1; }
       #aviso-version{ position:fixed; top:0; left:0; right:0; z-index:9998; background:#0b2a52; color:#fff; border-bottom:3px solid var(--dorado); padding:12px 14px; box-shadow:0 4px 18px rgba(0,0,0,.45); }
       #aviso-version p{ margin:0 0 10px; font-size:17px; line-height:1.45; }
       #aviso-version .fila{ display:flex; gap:10px; flex-wrap:wrap; }
@@ -509,7 +511,7 @@
       <section id="scr-inicio">
         <div class="carcasa-papel">
         <h1>Máquina de escribir The 80s</h1>
-        <p class="suave pequeno" id="version-visible">Máquina de escribir The 80s · Versión v35-2026-12-26-the80s · solo código · una sola versión para los dos ordenadores · con prompts por género · con la Voz de Iris y David · consejos del profesor aplicados en cada encargo (no se leen: se usan como prompt) · los terminados salen a tu carpeta · canon compacto = menos tokens</p>
+        <p class="suave pequeno" id="version-visible">Máquina de escribir The 80s · Versión v36-2026-12-26-the80s · solo código · una sola versión para los dos ordenadores · con prompts por género · con la Voz de Iris y David · consejos del profesor aplicados en cada encargo (no se leen: se usan como prompt) · los terminados salen a tu carpeta · canon compacto = menos tokens</p>
         <p class="suave">Copia suelta para GitHub Pages. Escribe y revisa con tu LM Studio, desde tu navegador, a 0 tokens.</p>
 
         <div class="estado-motor">
@@ -1357,6 +1359,7 @@
     <!-- Modal -->
     <div id="modal-fondo" class="oculto">
       <div id="modal-caja">
+        <button id="modal-x" title="Cerrar">✕</button>
         <h3 id="modal-titulo" style="margin-top:0">Aviso</h3>
         <p id="modal-texto"></p>
         <div class="fila" id="modal-botones"></div>
@@ -4432,6 +4435,9 @@ $("btn-plegar-terminados").addEventListener("click", function(){
 });
 $("btn-como-va-inicio").addEventListener("click", abrirComoVa);
 $("bp-como-va").addEventListener("click", abrirComoVa);
+$("modal-x").addEventListener("click", function(){ $("modal-fondo").classList.add("oculto"); });
+$("modal-fondo").addEventListener("click", function(e){ if (e.target === this) this.classList.add("oculto"); });
+document.addEventListener("keydown", function(e){ if (e.key === "Escape") $("modal-fondo").classList.add("oculto"); });
 var giVer = $("guardado-info");
 if (giVer){ giVer.style.cursor = "pointer"; giVer.title = "Toca para ver los datos del archivo de trabajo"; giVer.addEventListener("click", verArchivoTrabajo); }
 $("btn-ir-motor").addEventListener("click", function(){ ir("motor"); });
