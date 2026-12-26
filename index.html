@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icono-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="icono-180.png" />
     <meta name="theme-color" content="#0d1b2e" />
-    <meta name="maquina-version" content="v62-2026-12-26-the80s" />
+    <meta name="maquina-version" content="v64-2026-12-26-the80s" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>Máquina de escribir The 80s</title>
@@ -89,7 +89,20 @@
       .btn-dorado{ background:linear-gradient(180deg,#5aa9e6,#3d86cc); color:#0a1d33; border-color:#2a6fb0; font-weight:700; }
       .btn-granate{ background:linear-gradient(180deg,var(--granate-vivo),var(--granate)); border-color:#0f3060; font-weight:700; color:#fff; }
       .btn-fantasma{ background:transparent; }
-      .btn-pequeno{ min-height:44px; font-size:15px; padding:8px 12px; width:auto; }
+      /* Botones de acción bien visibles (v63): letra grande
+         y centrada y el hilo luminoso dorado, para verlos
+         sobre el azul sin tener que buscarlos. */
+      .btn-pequeno{
+        min-height:52px;
+        font-size:18px;
+        font-weight:700;
+        padding:12px 18px;
+        width:auto;
+        text-align:center;
+        border:2px solid #ffd76a;
+        box-shadow:0 0 12px rgba(255,215,106,.55), inset 0 0 6px rgba(255,215,106,.25);
+        border-radius:12px;
+      }
       .fila{ display:flex; gap:10px; flex-wrap:wrap; }
       .fila > *{ flex:1 1 140px; }
       .fila .estrecho{ flex:0 1 auto; }
@@ -543,7 +556,7 @@
       <section id="scr-inicio">
         <div class="carcasa-papel">
         <h1>Máquina de escribir The 80s</h1>
-        <p class="suave pequeno" id="version-visible">Máquina de escribir The 80s · Versión v62-2026-12-26-the80s · solo código · una sola versión para los dos ordenadores · con prompts por género · con la Voz de Iris y David · consejos del profesor aplicados en cada encargo (no se leen: se usan como prompt) · los terminados salen a tu carpeta · canon compacto = menos tokens</p>
+        <p class="suave pequeno" id="version-visible">Máquina de escribir The 80s · Versión v64-2026-12-26-the80s · solo código · una sola versión para los dos ordenadores · con prompts por género · con la Voz de Iris y David · consejos del profesor aplicados en cada encargo (no se leen: se usan como prompt) · los terminados salen a tu carpeta · canon compacto = menos tokens</p>
         
 
         <div class="fila-motor">
@@ -1327,6 +1340,7 @@
         <div id="lista-terminados"></div>
         <h3>Tus libros dados por terminados en esta copia</h3>
         <div id="lista-terminados-propios"></div>
+        <input type="file" id="archivo-portada-term" accept="image/*" class="oculto" />
         <p class="suave pequeno" id="sin-terminados-propios">Ninguno todavía: en la ficha de un libro, en «8 · Versión final», márcalo «Listo para KDP» o «Publicado» y saldrá a tu carpeta «Libros terminados»; aquí quedará su ficha.</p>
       </section>
 
@@ -8489,7 +8503,7 @@ function dibujarTerminados(){
     var m = metricasLibro(l);
     var div = document.createElement("div");
     div.className = "tarjeta";
-    div.innerHTML = (l.portada ? '<img class="portada-mini" src="' + l.portada + '" alt="Portada de «' + esc(l.titulo || "Sin título") + '»" />' : '<p class="suave">Sin carátula todavía: prepárala con el pack de abajo y súbela en la ficha del libro.</p>') +
+    div.innerHTML = (l.portada ? '<img class="portada-mini" src="' + l.portada + '" alt="Portada de «' + esc(l.titulo || "Sin título") + '»" />' : '<p class="suave">Sin carátula todavía: prepárala con el pack de abajo y súbela aquí mismo, con el botón «⬆ Subir la carátula generada».</p>') +
       '<p class="titulo-libro">' + esc(l.titulo || "Sin título") + "</p>" +
       '<span class="etiqueta">' + esc(l.estadoLibro) + '</span>' +
       (m.notaMedia === null ? '<span class="etiqueta">sin revisar</span>' : "") +
@@ -8522,6 +8536,14 @@ function dibujarTerminados(){
     fila.appendChild(bA);
     fila.appendChild(botonExportarSacar(l, function(){ dibujarTerminados(); dibujarInicio(); }));
     div.appendChild(fila);
+    if (!l.portada){
+      var bP = document.createElement("button");
+      bP.type = "button";
+      bP.className = "btn-pequeno";
+      bP.textContent = "⬆ Subir la carátula generada";
+      bP.addEventListener("click", function(){ portadaTermLibroId = l.id; $("archivo-portada-term").click(); });
+      div.appendChild(bP);
+    }
     bloquePackCaratula(div, { titulo: l.titulo || "Sin título", genero: (l.generos || []).concat(l.subgeneros || []).join(", "), tono: l.tonoSexual || "", escena: extracto(l.idea, 500) },
       l.coverPrompt || promptDeLibro(l), l.sinopsis || sinopsisDeLibro(l));
     div.appendChild(botonEliminarLibro(l, function(){ dibujarTerminados(); dibujarInicio(); }));
@@ -8530,6 +8552,35 @@ function dibujarTerminados(){
   (estado.terminadosExportados || []).forEach(function(rec){ zonaP.appendChild(tarjetaFichaExportada(rec)); });
 }
 $("btn-ir-terminados").addEventListener("click", function(){ dibujarTerminados(); ir("terminados"); });
+/* Subir la carátula desde la propia tarjeta del terminado
+   (v64): la misma reducción que la subida de la ficha
+   (máx. 1000px, JPEG), guardada en ese libro. */
+var portadaTermLibroId = null;
+$("archivo-portada-term").addEventListener("change", function(){
+  var file = this.files && this.files[0];
+  this.value = "";
+  var libro = estado.libros.find(function(x){ return x.id === portadaTermLibroId; });
+  portadaTermLibroId = null;
+  if (!file || !libro) return;
+  var lector = new FileReader();
+  lector.onload = function(){
+    var img = new Image();
+    img.onload = function(){
+      var maxAncho = 1000;
+      var escala = Math.min(1, maxAncho / img.width);
+      var cv = document.createElement("canvas");
+      cv.width = Math.round(img.width * escala);
+      cv.height = Math.round(img.height * escala);
+      cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+      libro.portada = cv.toDataURL("image/jpeg", 0.85);
+      guardarEstado();
+      registroAnadir("Carátula subida a «" + (libro.titulo || "Sin título") + "» desde la pantalla de terminados.");
+      dibujarTerminados();
+    };
+    img.src = lector.result;
+  };
+  lector.readAsDataURL(file);
+});
 
 
 /* ================= Pack KDP del libro terminado =================
