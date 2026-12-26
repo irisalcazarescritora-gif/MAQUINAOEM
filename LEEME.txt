@@ -1,32 +1,56 @@
-MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v62 (v62-2026-12-26-the80s)
-Señal de la nueva: «Versión v62-2026-12-26-the80s». Claves
-intactas; la cola se retoma igual. Sube a la raíz del repo
-el index, el manifest.json, el sw.js y los iconos, como
-siempre. ESTA v62 LO TRAE TODO (v54–v61 dentro): sube
-solo esta.
+MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v74 (v74-2026-12-26-the80s)
+Señal de la nueva: la cabecera dice «Máquina de escribir
+de los 80 · v74 · 26-12-2026». Claves intactas; la cola
+se retoma igual. Sube a la raíz del repo el index, el
+manifest.json, el sw.js y los iconos, como siempre. ESTA
+v74 LO TRAE TODO (v54–v73 dentro): sube solo esta.
 
-DUPLICADOS: ANALIZAR TODOS Y DEJAR EL MEJOR
-Lo pediste tú mirando el botón: que analice todos y deje
-el mejor, como el de libros huecos. La ventana de
-duplicados trae ahora, abajo, el botón grande:
+Empieza la hoja de ruta que aprobaste: TODAS las mejoras
+de WriteO y de Sudowrite, en orden, versión a versión.
+Esta v74 trae el paquete de WriteO entero:
 
-«Dejar solo la mejor de TODOS los títulos (borrar N
-copias)»
+1 · HISTORIAL DE VERSIONES POR CAPÍTULO (el seguro).
+Antes de que el motor pise un capítulo —escribirlo,
+seguirlo por tandas, revisarlo, arreglarlo, corregirlo—
+y antes de guardar a mano, el texto anterior se guarda:
+las últimas 5 versiones de cada capítulo, con fecha y
+motivo. En el editor, botón «🕘 Versiones de este
+capítulo»: vuelves a la que quieras; lo de ahora se
+guarda antes, así que el paso atrás también se deshace.
+Al volver, el capítulo queda por medir y corregir.
 
-Al tocarlo te dice cuántas copias caen y de cuántos
-títulos, y con tu sí hace la pasada entera: por cada
-título repetido se queda la copia más completa y borra
-las demás. Los botones de título a título se quedan, por
-si quieres ir con calma en alguno.
+2 · PALABRAS DE LA CASA (el diccionario). En la ficha
+del libro, panel nuevo «🧰 Herramientas del libro»: la
+lista de nombres propios y palabras inventadas, una por
+línea. Viaja dentro de la ficha que reciben el
+Corrector, su detección y el Lector 0: ya no las marcan
+como errores ni las «corrigen».
 
-El criterio de «la mejor» también se afina: primero la de
-más palabras; a igualdad, la que tenga más capítulos
-revisados; después, más capítulos con texto. Y cada copia
-enseña ahora también sus capítulos revisados, para que
-veas por qué gana la que gana.
+3 · APARICIONES DE PERSONAJES. Botón en Herramientas:
+cuenta en el acto, sin motor, las menciones de cada
+personaje capítulo a capítulo —total, en cuántos
+capítulos sale, última aparición— y avisa de quién
+desaparece 5 o más capítulos hasta el final. Lee los
+nombres de las fichas cuando van encabezadas por el
+nombre seguido de dos puntos o de raya.
 
-Con esto y la Auditoría, el orden de limpieza queda así:
-1) Duplicados → dejar solo la mejor de todos.
-2) Auditoría → pasar a «En curso» los terminados sin
-   revisar.
-3) La cola se pone con todo lo pendiente, sola.
+4 · ESTADÍSTICAS POR DÍA. Las palabras que genera el
+motor se anotan por día, y el «¿Cómo va?» enseña ahora:
+hoy, ayer, últimos 7 días y la racha de días seguidos
+generando. La cuenta empieza con esta versión.
+
+5 · MAPA DE RELACIONES LIGERO. Botón en Herramientas:
+el motor saca de la biblia, los personajes y la escaleta
+los vínculos —quién con quién, qué relación, qué
+secreto, cómo cambia— y quedan guardados con el libro.
+La revisión los recibe en la ficha y los usa como mapa
+de continuidad para cazar contradicciones.
+
+LO QUE SIGUE (Sudowrite, en las próximas versiones, en
+este orden): las herramientas de fragmento (expandir,
+encoger, describir y reescribir lo marcado) y el
+escribir con opciones; el chat con el manuscrito;
+simular lectores y hablar con tus personajes; el
+feedback corto de 5 mejoras; el brainstorm que aprende
+de tus pulgares; el panel de inspiración en texto; y los
+prompts de retrato de personaje.

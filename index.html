@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icono-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="icono-180.png" />
     <meta name="theme-color" content="#0d1b2e" />
-    <meta name="maquina-version" content="v73-2026-12-26-the80s" />
+    <meta name="maquina-version" content="v74-2026-12-26-the80s" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>Máquina de escribir de los 80</title>
@@ -1136,6 +1136,18 @@
           <div id="mensaje-traduccion"></div>
         </div>
 
+        <div class="panel" id="panel-herramientas">
+          <h3 style="margin-top:0">🧰 Herramientas del libro</h3>
+          <p class="ayuda">Las palabras de la casa son los nombres propios y las palabras inventadas de este libro: el corrector y el Lector 0 las reciben en cada encargo y no las marcan como errores. Una por línea.</p>
+          <label class="campo" for="diccionario-libro">Palabras de la casa</label>
+          <textarea id="diccionario-libro" rows="4"></textarea>
+          <div class="fila">
+            <button class="btn-pequeno" id="btn-guardar-diccionario">Guardar las palabras</button>
+            <button class="btn-pequeno" id="btn-apariciones">📊 Apariciones de personajes</button>
+            <button class="btn-pequeno" id="btn-relaciones">🕸 Relaciones entre personajes</button>
+          </div>
+          <div id="mensaje-herramientas"></div>
+        </div>
         <div class="panel" id="panel-pack">
           <h3 style="margin-top:0">🎨 Prompt para la carátula</h3>
           
@@ -1282,6 +1294,7 @@
         <div class="fila">
           <button class="btn-dorado" id="btn-cap-reescribir">Reescribir con LM Studio</button>
           <button class="btn-granate" id="btn-cap-guardar">Guardar</button>
+          <button class="btn-pequeno" id="btn-cap-versiones">🕘 Versiones de este capítulo</button>
         </div>
         <div id="mensaje-cap"></div>
       </section>
@@ -1550,7 +1563,7 @@ var memoriaTemporal = null; /* último recurso si todo lo demás falla */
 var estado = estadoVacio();
 
 function estadoVacio(){
-  return { libros: [], plantillas: [], sagas: [], colaContinuar: null, hibernacion: null, ultimoGuardado: "", guardadoISO: "", registro: [], trabajoEnMarcha: null, terminadosExportados: [], carpetaMadreNombre: "", ui: { enCursoPlegado: false, terminadosPlegado: false }, motor: { direccion: "http://localhost:1234", modelo: "", modelos: [] } };
+  return { libros: [], plantillas: [], sagas: [], colaContinuar: null, hibernacion: null, ultimoGuardado: "", guardadoISO: "", registro: [], trabajoEnMarcha: null, registroDiario: {}, terminadosExportados: [], carpetaMadreNombre: "", ui: { enCursoPlegado: false, terminadosPlegado: false }, motor: { direccion: "http://localhost:1234", modelo: "", modelos: [] } };
 }
 /* Estado de las secciones plegables del inicio: vive DENTRO del
    estado de la app, así que se guarda con el mismo guardado de
@@ -3954,6 +3967,10 @@ function motorVivoTerminar(){
   };
   if (motorVivo.ultimo.palabras > 0){
     sesionRitmo.palabras += motorVivo.ultimo.palabras; sesionRitmo.piezas++;
+    if (!estado.registroDiario) estado.registroDiario = {};
+    var dHoy74 = new Date();
+    var claveHoy74 = dHoy74.getFullYear() + "-" + String(dHoy74.getMonth() + 1).padStart(2, "0") + "-" + String(dHoy74.getDate()).padStart(2, "0");
+    estado.registroDiario[claveHoy74] = (estado.registroDiario[claveHoy74] || 0) + motorVivo.ultimo.palabras;
     if (/revis|correcci|anti ?IA|Lector|veredicto/i.test(pedirActual)) sesionRitmo.revision++; else sesionRitmo.escritura++;
   }
   motorVivoPintar();
@@ -4154,6 +4171,15 @@ function datosComoVa(){
     lineas.push("El registro está vacío: todavía no ha pasado nada.");
   }
   lineas.push(versionComprobacionTexto());
+  var rd74 = estado.registroDiario || {};
+  function claveDia74(d){ return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  var suma774 = 0;
+  for (var k774 = 0; k774 < 7; k774++){ var d774 = new Date(); d774.setDate(d774.getDate() - k774); suma774 += rd74[claveDia74(d774)] || 0; }
+  var racha74 = 0; var dR74 = new Date();
+  if (!(rd74[claveDia74(dR74)] > 0)) dR74.setDate(dR74.getDate() - 1);
+  while (rd74[claveDia74(dR74)] > 0){ racha74++; dR74.setDate(dR74.getDate() - 1); }
+  var ayer74 = new Date(); ayer74.setDate(ayer74.getDate() - 1);
+  lineas.push("Palabras generadas: hoy " + (rd74[claveDia74(new Date())] || 0).toLocaleString("es-ES") + " · ayer " + (rd74[claveDia74(ayer74)] || 0).toLocaleString("es-ES") + " · últimos 7 días " + suma774.toLocaleString("es-ES") + " · racha: " + racha74 + " día(s) seguidos generando.");
   lineas.push("Modo despierto: " + wakeLockTexto + ".");
   var ahora = new Date();
   var texto = "¿Cómo va la Máquina de escribir de Iris? (" + ahora.toLocaleDateString("es-ES") + ", " + horaRegistro(ahora) + ")\n" + lineas.join("\n");
@@ -5284,6 +5310,148 @@ async function cargarCaratulaCasa(t){
     }
   } catch (e) { /* sin la carpeta al lado: queda el botón de subirla */ }
 }
+/* ============ Historial de versiones por capítulo (v74) ====
+   Antes de que el motor pise un capítulo —o de guardar a
+   mano—, el texto anterior se guarda aquí: las últimas 5
+   versiones, con fecha y motivo. Volver atrás guarda
+   antes lo de ahora, así que el paso atrás también se
+   puede deshacer. */
+function guardarVersionCap(cap, motivo){
+  if (!cap) return;
+  var t = cap.texto || "";
+  if (!t.trim()) return;
+  if (!Array.isArray(cap.historial)) cap.historial = [];
+  var ult = cap.historial[cap.historial.length - 1];
+  if (ult && ult.texto === t) return;
+  cap.historial.push({ fecha: new Date().toISOString(), motivo: motivo || "", texto: t });
+  while (cap.historial.length > 5) cap.historial.shift();
+}
+function abrirVersionesCapitulo(){
+  var libro = libroActual(); if (!libro) return;
+  var cap = libro.capitulos[capActual]; if (!cap) return;
+  var hist = cap.historial || [];
+  if (!hist.length){
+    mostrarModal("🕘 Versiones de este capítulo", "<p>Este capítulo aún no tiene versiones guardadas. A partir de ahora, cada vez que el motor lo reescriba, lo corrija o lo arregle —y cada vez que guardes a mano—, el texto anterior se guarda aquí: las últimas 5, para poder volver atrás.</p>", [{ texto: "Cerrar", clase: "btn-dorado" }]);
+    return;
+  }
+  var htmlV = "<p>El texto de ahora se guarda antes de volver, así que el paso atrás también se puede deshacer. Al volver a una versión, el capítulo queda por medir y corregir de nuevo.</p>";
+  var botonesV = [];
+  for (var iv = hist.length - 1; iv >= 0; iv--){
+    (function(idx){
+      var v = hist[idx];
+      var fechaV = new Date(v.fecha);
+      htmlV += "<p>· <b>" + fechaV.toLocaleString("es-ES") + "</b> — " + esc(v.motivo || "versión guardada") + " · " + palabras(v.texto).toLocaleString("es-ES") + " palabras</p>";
+      botonesV.push({ texto: "↩ Volver a la de las " + fechaV.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" }) + " (" + (v.motivo || "versión") + ")", clase: "btn-pequeno", accion: function(){
+        guardarVersionCap(cap, "antes de volver atrás");
+        cap.texto = v.texto;
+        delete cap.nota; delete cap.olor; delete cap.notaC; delete cap.notaCorrector;
+        cap.correctorDeteccion = false; cap.parcial = false;
+        guardarEstado();
+        if ($("cap-texto")) $("cap-texto").value = cap.texto;
+        if ($("mensaje-cap")) $("mensaje-cap").textContent = "Capítulo vuelto a la versión del " + fechaV.toLocaleString("es-ES") + ". Queda por medir y corregir de nuevo.";
+        registroAnadir("Capítulo " + (capActual + 1) + " de «" + (libro.titulo || "Sin título") + "» vuelto a la versión del " + fechaV.toLocaleString("es-ES") + " (" + (v.motivo || "") + ").");
+      } });
+    })(iv);
+  }
+  botonesV.push({ texto: "Cerrar", clase: "btn-dorado" });
+  mostrarModal("🕘 Versiones de este capítulo", htmlV, botonesV);
+}
+
+/* ============ Apariciones de personajes (v74) ====
+   Cuenta en local, sin motor: saca los nombres de las
+   fichas de personajes y cuenta sus menciones capítulo a
+   capítulo. Sirve para ver quién desaparece. */
+function nombresDePersonajes(libro){
+  var texto = faseComoTexto(libro.personajes);
+  var vistos = {}, nombres = [];
+  texto.split("\n").forEach(function(ln){
+    var mN = ln.match(/^\s*(?:[-•*]\s*)?([A-ZÁÉÍÓÚÑ][^:—–·|]{1,44}?)\s*(?::|—|–|\()/);
+    if (!mN) return;
+    var nom = mN[1].trim().replace(/\s+/g, " ");
+    if (nom.length < 2 || nom.split(" ").length > 5) return;
+    if (/^(edad|sexo|rol|oficio|descripci|apariencia|carácter|caracter|historia|voz|relaci)/i.test(nom)) return;
+    var claveN = nom.toLowerCase();
+    if (!vistos[claveN]){ vistos[claveN] = true; nombres.push(nom); }
+  });
+  return nombres;
+}
+function abrirApariciones(){
+  var libro = libroActual(); if (!libro) return;
+  var nombres = nombresDePersonajes(libro);
+  if (!nombres.length){
+    mostrarModal("📊 Apariciones de personajes", "<p>No he podido sacar nombres de las fichas de personajes de este libro. El conteo lee las fichas cuando cada personaje va encabezado por su nombre seguido de dos puntos o de una raya, como «Loli: …».</p>", [{ texto: "Cerrar", clase: "btn-dorado" }]);
+    return;
+  }
+  var totalCaps = libro.capitulos.length;
+  var filasA = nombres.map(function(nom){
+    var escN = nom.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    var reN = new RegExp("\\b" + escN + "\\b", "gi");
+    var primeroN = nom.split(" ")[0];
+    var reP = null;
+    if (primeroN.length >= 3 && primeroN.toLowerCase() !== nom.toLowerCase()){
+      var escP = primeroN.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      reP = new RegExp("\\b" + escP + "\\b", "gi");
+    }
+    var total = 0, ultimo = 0, capsCon = 0;
+    libro.capitulos.forEach(function(c, i){
+      var t = c.texto || "";
+      var n = (t.match(reN) || []).length + (reP ? (t.match(reP) || []).length : 0);
+      total += n; if (n > 0){ ultimo = i + 1; capsCon++; }
+    });
+    return { nombre: nom, total: total, ultimo: ultimo, capsCon: capsCon };
+  }).filter(function(r){ return r.total > 0; }).sort(function(a, b){ return b.total - a.total; });
+  if (!filasA.length){
+    mostrarModal("📊 Apariciones de personajes", "<p>He sacado los nombres de las fichas, pero ninguno aparece en los capítulos con texto. Si los capítulos los nombran de otra manera, el conteo no los caza.</p>", [{ texto: "Cerrar", clase: "btn-dorado" }]);
+    return;
+  }
+  var htmlA = "<p>Menciones contadas en los " + totalCaps + " capítulos (nombre completo y nombre de pila). Quien desaparece muchos capítulos seguidos queda avisado.</p>";
+  filasA.forEach(function(r){
+    htmlA += "<p>· <b>" + esc(r.nombre) + "</b>: " + r.total + " menciones · sale en " + r.capsCon + " de " + totalCaps + " capítulos · última vez, capítulo " + r.ultimo;
+    if (r.ultimo > 0 && totalCaps - r.ultimo >= 5) htmlA += " · <b>⚠ desaparece " + (totalCaps - r.ultimo) + " capítulos hasta el final</b>";
+    htmlA += "</p>";
+  });
+  mostrarModal("📊 Apariciones de personajes", htmlA, [{ texto: "Cerrar", clase: "btn-dorado" }]);
+}
+
+/* ============ Mapa de relaciones ligero (v74) ====
+   El motor saca los vínculos de la biblia, los
+   personajes y la escaleta. Quedan guardados con el
+   libro y viajan en su ficha: la revisión los usa como
+   mapa de continuidad. */
+async function pedirRelacionesYAbrir(libro){
+  registroAnadir("Pidiendo el mapa de relaciones de «" + (libro.titulo || "Sin título") + "»…");
+  try {
+    var materialR = "BIBLIA:\n" + faseComoTexto(libro.biblia).slice(0, 1800) + "\n\nPERSONAJES:\n" + faseComoTexto(libro.personajes).slice(0, 1800) + "\n\nESCALETA:\n" + faseComoTexto(libro.escaleta).slice(0, 1200);
+    var texto = await chatLM([
+      { role: "system", content: SISTEMA_ESCRITORA },
+      { role: "user", content: "Saca el mapa de relaciones de la novela «" + (libro.titulo || "Sin título") + "» desde su material. Solo vínculos que consten en el material; no inventes parejas ni secretos.\n\nFormato EXACTO, una línea por vínculo, con esta marca:\nVÍNCULO: NombreA — NombreB · relación que tienen · secreto que guardan (o - si no hay) · cómo cambia el vínculo a lo largo del libro (o - si no cambia)\n\nMATERIAL:\n" + materialR }
+    ], 900, { pedir: "sacar las relaciones de «" + (libro.titulo || "Sin título") + "»" });
+    var rels = [];
+    (texto || "").split("\n").forEach(function(ln){
+      var mR = ln.match(/^\s*VÍNCULO:\s*(.+?)\s*—\s*(.+?)\s*·\s*(.+?)\s*·\s*(.+?)\s*·\s*(.+)$/);
+      if (mR) rels.push({ a: mR[1].trim(), b: mR[2].trim(), relacion: mR[3].trim(), secreto: mR[4].trim(), evolucion: mR[5].trim() });
+    });
+    if (rels.length){ libro.relaciones = rels; guardarEstado(); registroAnadir("Mapa de relaciones guardado: " + rels.length + " vínculo(s). La revisión ya lo usa."); }
+    else registroAnadir("El motor no ha devuelto vínculos con el formato pedido: el mapa queda como estaba.");
+  } catch (eR) { registroAnadir("Mapa de relaciones: no ha salido (" + (eR && eR.message ? eR.message : eR) + ")."); }
+  abrirRelaciones();
+}
+function abrirRelaciones(){
+  var libro = libroActual(); if (!libro) return;
+  var rels = libro.relaciones || [];
+  var botonesR = [];
+  var htmlR = "";
+  if (rels.length){
+    htmlR = rels.map(function(r){ return "<p style=\"margin:6px 0\"><b>" + esc(r.a) + " — " + esc(r.b) + "</b>: " + esc(r.relacion) + (r.secreto && r.secreto !== "-" ? "<br>· Secreto: " + esc(r.secreto) : "") + (r.evolucion && r.evolucion !== "-" ? "<br>· Cómo cambia: " + esc(r.evolucion) : "") + "</p>"; }).join("");
+    botonesR.push({ texto: "🔁 Volver a pedir al motor", clase: "btn-dorado", accion: function(){ pedirRelacionesYAbrir(libro); } });
+    botonesR.push({ texto: "🗑 Borrar el mapa", clase: "btn-granate", accion: function(){ libro.relaciones = []; guardarEstado(); registroAnadir("Mapa de relaciones de «" + (libro.titulo || "Sin título") + "» borrado."); } });
+  } else {
+    htmlR = "<p>Este libro aún no tiene mapa de relaciones. El motor lo saca de la biblia, los personajes y la escaleta: quién está unido a quién, por qué, qué secreto guardan y cómo cambia el vínculo. Queda guardado con el libro y la revisión lo usa para cazar contradicciones.</p>";
+    botonesR.push({ texto: "✨ Pedirlo al motor", clase: "btn-dorado", accion: function(){ pedirRelacionesYAbrir(libro); } });
+  }
+  botonesR.push({ texto: "Cerrar", clase: "btn-pequeno" });
+  mostrarModal("🕸 Relaciones entre personajes", htmlR, botonesR);
+}
 function volverARevisar(l){
   var m = metricasLibro(l);
   mostrarModal("↩ Volver a revisar «" + (l.titulo || "Sin título") + "»",
@@ -6243,6 +6411,7 @@ function dibujarLibro(){
   $("libro-estado").value = libro.estadoLibro || "En curso";
   dibujarPanelSagaLibro(libro);
   $("prompt-caratula").value = libro.coverPrompt || "";
+  $("diccionario-libro").value = (libro.diccionario || []).join("\n");
   $("sinopsis-libro").value = libro.sinopsis || "";
   dibujarPackKdp();
   dibujarZonaTraduccion(libro);
@@ -6401,6 +6570,11 @@ function fichaLibro(libro){
   ];
   if (libro.dialogo) lineas.push("", "DIÁLOGO (voces y subtexto fijados):", libro.dialogo);
   if (libro.estilo) lineas.push("", "ESTILO (voz, punto de vista, tiempo verbal y tono fijados):", libro.estilo);
+  if (libro.diccionario && libro.diccionario.length) lineas.push("", "PALABRAS DE LA CASA (nombres propios y palabras inventadas de este libro: se escriben exactamente así; no las marques como error ni las cambies al corregir):", libro.diccionario.join(", "));
+  if (libro.relaciones && libro.relaciones.length){
+    lineas.push("", "RELACIONES ENTRE PERSONAJES (mapa de continuidad: respétalas y no las contradigas):");
+    libro.relaciones.forEach(function(r){ lineas.push("- " + r.a + " — " + r.b + ": " + r.relacion + (r.secreto && r.secreto !== "-" ? " · secreto: " + r.secreto : "") + (r.evolucion && r.evolucion !== "-" ? " · evolución: " + r.evolucion : "")); });
+  }
   return lineas.join("\n");
 }
 /* ================= Voz de Iris (estilo fijo de la casa) =================
@@ -7080,6 +7254,7 @@ async function escribirCapitulo(libro, indice){
     });
     var partes0 = extraerTituloYTexto(respuesta0);
     if (!partes0.texto) throw new Error("El modelo no devolvió texto para el capítulo " + (indice + 1) + ".");
+    guardarVersionCap(cap, "antes de escribir el capítulo");
     cap.texto = partes0.texto;
     guardarAlTerminar(null);
     if (partes0.titulo) cap.titulo = partes0.titulo;
@@ -7100,6 +7275,7 @@ async function escribirCapitulo(libro, indice){
     acumulado = String(cap.texto);
     hechas = Math.min(tandas - 1, cap.tandasHechas || 1);
   }
+  guardarVersionCap(cap, "antes de seguir escribiendo por tandas");
   for (var t = hechas; t < tandas; t++){
     if (t > hechas && pararProceso()){
       cap.texto = acumulado;
@@ -7243,6 +7419,7 @@ $("cap-texto").addEventListener("input", dibujarDatosCap);
 $("btn-cap-guardar").addEventListener("click", function(){
   var libro = libroActual(); if (!libro) return;
   libro.capitulos[capActual].titulo = $("cap-titulo-input").value.trim();
+  guardarVersionCap(libro.capitulos[capActual], "antes de guardar a mano");
   libro.capitulos[capActual].texto = $("cap-texto").value;
   guardarEstado();
   aviso($("mensaje-cap"), "ok", "<p>Guardado.</p>");
@@ -7251,6 +7428,7 @@ $("btn-cap-guardar").addEventListener("click", function(){
 $("btn-cap-reescribir").addEventListener("click", async function(){
   var libro = libroActual(); if (!libro) return;
   libro.capitulos[capActual].titulo = $("cap-titulo-input").value.trim();
+  guardarVersionCap(libro.capitulos[capActual], "antes de guardar a mano");
   libro.capitulos[capActual].texto = $("cap-texto").value;
   guardarEstado();
   var btn = this;
@@ -7322,6 +7500,7 @@ async function pasadaRevision(libro, i, estricto, extra){
   if (mejor){
     /* En estricto, si no pasa el corte se mide el texto ORIGINAL
        una vez para tener su antes honesto si aún no lo hay. */
+    guardarVersionCap(cap, "antes de la revisión del Lector 0");
     cap.texto = r.texto;
     cap.nota = r.nota;
     cap.olor = r.olor;
@@ -7338,7 +7517,7 @@ async function pasadaRevision(libro, i, estricto, extra){
       { role: "user", content: encargoRevision(libro, capTmp) }
     ], maxTok, { pedir: "otra pasada de revisión del capítulo " + (i + 1) + " (estricto)" });
     var r2 = parsearRevision(resp2);
-    if (r2 && esMejor(r2, cap)){ cap.texto = r2.texto; cap.nota = r2.nota; cap.olor = r2.olor; if (r2.senales) cap.senales = r2.senales; }
+    if (r2 && esMejor(r2, cap)){ guardarVersionCap(cap, "antes de la revisión estricta"); cap.texto = r2.texto; cap.nota = r2.nota; cap.olor = r2.olor; if (r2.senales) cap.senales = r2.senales; }
   }
   if (typeof cap.nota === "number"){
     registroAnadir("Capítulo " + (i + 1) + " revisado: nota " + String(cap.nota).replace(".", ",") + "/5 · olor " + cap.olor + "/100 · señales: " + (cap.senales ? cap.senales : "—"));
@@ -7404,6 +7583,7 @@ async function pasadaRehacer(libro, i, vuelta){
   if (!texto) throw new Error("la respuesta del rehacer no traía el formato cerrado (marcadores)");
   var antesP = palabras(cap.texto), despuesP = palabras(texto);
   if (despuesP < Math.round(antesP * 0.6)) throw new Error("el rehacer devolvió un capítulo mucho más corto (" + despuesP + " palabras frente a " + antesP + "): no lo guardo, el capítulo queda como estaba");
+  guardarVersionCap(cap, "antes del arreglo");
   cap.texto = texto;
   registroAnadir("Capítulo " + (i + 1) + ": rehecho (vuelta " + vuelta + ") — misma historia, escritura nueva, " + despuesP.toLocaleString("es-ES") + " palabras. Ahora se vuelve a medir.");
   guardarEstado();
@@ -7533,6 +7713,7 @@ async function pasadaCorrector(libro, i){
   var antes = palabras(cap.texto);
   var despues = palabras(r.texto);
   if (despues < Math.round(antes * 0.8)) throw new Error("el Corrector devolvió un capítulo mucho más corto (" + despues + " palabras frente a " + antes + "): no lo guardo, el texto queda como estaba");
+  guardarVersionCap(cap, "antes del corrector");
   cap.texto = r.texto;
   cap.correctorDeteccion = false;
   cap.notaC = r.notaC;
@@ -8394,6 +8575,18 @@ $("btn-analizar-caratula").addEventListener("click", async function(){
   } catch (eAn2) { registroAnadir("Análisis para la carátula: no ha salido (" + (eAn2 && eAn2.message ? eAn2.message : eAn2) + ")."); }
   btnAn.disabled = false; btnAn.textContent = antesAn;
 });
+$("btn-cap-versiones").addEventListener("click", abrirVersionesCapitulo);
+$("btn-guardar-diccionario").addEventListener("click", function(){
+  var libro = libroActual(); if (!libro) return;
+  var vistasD = {}, listaD = [];
+  $("diccionario-libro").value.split("\n").forEach(function(w){ var x = w.trim(); if (x && !vistasD[x.toLowerCase()]){ vistasD[x.toLowerCase()] = true; listaD.push(x); } });
+  libro.diccionario = listaD;
+  guardarEstado();
+  $("mensaje-herramientas").textContent = "Palabras de la casa guardadas: " + listaD.length + ". El corrector y el Lector 0 ya no las marcarán como errores.";
+  registroAnadir("Palabras de la casa de «" + (libro.titulo || "Sin título") + "» guardadas: " + listaD.length + ".");
+});
+$("btn-apariciones").addEventListener("click", abrirApariciones);
+$("btn-relaciones").addEventListener("click", abrirRelaciones);
 $("btn-copiar-caratula").addEventListener("click", function(){
   var libro = libroActual(); if (!libro) return;
   var texto = $("prompt-caratula").value.trim();
