@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icono-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="icono-180.png" />
     <meta name="theme-color" content="#0d1b2e" />
-    <meta name="maquina-version" content="v45-2026-12-26-the80s" />
+    <meta name="maquina-version" content="v46-2026-12-26-the80s" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>Máquina de escribir The 80s</title>
@@ -516,7 +516,7 @@
       <section id="scr-inicio">
         <div class="carcasa-papel">
         <h1>Máquina de escribir The 80s</h1>
-        <p class="suave pequeno" id="version-visible">Máquina de escribir The 80s · Versión v45-2026-12-26-the80s · solo código · una sola versión para los dos ordenadores · con prompts por género · con la Voz de Iris y David · consejos del profesor aplicados en cada encargo (no se leen: se usan como prompt) · los terminados salen a tu carpeta · canon compacto = menos tokens</p>
+        <p class="suave pequeno" id="version-visible">Máquina de escribir The 80s · Versión v46-2026-12-26-the80s · solo código · una sola versión para los dos ordenadores · con prompts por género · con la Voz de Iris y David · consejos del profesor aplicados en cada encargo (no se leen: se usan como prompt) · los terminados salen a tu carpeta · canon compacto = menos tokens</p>
         
 
         <div class="estado-motor">
@@ -3575,6 +3575,7 @@ function registroAnadir(texto){
   estado.registroDia = hoyClave;
   if (!Array.isArray(estado.registro)) estado.registro = [];
   estado.registro.push({ hora: horaRegistro(), texto: String(texto || "") });
+  ultimaActividadCola = Date.now();
   if (estado.registro.length > 5000) estado.registro = estado.registro.slice(-5000);
   registroPintar();
   guardarEstado();
@@ -9281,6 +9282,7 @@ function mediasPiezas(){
   return estado.mediasPiezas;
 }
 function registrarTiempoPieza(tipo, segs){
+  vigiaColaRelances = 0;
   if (!(segs >= 5) || segs > 1500) return;
   var m = mediasPiezas();
   var nClave = tipo === "escribir" ? "nE" : (tipo === "revision" ? "nR" : "nC");
@@ -9500,6 +9502,9 @@ function actualizarMedidoresCola(){
   var e3 = $("cola-libro-de"); if (e3) e3.textContent = p.terminada ? "✓ Cola terminada: " + p.total + " libro(s)" : "Cola de libros · libro " + p.actual + " de " + p.total;
 }
 var colaCorriendo = false;
+var colaGeneracion = 0;
+var ultimaActividadCola = Date.now();
+var vigiaColaRelances = 0;
 /* Subir o bajar un libro en el orden manual: se intercambia con
    su vecino, se guarda y se repinta la lista ya numerada. */
 function moverLibroCola(id, direccion){
@@ -9605,11 +9610,56 @@ async function crearFasesQueFaltan(libro){
   }
   return !faseQueFaltaCandado(libro);
 }
+/* Vigía de la cola (v46): cada 30 s comprueba dos cosas.
+   Una: si hay una versión nueva pendiente y ya no hay trabajo
+   en marcha, la aplica (recarga) ahora que es seguro.
+   Dos: si la cola se cree «en marcha» pero lleva 4 minutos
+   sin una línea en el registro, sin generación en el motor y
+   sin carga de modelo en curso, el bucle está muerto aunque
+   los botones digan lo contrario: lo escribe en el registro,
+   invalida el bucle viejo (generación) y reinicia la cola
+   sola desde el punto guardado. Máximo 2 relances seguidos
+   sin que se termine ninguna pieza; al tercero la deja
+   PARADA de verdad, con el motivo en pantalla, en vez de un
+   «En marcha» en falso. */
+function vigiaCola(){
+  if (typeof versionPendienteAplicar !== "undefined" && versionPendienteAplicar && !colaCorriendo && !(estado.trabajoEnMarcha && estado.trabajoEnMarcha.tipo)){
+    var vP = versionPendienteAplicar;
+    versionPendienteAplicar = "";
+    registroAnadir("Ahora que no hay trabajo en marcha, me actualizo a " + vP + ".");
+    location.replace(location.href.split("#")[0].split("?")[0] + "?v=" + Date.now());
+    return;
+  }
+  var cola = estado.colaContinuar;
+  if (!cola || !cola.enMarcha || cola.pausada || !colaCorriendo || window.__pararCola) return;
+  if (motorVivo.activo){ ultimaActividadCola = Date.now(); return; }
+  if (typeof modeloEstado !== "undefined" && modeloEstado === "cargando"){ ultimaActividadCola = Date.now(); return; }
+  var quietoMs = Date.now() - ultimaActividadCola;
+  if (quietoMs < 240000) return;
+  vigiaColaRelances++;
+  registroAnadir("⚠ Vigía de la cola: llevaba " + Math.round(quietoMs / 60000) + " min sin actividad ni generación y el medidor seguía en «En marcha»: el bucle se había quedado colgado.");
+  colaGeneracion++;
+  colaCorriendo = false;
+  if (vigiaColaRelances <= 2){
+    registroAnadir("Reinicio la cola sola desde el punto guardado (relance " + vigiaColaRelances + " de 2).");
+    ultimaActividadCola = Date.now();
+    ejecutarCola();
+  } else {
+    cola.enMarcha = false;
+    cola.pausada = true;
+    cola.motivoPausa = "El bucle se colgó dos veces seguidas sin actividad: la cola está parada de verdad. Toca «Empezar / Seguir» para intentarlo otra vez.";
+    guardarEstado();
+    dibujarCola();
+    registroAnadir("La cola queda PARADA de verdad, nada de «En marcha» en falso: " + cola.motivoPausa);
+  }
+}
+setInterval(vigiaCola, 30000);
 async function ejecutarCola(){
   if (colaCorriendo) return;
   var cola = estado.colaContinuar;
   if (!cola || !cola.librosIds.length) return;
   colaCorriendo = true;
+  var miGenCola = ++colaGeneracion;
   window.__pararCola = false;
   cola.pausada = false;
   cola.enMarcha = true;
@@ -9621,10 +9671,14 @@ async function ejecutarCola(){
   var falloGlobal = "";
   var falloTimeout = "";
   var capituloParaMostrar = null;
+  var saltadosYaHechos = [];
+  try {
   for (var bi = 0; bi < cola.librosIds.length; bi++){
+    if (miGenCola !== colaGeneracion) return;
     if (window.__pararCola) break;
     var libro = estado.libros.find(function(l){ return l.id === cola.librosIds[bi]; });
-    if (!libro || libroColaHecho(libro)) continue;
+    if (!libro) continue;
+    if (libroColaHecho(libro)){ saltadosYaHechos.push(libro.titulo || "Sin título"); continue; }
     /* Fases dentro de la cola (orden de David 2026-12-21): si a este
        libro le falta personajes, biblia o escaleta Y todavía tiene
        capítulos por escribir, la cola CREA lo que falte con LM Studio,
@@ -9774,6 +9828,12 @@ async function ejecutarCola(){
     if (falloGlobal) break;
     dibujarCola();
   }
+  if (saltadosYaHechos.length) registroAnadir("Ya cerrados del todo, saltados en esta pasada: " + saltadosYaHechos.join(", ") + ".");
+  } catch (eCola) {
+    registroAnadir("La cola se ha parado por un fallo inesperado: " + (eCola && eCola.message ? eCola.message : eCola) + ". Todo lo hecho queda guardado; toca «Empezar / Seguir» para continuar por el mismo sitio.");
+    falloGlobal = "Fallo inesperado: " + (eCola && eCola.message ? eCola.message : String(eCola));
+  }
+  if (miGenCola !== colaGeneracion) return;
   progresoFin();
   colaCorriendo = false;
   if (estado.colaContinuar){
@@ -9877,9 +9937,15 @@ $("btn-hibernar-inicio").addEventListener("click", function(){ hibernar("inicio"
 var VERSION_APP = "";
 try { var mv = document.querySelector('meta[name="maquina-version"]'); if (mv) VERSION_APP = mv.getAttribute("content") || ""; } catch (e) {}
 var versionNuevaDetectada = "";
+var versionPendienteAplicar = "";
 async function actualizarSolo(vNueva){
   /* Versión nueva detectada: guarda, confirma que se guardó y recarga
      sola. Si el guardado no se confirma, no recarga y deja el aviso. */
+  if (colaCorriendo || (estado.trabajoEnMarcha && estado.trabajoEnMarcha.tipo)){
+    versionPendienteAplicar = vNueva;
+    registroAnadir("Versión nueva " + vNueva + " detectada: NO me actualizo en mitad del trabajo; se aplicará sola cuando la cola pare.");
+    return;
+  }
   registroAnadir("Versión nueva " + vNueva + " detectada: guardo y me actualizo sola.");
   guardarAlTerminar("antes de actualizar a " + vNueva);
   var esperas = 0;

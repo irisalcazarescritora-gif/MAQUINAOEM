@@ -1,35 +1,50 @@
-MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v45 (v45-2026-12-26-the80s)
-Señal de la nueva: «Versión v45-2026-12-26-the80s». Claves
+MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v46 (v46-2026-12-26-the80s)
+Señal de la nueva: «Versión v46-2026-12-26-the80s». Claves
 intactas; la cola se retoma igual. Sube a la raíz del repo el
 index, el manifest.json, el sw.js y los iconos, como siempre.
-ESTA v45 TRAE TAMBIÉN LA v44: sube solo esta.
+ESTA v46 TRAE TAMBIÉN LA v45 Y LA v44: sube solo esta.
 
-NOVEDAD: EL MOTOR SE CONECTA SOLO
-Lo pediste señalando el bloque del motor: «aqui se tiene que
-conectar automaticamente». Hecho:
+ARREGLO: LA COLA QUE DECÍA «EN MARCHA» SIN MOVERSE
+Lo que pasó, visto en vivo en tu pestaña: la cola marcaba
+«en curso» a «Anatomía de una risa seca», pero ese libro ya
+está cerrado del todo (30 de 30 capítulos con texto, 30 de
+30 medidos, 0 por cerrar), no había ninguna petición en
+curso y el registro llevaba parado desde las 10:46:25. La
+cadena fue esta: subiste la v44, la pestaña la detectó y SE
+RECARGÓ EN MITAD DE LA COLA para actualizarse, la
+reanudación relanzó la cola, y el bucle murió en silencio
+antes de la primera pieza. Como el bucle no tenía red de
+seguridad, los botones se quedaron en «trabajando» para
+siempre: «En marcha» en falso y «Empezar» deshabilitado.
 
-1) Al abrir la app, ella misma comprueba tu LM Studio/Bionic
-   con la dirección guardada (la llamada es solo la lista de
-   modelos: 0 tokens), elige el modelo, enciende el piloto y
-   lo manda calentar. Sin tocar el botón «Motor LM Studio».
-2) Si al abrir Bionic aún está cerrado, la app no se rinde:
-   lo reintenta sola cada 30 segundos, con una sola línea en
-   el registro, y en cuanto Bionic aparece se conecta y
-   calienta sin que hagas nada.
-3) Si la página se recargó con la cola en marcha y aún no
-   había modelo, antes la reanudación se negaba hasta que
-   comprobaras tú el motor. Ya no: la reanudación espera a la
-   conexión automática y, en cuanto el motor responde, la
-   cola se retoma sola.
-4) Al volver a la pestaña después de estar en otra, si el
-   motor no está «listo», se vuelve a conectar sola.
+La v46 lo arregla en cuatro sitios:
 
-El botón «Motor LM Studio» se queda para cuando quieras
-cambiar la dirección o el modelo a mano; para el día a día
-ya no hace falta.
+1) LAS ACTUALIZACIONES YA NO RECARGAN EN MITAD DEL TRABAJO.
+   Si llega una versión nueva con la cola en marcha, queda
+   pendiente y se aplica sola cuando la cola pare. Nunca más
+   una recarga sorpresa a mitad de un libro.
+2) RED DE SEGURIDAD EN EL BUCLE. Si algo falla dentro de la
+   cola, el fallo queda escrito en el registro («La cola se
+   ha parado por un fallo inesperado: …»), la cola se pone
+   en pausa DE VERDAD y los botones quedan libres.
+3) VIGÍA DE LA COLA. Cada 30 segundos comprueba que la cola
+   que se cree en marcha esté viva: si lleva 4 minutos sin
+   una línea, sin generar y sin cargar el modelo, la da por
+   colgada, lo escribe, y la reinicia sola desde el punto
+   guardado (hasta 2 relances seguidos; al tercero la deja
+   parada de verdad, con el motivo en pantalla).
+4) LOS LIBROS YA CERRADOS SE SALTAN A LA VISTA. Al barrer la
+   cola, los que ya están cerrados del todo quedan en una
+   línea del registro («Ya cerrados del todo, saltados en
+   esta pasada: …») y la cola va al siguiente con trabajo.
 
-Trae todo lo anterior: v44 (avisos de pieza lenta y cortes
-de silencio más cortos), v43 (crear paso a paso y textos
-fuera), v41 (guardián anti-pausa), v40 (libros huecos),
-v39 («De qué va»), v38, v37 (Corrector en dos tiempos), v36,
-v35, v34, v33, v32, v31, v30 y v29.
+Al subir esta v46, tu pestaña actual (en v44) se recargará
+sola una última vez —esa sí hace falta— y la cola se
+retomará sola con el bucle ya blindado: saltará «Anatomía»
+y seguirá con el siguiente libro que tenga trabajo real.
+
+Trae todo lo anterior: v45 (el motor se conecta solo), v44
+(avisos de pieza lenta y cortes más cortos), v43 (crear paso
+a paso y textos fuera), v41 (guardián anti-pausa), v40
+(libros huecos), v39 («De qué va»), v38, v37, v36, v35, v34,
+v33, v32, v31, v30 y v29.
