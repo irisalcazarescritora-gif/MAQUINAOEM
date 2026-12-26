@@ -1,39 +1,41 @@
-MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v77 (v77-2026-12-26-the80s)
+MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v79 (v79-2026-12-26-the80s)
 Señal de la nueva: la cabecera dice «Máquina de escribir
-de los 80 · v77 · 26-12-2026» y el icono lleva el sello
-«v77» abajo a la derecha. Sube a la raíz del repo el
-index, el manifest.json, el sw.js y los iconos. ESTA v77
-LO TRAE TODO (v54–v76 dentro): sube solo esta.
+de los 80 · v79 · 26-12-2026» y el icono lleva el sello
+«v79» abajo a la derecha. Sube a la raíz del repo el
+index, el manifest.json, el sw.js y los iconos. ESTA v79
+LO TRAE TODO (v54–v78 dentro): sube solo esta.
 
-LOS LIBROS CON CAPÍTULOS YA NO SALEN COMO HUECOS.
-Tenías razón y era un peligro: el detector de «Libros
-huecos» sumaba señales de papeles (sin sinopsis, sin
-idea, sin biblia, sin personajes) y tus libros subidos
-a mano YA TERMINADOS —el «365 días» v55, el «60 días»
-v9, los que subes para que la Máquina los revise—
-salían en la lista de borrar con dos señales, aunque
-traen los 30 capítulos escritos. Un dedo equivocado y
-eliminas un libro entero.
+1 · EL LIBRO NACE TRABAJANDO.
+Si le has dicho al programa que genere los personajes,
+no tiene que enseñarte el editor vacío esperando tu
+dedo. Desde esta versión, al crear un libro —por el
+formulario, por la guía o desde las propuestas— el
+libro entra en la cola (sin pisar la que hubiera) y la
+cola ARRANCA SOLA a crear lo que falte: personajes,
+biblia, escaleta, diálogo y estilo, y después los
+capítulos. La pantalla que se abre es la de la cola,
+donde se le ve rellenándolo todo él solo. La doctrina
+vieja («el libro nace parado en la fase 1») queda
+revocada por tu orden. Pararlo sigue siendo tu botón
+«⏸ Pausar» de la cola, como siempre: nadie para la
+Máquina más que tú, pero tampoco te espera a ti para
+empezar lo que le has mandado.
 
-La regla nueva, de raíz: un libro con UN SOLO capítulo
-con texto no es hueco, jamás, le falten los papeles que
-le falten. Y un libro con historia guardada (sinopsis,
-idea o biblia) tampoco, aunque aún no tenga capítulos:
-un libro recién creado con su idea no es una cáscara.
-En «Libros huecos» quedan solo las cáscaras de verdad:
-sin capítulos, sin historia y sin título o sin
-personajes —los duplicados vacíos y las entradas
-fantasma—. La ventana lo dice ahora en su primera
-línea, para que se sepa antes de tocar nada.
-
-Probado con seis casos, incluidos tus dos libros
-subidos y «Anatomía»: ninguno sale; el «Libro nuevo
-(título por elegir)» vacío y el duplicado vacío de
-«El susurro del espejo» siguen saliendo, que son los
-que tienen que salir.
-
-Y tus libros subidos sin papeles no quedan cojos:
-cuando la cola los revise, la Máquina les reconstruye
-la biblia, los personajes y la escaleta desde sus
-propios capítulos (eso es de la v72), y entonces la
-revisión ya tiene de dónde agarrarse.
+2 · LAS 10 NOVELAS PAUSAN EL MUNDO Y PREGUNTAN AL SALIR.
+Tal como lo contaste: le das a «✔ Pedir las 10
+novelas» y la Máquina PAUSA todo lo que esté haciendo
+—la cola se para como con su botón y se espera a que
+la pieza en curso termine (hasta un minuto)— para que
+el motor, que es uno solo, no se pise consigo mismo.
+Salen las 10 propuestas y eliges: crear una, varias,
+las diez, NINGUNA (hay botón que lo dice así cuando aún
+no has creado ninguna) o pedir otras 10. Y al terminar,
+si había algo pausado y has creado alguna, la Máquina
+te pregunta: «¿Seguimos por donde íbamos o vamos con
+la novela nueva?» Por donde íbamos reanuda la cola tal
+cual estaba, con las nuevas en su sitio; la novela
+nueva la pone la primera de la cola (orden manual, lo
+dice el registro y lo puedes cambiar en la pantalla de
+la cola) y arranca con ella. Si no creas ninguna y
+había cola pausada, la cola sigue por donde iba sin
+preguntar: no hay novela nueva a la que ir.

@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icono-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="icono-180.png" />
     <meta name="theme-color" content="#0d1b2e" />
-    <meta name="maquina-version" content="v77-2026-12-26-the80s" />
+    <meta name="maquina-version" content="v79-2026-12-26-the80s" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>Máquina de escribir de los 80</title>
@@ -418,6 +418,17 @@
       .cabecera-libro{ display:flex; gap:18px; align-items:center; margin:8px 0; }
       .cabecera-libro .portada-mini{ margin:0; }
       .cabecera-datos{ flex:1 1 auto; min-width:0; text-align:center; }
+    /* v78: los botones importantes, en dorado de verdad
+       (pedido de David: que el dorado SE VEA). Solo los
+       que mandan: crear paso a paso y continuar. */
+    #btn-ir-crear, #btn-ir-cola, button.btn-continuar{
+      background:linear-gradient(180deg,#ffe082,#e6b93d) !important;
+      color:#2a1e05 !important;
+      border:2px solid #a87f1f !important;
+      box-shadow:0 0 0 3px rgba(255,215,106,.38), 0 4px 14px rgba(0,0,0,.35);
+      font-weight:800;
+      text-shadow:none;
+    }
       .tarea-fila{ border:1px solid var(--borde); border-radius:10px; padding:10px 12px; margin:8px 0; }
       .tarea-ahora{ border:2px solid var(--dorado); box-shadow:0 0 0 3px rgba(255,215,106,.35); background:rgba(255,215,106,.07); }
 
@@ -6023,6 +6034,14 @@ function parsearDiezIdeas(texto){
 }
 async function pedirDiezNovelas(){
   var d = guia.datos;
+  if (colaCorriendo && !guia.pausadaPorIdeas){
+    window.__pararCola = true;
+    if (estado.colaContinuar){ estado.colaContinuar.pausada = true; estado.colaContinuar.enMarcha = false; estado.colaContinuar.motivoPausa = ""; guardarEstado(); }
+    limpiarTrabajoEnMarcha("cola");
+    guia.pausadaPorIdeas = true;
+    registroAnadir("He pausado todo lo que estaba en marcha para pedir las 10 propuestas: el motor es uno solo y así no se pisan. Cuando elijas, la Máquina te preguntará si seguimos por donde íbamos o vamos con la novela nueva.");
+    for (var espera79 = 0; espera79 < 30 && colaCorriendo; espera79++) await new Promise(function(r){ setTimeout(r, 2000); });
+  }
   var ctx = "Formato: " + (d.formato === "__azar" ? "al azar" : ((FORMATOS[d.formato] || {}).nombre || "novela")) +
     " · Géneros: " + (d.generosAzar || !(d.generos || []).length ? "al azar" : d.generos.join(", ")) +
     " · Subgéneros: " + (d.subgenerosAzar || !(d.subgeneros || []).length ? "ninguno concreto" : d.subgeneros.join(", ")) +
@@ -6045,6 +6064,45 @@ async function pedirDiezNovelas(){
     mostrarIdeas10();
   } catch (e10) { registroAnadir("Las 10 propuestas no han salido (" + (e10 && e10.message ? e10.message : e10) + "). No se ha creado nada."); }
 }
+function cerrarIdeas10(){
+  if (!guia) return;
+  var pausada = !!guia.pausadaPorIdeas;
+  var creadas = Object.keys(guia.ideas10Creadas || {}).length;
+  var ultimoId = window.__libroId;
+  guia = null;
+  if (!creadas){
+    if (pausada){ registroAnadir("Sin crear ninguna: la cola sigue por donde iba."); ejecutarCola(); ir("cola"); }
+    else ir("inicio");
+    return;
+  }
+  if (pausada){
+    mostrarModal("¿Por dónde seguimos?",
+      "<p>Has creado " + creadas + " novela(s) nueva(s) y la cola quedó pausada por las propuestas. ¿Seguimos por donde íbamos o vamos con la novela nueva?</p>",
+      [
+        { texto: "Seguir por donde íbamos", clase: "btn-dorado", accion: function(){ registroAnadir("Seguimos por donde íbamos: la cola se reanuda tal cual estaba, con las novelas nuevas en su sitio."); ejecutarCola(); ir("cola"); } },
+        { texto: "Ir con la novela nueva", clase: "btn-granate", accion: function(){
+          var cola = estado.colaContinuar;
+          if (cola && ultimoId && cola.librosIds.indexOf(ultimoId) >= 0){
+            cola.librosIds = [ultimoId].concat(cola.librosIds.filter(function(x){ return x !== ultimoId; }));
+            cola.orden = "manual";
+            guardarEstado();
+          }
+          registroAnadir("Vamos con la novela nueva: queda la primera de la cola (orden manual; lo puedes cambiar en la pantalla de la cola) y la cola arranca con ella.");
+          ejecutarCola(); ir("cola");
+        } }
+      ]);
+    return;
+  }
+  var cola79 = estado.colaContinuar;
+  if (cola79 && ultimoId && cola79.librosIds.indexOf(ultimoId) >= 0){
+    cola79.librosIds = [ultimoId].concat(cola79.librosIds.filter(function(x){ return x !== ultimoId; }));
+    cola79.orden = "manual";
+    guardarEstado();
+  }
+  registroAnadir("La cola arranca con la novela nueva delante.");
+  ejecutarCola();
+  ir("cola");
+}
 function crearLibroDeIdea10(idx){
   if (!guia || !guia.ideas10 || !guia.ideas10[idx]) return;
   var d = guia.datos;
@@ -6053,7 +6111,9 @@ function crearLibroDeIdea10(idx){
   var fasesGuia = { personajes: d.personajesTexto || "", biblia: d.bibliaTexto || "", escaleta: d.escaletaTexto || "" };
   iniciarCrear();
   aplicarFormularioCrear(f);
+  window.__crearSinArrancar = true;
   $("btn-crear-libro").click();
+  window.__crearSinArrancar = false;
   aplicarFasesGuia(fasesGuia);
   guia.ideas10Creadas[idx] = true;
   registroAnadir("Novela creada desde las propuestas: «" + idea.titulo + "».");
@@ -6075,7 +6135,8 @@ function mostrarIdeas10(){
     guia.ideas10.forEach(function(_, i){ if (!(guia.ideas10Creadas || {})[i]) crearLibroDeIdea10(i); });
   } });
   botones10.push({ texto: "🔁 Pedir otras 10", clase: "btn-pequeno", accion: function(){ pedirDiezNovelas(); } });
-  botones10.push({ texto: "✔ Terminar", clase: "btn-granate", accion: function(){ guia = null; ir("inicio"); } });
+  var algunaCreada79 = Object.keys(creadas).length > 0;
+  botones10.push({ texto: algunaCreada79 ? "✔ Terminar" : "Ninguna: no crear ninguna", clase: "btn-granate", accion: function(){ cerrarIdeas10(); } });
   mostrarModal("10 novelas para elegir", html10, botones10);
 }
 $("guia-salir").addEventListener("click", function(){ guia = null; ir("inicio"); });
@@ -6382,6 +6443,19 @@ $("archivo-idea").addEventListener("change", async function(){
   }
 });
 /* ---------- Crear el libro ---------- */
+/* v79: el libro recién creado entra en la cola que
+   haya (sin pisarla) para que la Máquina lo trabaje
+   sola: personajes, biblia, escaleta y lo que falte. */
+function encolarLibroNuevo(libro){
+  if (!libro) return;
+  var cola = estado.colaContinuar;
+  if (!cola || !Array.isArray(cola.librosIds)){
+    estado.colaContinuar = { librosIds: [libro.id], pausada: false, enMarcha: false, motivoPausa: "", libroActual: 0, capituloActual: 0, ritmo: "todos", orden: "adelantado", creada: new Date().toLocaleString("es-ES") };
+  } else if (cola.librosIds.indexOf(libro.id) < 0){
+    cola.librosIds.push(libro.id);
+  }
+  guardarEstado();
+}
 $("btn-crear-libro").addEventListener("click", function(){
   var form = leerFormularioCrear();
   var uso = form.usoTexto;
@@ -6443,13 +6517,15 @@ $("btn-crear-libro").addEventListener("click", function(){
   guardarEstado();
   actualizarOrigenes();
   window.__libroId = libro.id;
-  /* Crear NUNCA encadena nada: el libro nace parado en la fase 1
-     (Personajes), esperando a David. No se generan los personajes
-     solos ni se escribe ningún capítulo: cada fase se hace en su
-     pantalla, cuando él lo manda, y la escritura queda además
-     protegida por el candado duro de fases. */
-  abrirPaso("personajes");
-  aviso($("mensaje-paso"), "info", "<p><b>Libro creado y guardado.</b> Estás en la fase 1, <b>Personajes</b>: aquí decides quiénes son (con «Generar con LM Studio» o escribiéndolos tú) y pulsas «Guardar». Después vendrán la biblia y la escaleta, en ese orden, y solo entonces se podrá escribir. Crear el libro no ha escrito nada ni lo escribirá solo.</p>");
+  /* v79 (David revoca la doctrina vieja): si el programa
+     tiene que generar los personajes, la biblia y la
+     escaleta, que los genere ÉL SOLO. El libro nace en la
+     cola y la cola arranca sola; nada de nacer parado en
+     un editor vacío esperando un dedo. Pararlo sigue
+     siendo su botón «⏸ Pausar» de la cola. */
+  encolarLibroNuevo(libro);
+  registroAnadir("Libro creado: «" + (libro.titulo || "Sin título") + "». Entra en la cola y la Máquina se pone a crear lo que falte (personajes, biblia, escaleta…) sin esperar a que toques nada.");
+  if (!window.__crearSinArrancar){ ejecutarCola(); ir("cola"); }
 });
 /* Parte un texto en capítulos por las líneas «Capítulo N…» (si no
    hay marcas, todo el texto es el capítulo 1). */
