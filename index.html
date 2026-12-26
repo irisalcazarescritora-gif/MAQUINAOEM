@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icono-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="icono-180.png" />
     <meta name="theme-color" content="#0d1b2e" />
-    <meta name="maquina-version" content="v64-2026-12-26-the80s" />
+    <meta name="maquina-version" content="v68-2026-12-26-the80s" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>Máquina de escribir The 80s</title>
@@ -133,7 +133,21 @@
         padding:16px;
         margin:12px 0;
       }
-      .tarjeta .titulo-libro{ font-family:Georgia,serif; font-size:21px; color:var(--texto); margin:0 0 4px; }
+      .tarjeta .titulo-libro{ font-family:Georgia,serif; font-size:27px; font-weight:700; line-height:1.25; letter-spacing:.2px; color:var(--texto); margin:0 0 6px; }
+      /* Titular de la pantalla de terminados (v65):
+         centrado, grande, en azul y con el halo luminoso
+         alrededor, para verlo de un vistazo. */
+      #scr-terminados h3{
+        text-align:center;
+        font-size:28px;
+        color:#8fd0ff;
+        text-shadow:0 0 16px rgba(126,195,255,.85), 0 0 34px rgba(126,195,255,.45);
+        border:2px solid rgba(126,195,255,.75);
+        box-shadow:0 0 18px rgba(126,195,255,.45), inset 0 0 12px rgba(126,195,255,.18);
+        border-radius:14px;
+        padding:14px 10px;
+        margin:22px 0 14px;
+      }
       .etiqueta{
         display:inline-block; font-size:13px; color:var(--dorado-claro);
         border:1px solid var(--borde); border-radius:999px; padding:2px 10px; margin:2px 4px 2px 0;
@@ -556,7 +570,7 @@
       <section id="scr-inicio">
         <div class="carcasa-papel">
         <h1>Máquina de escribir The 80s</h1>
-        <p class="suave pequeno" id="version-visible">Máquina de escribir The 80s · Versión v64-2026-12-26-the80s · solo código · una sola versión para los dos ordenadores · con prompts por género · con la Voz de Iris y David · consejos del profesor aplicados en cada encargo (no se leen: se usan como prompt) · los terminados salen a tu carpeta · canon compacto = menos tokens</p>
+        <p class="suave pequeno" id="version-visible">Máquina de escribir The 80s · Versión v68-2026-12-26-the80s · solo código · una sola versión para los dos ordenadores · con prompts por género · con la Voz de Iris y David · consejos del profesor aplicados en cada encargo (no se leen: se usan como prompt) · los terminados salen a tu carpeta · canon compacto = menos tokens</p>
         
 
         <div class="fila-motor">
@@ -605,6 +619,7 @@
           <button type="button" class="btn-pequeno" id="btn-huecos">🧹 Buscar libros huecos</button>
           <button type="button" class="btn-pequeno" id="btn-duplicados">🧹 Buscar libros duplicados</button>
           <button type="button" class="btn-pequeno" id="btn-auditar">🔍 Revisar toda la biblioteca</button>
+          <button type="button" class="btn-pequeno" id="btn-titulos">🏷 Poner título a los libros sin título</button>
         </div>
         <div id="bloque-en-curso">
           <div id="lista-libros"></div>
@@ -2980,6 +2995,18 @@ function faseComoTexto(v){
 function repararFasesLibro(libro){
   var campos = ["biblia", "personajes", "escaleta", "dialogo", "estilo", "idea", "sinopsis"];
   var tocado = false;
+  /* v67: la sinopsis que hay, cargada: si el libro no
+     tiene sinopsis propia pero su biblia la trae (los
+     importados la llevan dentro), sube a su campo. */
+  if (typeof libro.sinopsis === "string" && !libro.sinopsis.trim() && libro.biblia){
+    var sinBiblia = "";
+    if (typeof libro.biblia === "object" && typeof libro.biblia.sinopsis === "string") sinBiblia = libro.biblia.sinopsis;
+    if (!sinBiblia && typeof libro.biblia === "string"){
+      var mmSin = libro.biblia.match(/sinopsis\s*[:\-]\s*([\s\S]{40,1500})/i);
+      if (mmSin) sinBiblia = mmSin[1].split(/\n\s*(personajes|mundo|formato|g[eé]nero|subg[eé]nero|braindump|tono|pov|estructura|escaleta)\s*[:\-]/i)[0];
+    }
+    if (sinBiblia && sinBiblia.trim()){ libro.sinopsis = sinBiblia.trim(); tocado = true; }
+  }
   campos.forEach(function(c){
     if (libro[c] !== null && libro[c] !== undefined && typeof libro[c] !== "string"){
       libro[c] = faseComoTexto(libro[c]);
@@ -2990,6 +3017,15 @@ function repararFasesLibro(libro){
      lista con textos de verdad y las clasificaciones siempre
      listas — un solo campo raro no puede tumbar el inicio. */
   if (libro.titulo !== null && libro.titulo !== undefined && typeof libro.titulo !== "string"){ libro.titulo = faseComoTexto(libro.titulo); tocado = true; }
+  /* v65: fuera el «(copia importada)» de los títulos: es
+     una marca de la importación, no parte del título, y se
+     colaba hasta en el prompt de la carátula. Si el prompt
+     guardado lo llevaba, se rehace con el título limpio. */
+  if (typeof libro.titulo === "string" && /\(copia importada\)/i.test(libro.titulo)){
+    libro.titulo = libro.titulo.replace(/\s*\(copia importada\)\s*/gi, " ").replace(/\s{2,}/g, " ").trim();
+    if (typeof libro.coverPrompt === "string" && /\(copia importada\)/i.test(libro.coverPrompt)) libro.coverPrompt = promptDeLibro(libro);
+    tocado = true;
+  }
   if (!Array.isArray(libro.capitulos)){ libro.capitulos = []; tocado = true; }
   libro.capitulos = libro.capitulos.map(function(c){
     if (typeof c === "string"){ tocado = true; return { titulo: "", texto: c, nota: null, olor: null, notaAntes: null, olorAntes: null, palabrasAntes: null, senales: "", senalesAntes: null }; }
@@ -4936,6 +4972,113 @@ $("btn-plegar-terminados").addEventListener("click", function(){
   aplicarPlegados();
 });
 $("btn-huecos").addEventListener("click", abrirHuecos);
+
+/* ============ Títulos para los libros sin título (v68) ====
+   Libros sin título de verdad (vacío o genérico: «Libro
+   28», «Nueva novela», «Sin título») pero CON historia:
+   biblia, escaleta, personajes o capítulos con texto. A
+   esos no hay que borrarlos: hay que ponerles nombre. La
+   ventana enseña de qué va cada uno y dos caminos: que el
+   motor proponga 6 títulos desde su propio material y
+   elegir uno, o escribirlo a mano. */
+function tituloEsGenerico(l){
+  var t = faseComoTexto(l.titulo).trim();
+  return !t || /^(sin título|sin titulo|libro \d+|nueva novela|nuevo libro|sin nombre)$/i.test(t);
+}
+function libroTieneHistoria(l){
+  if (deQueVaDe(l)) return true;
+  if (faseComoTexto(l.personajes).trim()) return true;
+  if (faseComoTexto(l.escaleta).trim()) return true;
+  return (l.capitulos || []).some(function(c){ return palabras(c.texto) > 0; });
+}
+function librosSinTitulo(){
+  return estado.libros.filter(function(l){ return tituloEsGenerico(l) && libroTieneHistoria(l); });
+}
+function ponerTituloLibro(l, nuevo){
+  nuevo = (nuevo || "").trim();
+  if (!nuevo) return;
+  var antes = l.titulo;
+  l.titulo = nuevo.replace(/\s*\(copia importada\)\s*/gi, " ").replace(/\s{2,}/g, " ").trim();
+  if (typeof l.coverPrompt === "string" && l.coverPrompt) l.coverPrompt = promptDeLibro(l);
+  guardarEstado();
+  registroAnadir("Título puesto: «" + (antes || "Sin título") + "» ahora es «" + l.titulo + "».");
+  dibujarInicio();
+  abrirTitulos();
+}
+async function pedirTitulosConMotor(l, boton){
+  var antes = boton.textContent;
+  boton.disabled = true;
+  boton.textContent = "Pidiendo títulos a tu motor…";
+  var material = "";
+  var sin = faseComoTexto(l.sinopsis).trim() || sinopsisDeLibro(l);
+  if (sin) material += "SINOPSIS:\n" + sin.slice(0, 900);
+  var bib = faseComoTexto(l.biblia).trim();
+  if (bib) material += (material ? "\n\n" : "") + "BIBLIA:\n" + bib.slice(0, 1800);
+  var pers = faseComoTexto(l.personajes).trim();
+  if (pers) material += "\n\nPERSONAJES:\n" + pers.slice(0, 800);
+  var caps = l.capitulos || [];
+  for (var i = 0; i < caps.length; i++){
+    var t = (caps[i].texto || "").trim();
+    if (t.length > 200){ material += "\n\nARRANQUE DEL PRIMER CAPÍTULO:\n" + t.slice(0, 1200); break; }
+  }
+  try {
+    var texto = await chatLM([
+      { role: "system", content: SISTEMA_ESCRITORA },
+      { role: "user", content: "Esta novela no tiene título todavía. Propón 6 títulos DIFERENTES entre sí para ella, sacados de SU historia: sus personajes, su lugar, su conflicto, una imagen o una frase suya. Género: " + ((l.generos || []).concat(l.subgeneros || []).join(", ") || "ficción") + ".\n\nReglas:\n- Títulos de novela de verdad: cortos y con gancho, de 2 a 7 palabras.\n- Nada de títulos genéricos que valgan para cualquier libro.\n- Sin subtítulos ni dos puntos.\n- Formato EXACTO: solo los títulos, uno tras otro, empezando cada uno con «TÍTULO 1:», «TÍTULO 2:» y así hasta «TÍTULO 6:», sin nada más.\n\nMATERIAL DEL LIBRO:\n" + material }
+    ], 500, { pedir: "títulos para un libro sin título" });
+    var opcionesTit = [];
+    (texto || "").split("\n").forEach(function(ln){
+      var m = ln.match(/T[IÍ]TULO\s*\d+\s*[:\.\-]\s*(.+)/i);
+      if (m){ var limpio = m[1].replace(/^[«"“”]+|[»"“”]+$/g, "").trim(); if (limpio) opcionesTit.push(limpio); }
+    });
+    if (!opcionesTit.length && (texto || "").trim()){
+      mostrarModal("El motor ha respondido esto", "<p>No he sabido sacar los títulos de su respuesta; aquí está tal cual, por si quieres copiar el que te guste y ponerlo con «✍ Escribirlo yo»:</p><p>" + esc(texto).replace(/\n/g, "<br>") + "</p>", [{ texto: "Cerrar", clase: "btn-dorado" }]);
+    } else if (!opcionesTit.length){
+      mostrarModal("Sin respuesta", "<p>El motor no ha devuelto títulos. Prueba otra vez.</p>", [{ texto: "Cerrar", clase: "btn-dorado" }]);
+    } else {
+      mostrarModal("Títulos para este libro", "<p>De qué va: " + esc(deQueVaDe(l) || "sin resumen guardado") + "</p><p>Toca el que te guste y se pone en el acto:</p>", opcionesTit.map(function(tit){
+        return { texto: tit, clase: "", accion: function(){ ponerTituloLibro(l, tit); } };
+      }).concat([{ texto: "Cancelar", clase: "" }]));
+    }
+  } catch (e) {
+    registroAnadir("Títulos con el motor: no ha salido (" + (e && e.message ? e.message : e) + ").");
+    mostrarModal("El motor no ha respondido", "<p>No se han podido pedir los títulos: " + esc(e && e.message ? e.message : String(e)) + "</p>", [{ texto: "Cerrar", clase: "btn-dorado" }]);
+  }
+  boton.disabled = false;
+  boton.textContent = antes;
+}
+function abrirTitulos(){
+  var lista = librosSinTitulo();
+  if (!lista.length){
+    mostrarModal("🏷 Libros sin título", "<p>No hay ningún libro sin título con historia guardada: todos los que tienen biblia, personajes o capítulos ya tienen su nombre.</p>", [{ texto: "Cerrar", clase: "btn-dorado" }]);
+    return;
+  }
+  var html = "<p>Estos libros no tienen título de verdad, pero sí historia: biblia, personajes o capítulos con texto. No son para borrar: son para ponerles nombre. Por cada uno, pide opciones a tu motor o escríbelo tú.</p>";
+  lista.forEach(function(l, idx){
+    html += "<p>📕 <b>" + esc(faseComoTexto(l.titulo).trim() || "Sin título") + "</b> · " + (l.capitulos || []).length + " capítulo(s)<br><span class=\"suave\">De qué va: " + esc(deQueVaDe(l) || "sin resumen guardado") + "</span></p>"
+      + "<p><button type=\"button\" class=\"btn-pequeno\" data-tit-motor=\"" + idx + "\">✨ Dame opciones con el motor</button> "
+      + "<button type=\"button\" class=\"btn-pequeno\" data-tit-mano=\"" + idx + "\">✍ Escribirlo yo</button></p>";
+  });
+  mostrarModal("🏷 Poner título a los libros sin título (" + lista.length + ")", html, [{ texto: "Cerrar", clase: "btn-dorado" }]);
+  var caja = $("modal-caja");
+  if (caja){
+    caja.querySelectorAll("[data-tit-motor]").forEach(function(b){
+      b.addEventListener("click", function(){ pedirTitulosConMotor(lista[Number(b.getAttribute("data-tit-motor"))], b); });
+    });
+    caja.querySelectorAll("[data-tit-mano]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var l = lista[Number(b.getAttribute("data-tit-mano"))];
+        mostrarModal("✍ Escribe el título", "<p>Para el libro que ahora figura como «" + esc(faseComoTexto(l.titulo).trim() || "Sin título") + "»:</p><p>De qué va: " + esc(deQueVaDe(l) || "sin resumen guardado") + "</p><input type=\"text\" id=\"titulo-a-mano\" placeholder=\"El título nuevo\" style=\"width:100%\" />", [
+          { texto: "Poner este título", clase: "btn-dorado", accion: function(){ var inp = $("titulo-a-mano"); ponerTituloLibro(l, inp ? inp.value : ""); } },
+          { texto: "Cancelar", clase: "" }
+        ]);
+        var inp2 = $("titulo-a-mano");
+        if (inp2) inp2.focus();
+      });
+    });
+  }
+}
+$("btn-titulos").addEventListener("click", abrirTitulos);
 $("btn-como-va-inicio").addEventListener("click", abrirComoVa);
 $("bp-como-va").addEventListener("click", abrirComoVa);
 $("modal-x").addEventListener("click", function(){ $("modal-fondo").classList.add("oculto"); });
@@ -7588,7 +7731,7 @@ function jsonALibro(obj){
     escaleta: faseComoTexto(obj.escaleta || obj.escaletas || obj.outline || ""),
     capitulos: caps,
     estadoLibro: (obj.estadoLibro === "Listo para KDP" || obj.estadoLibro === "Publicado") ? obj.estadoLibro : "En curso",
-    portada: (typeof obj.portada === "string" && obj.portada.indexOf("data:image") === 0) ? obj.portada : "",
+    portada: (typeof obj.portada === "string" && obj.portada.indexOf("data:image") === 0) ? obj.portada : ((typeof obj.caratulaDataUrl === "string" && obj.caratulaDataUrl.indexOf("data:image") === 0) ? obj.caratulaDataUrl : ""),
     capsObjetivo: (typeof obj.capsObjetivo === "number" && obj.capsObjetivo > 0) ? Math.min(300, obj.capsObjetivo) : ((typeof obj.numCaps === "number" && obj.numCaps > 0) ? Math.min(300, obj.numCaps) : null),
     creado: hoy()
   };
@@ -7811,7 +7954,7 @@ async function procesarImportacionArchivo(file, zona){
       var aImportar = [];
       clasificados.forEach(function(c){
         if (c.yaExiste && modo !== "todos") return;
-        if (c.yaExiste) c.libro.titulo = (c.libro.titulo || "Sin título") + " (copia importada)";
+        /* v67: los repetidos entran con su título limpio, sin «(copia importada)»: David no quiere verlo en ningún libro, y el botón de duplicados los agrupa por el título. */
         c.libro.estadoLibro = c.clase.estadoFinal;
         aImportar.push(c.libro);
       });
@@ -7897,13 +8040,56 @@ function construirSinopsis(datos){
   return partes.join("\n\n");
 }
 function sinopsisDeLibro(libro){
-  var primeraFrase = extracto(libro.idea, 320);
-  return construirSinopsis({
-    titulo: libro.titulo || "Sin título",
-    genero: (libro.generos || []).concat(libro.subgeneros || []).join(", ") || "ficción",
-    gancho: primeraFrase,
-    premisa: "Lo que sigue nace de esa premisa y crece capítulo a capítulo, con los personajes ya presentados y más de un giro por el camino. Sin destripar nada: el final, como debe ser, se descubre leyendo."
-  });
+  /* La sinopsis sale del material de verdad del libro
+     (v65), en este orden: su sinopsis guardada, la que
+     trae la biblia, la idea, o el arranque del primer
+     capítulo con texto. Nada de frases de plantilla: eso
+     era lo que salía fatal. */
+  var base = faseComoTexto(libro.sinopsis).trim();
+  if (!base){
+    var bib = faseComoTexto(libro.biblia);
+    var m = bib.match(/sinopsis\s*[:\-]\s*([\s\S]{40,1500})/i);
+    if (m) base = m[1].split(/\n\s*(personajes|mundo|formato|g[eé]nero|subg[eé]nero|braindump|tono|pov|estructura|escaleta)\s*[:\-]/i)[0].trim();
+  }
+  if (!base) base = faseComoTexto(libro.idea).trim();
+  if (!base){
+    var caps = libro.capitulos || [];
+    for (var i = 0; i < caps.length && !base; i++){
+      var t = (caps[i].texto || "").trim();
+      if (t.length > 200) base = t.slice(0, 700);
+    }
+  }
+  base = base.replace(/[ \t]{2,}/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+  if (base.length > 950){
+    var corte = base.lastIndexOf(".", 950);
+    base = base.slice(0, corte > 300 ? corte + 1 : 950).trim();
+  }
+  if (!base) base = "Este libro aún no tiene sinopsis guardada: escríbela a mano o prepárala con el botón «✨ Escribirla con el motor», que la escribe desde la biblia y el primer capítulo.";
+  return base;
+}
+async function sinopsisConMotor(libro){
+  /* La sinopsis comercial la escribe el motor desde el
+     material real (v65): biblia, personajes y el arranque
+     del primer capítulo, con las frases vacías prohibidas
+     por escrito en el propio encargo. */
+  var material = "";
+  var sin = faseComoTexto(libro.sinopsis).trim();
+  if (sin) material += "SINOPSIS GUARDADA:\n" + sin;
+  var bib = faseComoTexto(libro.biblia).trim();
+  if (bib) material += (material ? "\n\n" : "") + "BIBLIA DEL LIBRO:\n" + bib.slice(0, 3500);
+  var pers = faseComoTexto(libro.personajes).trim();
+  if (pers) material += "\n\nPERSONAJES:\n" + pers.slice(0, 1200);
+  var caps = libro.capitulos || [];
+  for (var i = 0; i < caps.length; i++){
+    var t = (caps[i].texto || "").trim();
+    if (t.length > 200){ material += "\n\nARRANQUE DEL PRIMER CAPÍTULO:\n" + t.slice(0, 1800); break; }
+  }
+  if (!material.trim()) throw new Error("el libro no tiene material guardado del que escribirla");
+  var texto = await chatLM([
+    { role: "system", content: SISTEMA_ESCRITORA },
+    { role: "user", content: "Escribe la sinopsis comercial de esta novela para su ficha de Amazon. Título: «" + (libro.titulo || "Sin título") + "». Género: " + ((libro.generos || []).concat(libro.subgeneros || []).join(", ") || "ficción") + ".\n\nReglas, todas obligatorias:\n- Entre 130 y 190 palabras, en 2 o 3 párrafos cortos.\n- La primera frase es un gancho concreto de ESTA historia: un personaje, un lugar o un conflicto con nombre. Nunca una frase que valga para cualquier libro.\n- Cuenta la premisa y el conflicto central con los nombres y los datos del material. Presente de indicativo, voz activa.\n- No destripes el final ni los secretos: cierra con una pregunta abierta o una tensión sin resolver.\n- Prohibidas las frases vacías: nada de «una historia que te atrapará», «giros inesperados», «nada es lo que parece», «se descubre leyendo» ni «crece capítulo a capítulo».\n- Devuelve SOLO la sinopsis, sin título, sin comillas y sin comentarios.\n\nMATERIAL DEL LIBRO:\n" + material }
+  ], 700, { pedir: "la sinopsis de «" + (libro.titulo || "Sin título") + "»" });
+  return (texto || "").trim();
 }
 async function copiarTexto(texto, boton){
   try {
@@ -8044,7 +8230,9 @@ function textoDeXhtml(xhtml){
     .replace(/\n{3,}/g, "\n\n");
   return t.trim();
 }
+var ultimaPortadaEpub = "";
 async function leerCapitulosDeArchivo(file){
+  ultimaPortadaEpub = "";
   if (/\.epub$/i.test(file.name)){
     var entradas = await zipLeer(file);
     var porNombre = {};
@@ -8076,6 +8264,51 @@ async function leerCapitulosDeArchivo(file){
         if (href && /\.x?html?$/i.test(href)) orden.push(base + decodeURIComponent(href));
       }
     }
+    /* v67: la carátula que el EPUB ya trae, cargada: la
+       que el OPF marca como cover (meta cover o
+       cover-image); si no, una imagen llamada
+       portada/cover; si no, la imagen más grande del
+       archivo. Reducida como las subidas a mano. Si algo
+       falla, la importación sigue igual, sin carátula. */
+    try {
+      var opfTxt = (typeof opf === "string") ? opf : "";
+      var hrefCover = "";
+      var mCover = opfTxt.match(/<meta[^>]*name="cover"[^>]*content="([^"]+)"/i) || opfTxt.match(/<meta[^>]*content="([^"]+)"[^>]*name="cover"/i);
+      if (mCover && items[mCover[1]]) hrefCover = items[mCover[1]];
+      if (!hrefCover){
+        var mProp = opfTxt.match(/<item[^>]*properties="[^"]*cover-image[^"]*"[^>]*>/i);
+        if (mProp){ var hProp = mProp[0].match(/href="([^"]+)"/i); if (hProp) hrefCover = hProp[1]; }
+      }
+      var eCover = null;
+      if (hrefCover) eCover = porNombre[base + decodeURIComponent(hrefCover)] || null;
+      if (!eCover) eCover = entradas.find(function(e){ return /\.(jpe?g|png)$/i.test(e.nombre) && /(portada|cover)/i.test(e.nombre); }) || null;
+      if (!eCover){
+        var imgsCov = entradas.filter(function(e){ return /\.(jpe?g|png)$/i.test(e.nombre); });
+        imgsCov.sort(function(a, b){ return (b.datos.length || 0) - (a.datos.length || 0); });
+        if (imgsCov.length && imgsCov[0].datos.length > 8000) eCover = imgsCov[0];
+      }
+      if (eCover){
+        var tipoImg = /\.png$/i.test(eCover.nombre) ? "image/png" : "image/jpeg";
+        var urlImg = await new Promise(function(res){ var fr = new FileReader(); fr.onload = function(){ res(fr.result); }; fr.onerror = function(){ res(""); }; fr.readAsDataURL(new Blob([eCover.datos], { type: tipoImg })); });
+        if (urlImg){
+          ultimaPortadaEpub = await new Promise(function(res){
+            var im = new Image();
+            im.onload = function(){
+              try {
+                var escCov = Math.min(1, 1000 / im.width);
+                var cvCov = document.createElement("canvas");
+                cvCov.width = Math.round(im.width * escCov);
+                cvCov.height = Math.round(im.height * escCov);
+                cvCov.getContext("2d").drawImage(im, 0, 0, cvCov.width, cvCov.height);
+                res(cvCov.toDataURL("image/jpeg", 0.85));
+              } catch (e2) { res(urlImg); }
+            };
+            im.onerror = function(){ res(urlImg); };
+            im.src = urlImg;
+          });
+        }
+      }
+    } catch (eCoverErr) { ultimaPortadaEpub = ""; }
     if (!orden.length) orden = entradas.filter(function(e){ return /\.x?html?$/i.test(e.nombre); }).map(function(e){ return e.nombre; });
     var caps = [];
     orden.forEach(function(nombre){
@@ -8099,6 +8332,7 @@ async function leerCapitulosDeArchivo(file){
 $("btn-ir-subir").addEventListener("click", function(){ ir("subir"); });
 $("btn-elegir-subir").addEventListener("click", function(){ $("archivo-subir").click(); });
 function crearLibroSubido(titulo, caps, avisoZona){
+  var portadaTraida = ultimaPortadaEpub; ultimaPortadaEpub = "";
   if (!caps.length || !caps.some(function(c){ return palabras(c.texto) > 0; })){
     aviso(avisoZona, "mal", "<p>En ese archivo no se ha encontrado texto de capítulos que se pueda revisar.</p>");
     return;
@@ -8112,7 +8346,7 @@ function crearLibroSubido(titulo, caps, avisoZona){
     generos: [], subgeneros: [], tematicas: [], tonoSexual: "",
     personajes: "", biblia: "", escaleta: "", dialogo: "", estilo: "",
     capitulos: caps.map(function(c){ return normalizarLibro({ capitulos: [c] }).capitulos[0]; }),
-    portada: "", creado: hoy()
+    portada: portadaTraida || "", creado: hoy()
   });
   estado.libros.unshift(libro);
   guardarEstado();
@@ -8427,9 +8661,35 @@ function bloquePackCaratula(contenedor, datos, promptInicial, sinopsisInicial){
   btns[0].addEventListener("click", function(){ tas[0].value = construirPromptCaratula(datos); });
   btns[1].addEventListener("click", function(){ if (!tas[0].value.trim()) btns[0].click(); copiarTexto(tas[0].value, btns[1]); });
   btns[2].addEventListener("click", function(){
-    tas[1].value = construirSinopsis({ genero: datos.genero, gancho: datos.escena, premisa: "Lo que sigue nace de esa premisa y crece capítulo a capítulo, con más de un giro por el camino. Sin destripar nada: el final, como debe ser, se descubre leyendo." });
+    tas[1].value = datos.libro ? sinopsisDeLibro(datos.libro) : (sinopsisInicial || tas[1].value);
   });
   btns[3].addEventListener("click", function(){ if (!tas[1].value.trim()) btns[2].click(); copiarTexto(tas[1].value, btns[3]); });
+  if (datos.libro){
+    var filaMotor = document.createElement("div");
+    filaMotor.className = "fila";
+    filaMotor.style.marginTop = "8px";
+    var bMotor = document.createElement("button");
+    bMotor.type = "button";
+    bMotor.className = "btn-pequeno";
+    bMotor.textContent = "✨ Escribirla con el motor (desde la biblia y el capítulo 1)";
+    bMotor.addEventListener("click", async function(){
+      var antes = bMotor.textContent;
+      bMotor.disabled = true;
+      bMotor.textContent = "Escribiendo la sinopsis…";
+      try {
+        var texto = await sinopsisConMotor(datos.libro);
+        if (texto){ tas[1].value = texto; registroAnadir("Sinopsis escrita con el motor para «" + (datos.libro.titulo || "Sin título") + "»."); }
+        bMotor.textContent = antes;
+        bMotor.disabled = false;
+      } catch (e) {
+        registroAnadir("Sinopsis con el motor: no ha salido (" + (e && e.message ? e.message : e) + ").");
+        bMotor.textContent = "No ha salido: toca para reintentarlo";
+        setTimeout(function(){ bMotor.textContent = antes; bMotor.disabled = false; }, 2500);
+      }
+    });
+    filaMotor.appendChild(bMotor);
+    div.appendChild(filaMotor);
+  }
   contenedor.appendChild(div);
   return div;
 }
@@ -8543,8 +8803,36 @@ function dibujarTerminados(){
       bP.textContent = "⬆ Subir la carátula generada";
       bP.addEventListener("click", function(){ portadaTermLibroId = l.id; $("archivo-portada-term").click(); });
       div.appendChild(bP);
+    } else {
+      /* Con carátula ya subida (v66): cambiarla o quitarla
+         desde la misma tarjeta, sin ir a la ficha. */
+      var filaPortada = document.createElement("div");
+      filaPortada.className = "fila";
+      var bCambiar = document.createElement("button");
+      bCambiar.type = "button";
+      bCambiar.className = "btn-pequeno";
+      bCambiar.textContent = "🔄 Cambiar la carátula";
+      bCambiar.addEventListener("click", function(){ portadaTermLibroId = l.id; $("archivo-portada-term").click(); });
+      var bQuitar = document.createElement("button");
+      bQuitar.type = "button";
+      bQuitar.className = "btn-pequeno";
+      bQuitar.textContent = "🗑 Quitar la carátula";
+      bQuitar.addEventListener("click", function(){
+        mostrarModal("¿Quitar la carátula?", "<p>Se quita la carátula guardada de «" + esc(l.titulo || "Sin título") + "». El libro se queda sin carátula hasta que subas otra; el texto no se toca.</p>", [
+          { texto: "Sí, quitarla", clase: "btn-dorado", accion: function(){
+            l.portada = "";
+            guardarEstado();
+            registroAnadir("Carátula quitada de «" + (l.titulo || "Sin título") + "» desde la pantalla de terminados.");
+            dibujarTerminados();
+          } },
+          { texto: "Cancelar", clase: "" }
+        ]);
+      });
+      filaPortada.appendChild(bCambiar);
+      filaPortada.appendChild(bQuitar);
+      div.appendChild(filaPortada);
     }
-    bloquePackCaratula(div, { titulo: l.titulo || "Sin título", genero: (l.generos || []).concat(l.subgeneros || []).join(", "), tono: l.tonoSexual || "", escena: extracto(l.idea, 500) },
+    bloquePackCaratula(div, { titulo: l.titulo || "Sin título", genero: (l.generos || []).concat(l.subgeneros || []).join(", "), tono: l.tonoSexual || "", escena: extracto(l.idea, 500), libro: l },
       l.coverPrompt || promptDeLibro(l), l.sinopsis || sinopsisDeLibro(l));
     div.appendChild(botonEliminarLibro(l, function(){ dibujarTerminados(); dibujarInicio(); }));
     zonaP.appendChild(div);
