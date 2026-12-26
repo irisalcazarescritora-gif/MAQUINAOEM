@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icono-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="icono-180.png" />
     <meta name="theme-color" content="#0d1b2e" />
-    <meta name="maquina-version" content="v58-2026-12-26-the80s" />
+    <meta name="maquina-version" content="v59-2026-12-26-the80s" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>Máquina de escribir The 80s</title>
@@ -520,7 +520,7 @@
       <section id="scr-inicio">
         <div class="carcasa-papel">
         <h1>Máquina de escribir The 80s</h1>
-        <p class="suave pequeno" id="version-visible">Máquina de escribir The 80s · Versión v58-2026-12-26-the80s · solo código · una sola versión para los dos ordenadores · con prompts por género · con la Voz de Iris y David · consejos del profesor aplicados en cada encargo (no se leen: se usan como prompt) · los terminados salen a tu carpeta · canon compacto = menos tokens</p>
+        <p class="suave pequeno" id="version-visible">Máquina de escribir The 80s · Versión v59-2026-12-26-the80s · solo código · una sola versión para los dos ordenadores · con prompts por género · con la Voz de Iris y David · consejos del profesor aplicados en cada encargo (no se leen: se usan como prompt) · los terminados salen a tu carpeta · canon compacto = menos tokens</p>
         
 
         <div class="fila-motor">
@@ -3052,14 +3052,43 @@ async function lanzarGuardado(){
   var archivoOk = false, falloArchivo = null;
   if (archivoHandle && archivoPermiso === "granted"){
     try { await escribirArchivoTrabajo(texto); archivoOk = true; }
-    catch (e) { falloArchivo = e; }
+    catch (e) {
+      /* Un fallo al escribir suele ser un bloqueo pasajero
+         (el archivo abierto en otra pestaña, el disco
+         ocupado): se reintenta una vez antes de darlo por
+         perdido (v59). */
+      try { await new Promise(function(r){ setTimeout(r, 1500); }); await escribirArchivoTrabajo(texto); archivoOk = true; }
+      catch (e2) { falloArchivo = e2; }
+    }
+  } else if (archivoHandle) {
+    armarPermisoAlToque();
   }
   guardandoAhora = false;
   if (archivoOk || cacheOk) avisoFalloMostrado = false;
   pintarGuardado(archivoOk);
-  if (falloArchivo && cacheOk) avisarFalloArchivo(texto);
+  if (falloArchivo && cacheOk){ registroAnadir("⚠ No se ha podido guardar en tu archivo de trabajo: " + (falloArchivo.name || "Error") + " · " + (falloArchivo.message || falloArchivo)); avisarFalloArchivo(texto); }
   else if (!archivoOk && !cacheOk) avisarSinEspacio(texto);
   if (guardadoPendiente){ guardadoPendiente = false; guardarEstado(); }
+}
+var permisoToqueArmado = false;
+function armarPermisoAlToque(){
+  if (permisoToqueArmado) return;
+  permisoToqueArmado = true;
+  registroAnadir("Tu archivo de trabajo está conectado, pero Chrome aún no tiene permiso para escribir en él: se pedirá con tu primer toque en la app, y entonces todo se guardará en el disco.");
+  var intentar = async function(){
+    document.removeEventListener("pointerdown", intentar);
+    document.removeEventListener("keydown", intentar);
+    permisoToqueArmado = false;
+    if (!archivoHandle) return;
+    var p = await permisoArchivo(true);
+    if (p) archivoPermiso = p;
+    if (archivoPermiso === "granted"){
+      registroAnadir("Permiso concedido: a partir de ahora todo se guarda en tu archivo de trabajo, en el disco.");
+      lanzarGuardado();
+    }
+  };
+  document.addEventListener("pointerdown", intentar);
+  document.addEventListener("keydown", intentar);
 }
 function pintarGuardado(enArchivo){
   var gi = $("guardado-info");
@@ -3069,6 +3098,8 @@ function pintarGuardado(enArchivo){
      no la da Chrome—) y a qué hora se guardó por última vez. */
   if (archivoHandle && archivoPermiso === "granted"){
     gi.textContent = "📁 Archivo de trabajo: " + (archivoHandle.name || "maquina-the80s.json") + " · Guardado " + (estado.ultimoGuardado || "—");
+  } else if (archivoHandle) {
+    gi.textContent = "⚠ Archivo conectado, pero falta el permiso para escribir en él: toca cualquier sitio de la app y todo se guarda en tu disco" + (estado.ultimoGuardado ? " · Último guardado " + estado.ultimoGuardado : "");
   } else {
     gi.textContent = "Sin archivo conectado: estoy guardando solo en el navegador" + (estado.ultimoGuardado ? " · Guardado " + estado.ultimoGuardado : "");
   }

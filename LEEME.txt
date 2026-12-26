@@ -1,33 +1,41 @@
-MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v58 (v58-2026-12-26-the80s)
-Señal de la nueva: «Versión v58-2026-12-26-the80s». Claves
+MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v59 (v59-2026-12-26-the80s)
+Señal de la nueva: «Versión v59-2026-12-26-the80s». Claves
 intactas; la cola se retoma igual. Sube a la raíz del repo
 el index, el manifest.json, el sw.js y los iconos, como
-siempre. ESTA v58 LO TRAE TODO (v54–v57 dentro): sube
+siempre. ESTA v59 LO TRAE TODO (v54–v58 dentro): sube
 solo esta.
 
-LO NUEVO: «🔍 REVISAR TODA LA BIBLIOTECA»
-Lo pediste tú: algo que revise todo lo que hay y compruebe
-que coincide con su biblia, su escaleta y su plan. Es un
-botón nuevo en el inicio, junto a los de huecos y
-duplicados. Al tocarlo pasa por tus libros uno a uno, sin
-motor y al instante, y comprueba:
+TODO AL DISCO DURO:
+Cómo guardaba hasta ahora, leído en el código: cada
+guardado va a la copia de emergencia del navegador y, SOLO
+si el archivo de trabajo está conectado Y con el permiso
+concedido, también a tu disco. Tras cada recarga el permiso
+suele quedar «en espera», y entonces la escritura al disco
+ni se intentaba: todo quedaba en el navegador sin decirlo
+claro. Y si la escritura fallaba, salía la ventana de error
+sin dejar el motivo escrito en ningún sitio.
 
-- Que los datos vienen como deben (texto y listas, no
-  datos sueltos): lo que esté torcido se REPARA en el acto
-  y se cuenta.
-- Que las fases están: personajes, biblia, escaleta,
-  diálogo y estilo. Dice cuáles faltan en cada libro (la
-  cola las crea sola al llegar).
-- Que el plan cuadra: capítulos que el plan marca frente a
-  los que hay y los que están escritos. Señala los libros
-  a medias y los que tienen capítulos en blanco.
-- Que la revisión cuadra: capítulos escritos sin medir
-  (Lector 0) y capítulos con el Corrector pendiente.
-- Y el total de títulos duplicados y de posibles huecos,
-  con botones para ir a esas dos herramientas.
+La v59 pone el disco primero:
+- Si hay archivo pero falta el permiso, la app lo pide con
+  tu primer toque o tecla dentro de la app (Chrome solo
+  deja pedirlo con un gesto tuyo) y, en cuanto lo concedes,
+  vuelca todo al disco y lo anota en el registro:
+  «Permiso concedido: a partir de ahora todo se guarda en
+  tu archivo de trabajo, en el disco».
+- La línea de guardado del inicio dice la verdad, en tres
+  estados: «📁 Archivo de trabajo: … · Guardado HH:MM»
+  (todo al disco), «⚠ Archivo conectado, pero falta el
+  permiso…» (toca cualquier sitio y se concede), o «Sin
+  archivo conectado: estoy guardando solo en el navegador».
+- Si la escritura en el archivo falla, se reintenta una
+  vez a los 1,5 segundos (los bloqueos suelen ser
+  pasajeros: el archivo abierto en otra pestaña, el disco
+  ocupado) y, si vuelve a fallar, el error queda escrito
+  en el registro con su nombre y su mensaje, para saber
+  qué pasa en vez de adivinar.
 
-El informe sale en una ventana, libro por libro, y queda
-resumido en el registro. La revisión de contenido contra
-la biblia —capítulo a capítulo, con el motor— es la
-revisión de la cola de siempre: la auditoría te dice a qué
-libros les falta todavía, y la cola los va cerrando.
+OJO: si la línea dice «Sin archivo conectado», ninguna
+página puede escribir en tu disco sin que le des el
+archivo una vez: conéctalo desde el panel del archivo del
+inicio (tu archivo de trabajo, dentro de tu carpeta) y de
+ahí en adelante todo va al disco solo.
