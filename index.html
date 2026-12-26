@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icono-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="icono-180.png" />
     <meta name="theme-color" content="#0d1b2e" />
-    <meta name="maquina-version" content="v70-2026-12-26-the80s" />
+    <meta name="maquina-version" content="v72-2026-12-26-the80s" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>Máquina de escribir de los 80</title>
@@ -5052,6 +5052,83 @@ async function pedirTitulosConMotor(l, boton){
   boton.disabled = false;
   boton.textContent = antes;
 }
+/* ============ Volver a revisar un terminado (v71) ====
+   Un libro dado por terminado que sigue DENTRO de la app
+   puede volver a revisión: pasa a «En curso», se le
+   quitan las notas de la revisión anterior (el texto no
+   se toca, ni una palabra) y la cola lo coge entero otra
+   vez: ella decide lo hecho por las notas y el Corrector,
+   así que sin notas lo mide y lo corrige todo de nuevo. */
+/* ============ Contexto reconstruido desde los capítulos (v72) ====
+   Un libro subido ya terminado trae sus capítulos pero
+   ninguna biblia, personajes ni escaleta: revisar eso sin
+   contexto es no saber por dónde cogerlo. Si una pasada
+   (la cola o el botón de revisar) ve que faltan y el
+   libro ya tiene texto, ese contexto se reconstruye desde
+   sus propios capítulos antes de medir. */
+var contextoIntentadoSesion = {};
+function contextoQueFalta(l){
+  return ["biblia", "personajes", "escaleta"].filter(function(f){ return !faseComoTexto(l[f]).trim(); });
+}
+async function reconstruirContextoDesdeCapitulos(libro){
+  var faltan = contextoQueFalta(libro);
+  if (!faltan.length) return false;
+  registroAnadir("A «" + (libro.titulo || "Sin título") + "» le falta " + faltan.map(function(f){ return CANDADO_FASES[f].nombre; }).join(", ") + " y ya tiene capítulos: reconstruyo ese contexto desde su propio texto…");
+  var caps = libro.capitulos || [];
+  var resumen = "";
+  caps.forEach(function(c, i){
+    var t = (c.texto || "").trim();
+    if (t) resumen += "\n\n— Capítulo " + (i + 1) + " (empieza así): " + t.slice(0, 320);
+  });
+  var primero = (caps.length && (caps[0].texto || "").trim()) || "";
+  var ultimoCap = caps[caps.length - 1];
+  var ultimo = (ultimoCap && (ultimoCap.texto || "").trim()) || "";
+  var material = "ARRANQUE DEL LIBRO:\n" + primero.slice(0, 1600)
+    + (ultimo && ultimo !== primero ? "\n\nCIERRE DEL ÚLTIMO CAPÍTULO:\n" + ultimo.slice(-1200) : "")
+    + "\n\nCÓMO EMPIEZA CADA CAPÍTULO:" + resumen.slice(0, 9000);
+  var texto = await chatLM([
+    { role: "system", content: SISTEMA_ESCRITORA },
+    { role: "user", content: "Este libro ya está ESCRITO pero se subió sin su biblia, sin sus personajes y sin su escaleta. Léete el material y reconstruye SOLO lo que falte de estas piezas: " + faltan.join(", ") + ". Todo sale del texto: no inventes nada que no se vea en él.\n\nFormato EXACTO, con estas marcas, solo las piezas que falten y en este orden:\nBIBLIA:\n(la biblia del libro: premisa, mundo y sus reglas, tono, temas, lo que no puede contradecirse)\nPERSONAJES:\n(cada personaje con su papel, su deseo, su defecto y cómo habla)\nESCALETA:\n(capítulo a capítulo, una o dos frases por capítulo de lo que pasa)\n\nMATERIAL DEL LIBRO «" + (libro.titulo || "Sin título") + "»:\n" + material }
+  ], 3200, { pedir: "reconstruir el contexto de «" + (libro.titulo || "Sin título") + "»" });
+  var bloquesCtx = { biblia: "", personajes: "", escaleta: "" };
+  var actualCtx = null;
+  (texto || "").split("\n").forEach(function(ln){
+    var mLn = ln.match(/^\s*(BIBLIA|PERSONAJES|ESCALETA)\s*:\s*(.*)$/i);
+    if (mLn){ actualCtx = mLn[1].toLowerCase(); if (mLn[2]) bloquesCtx[actualCtx] += (bloquesCtx[actualCtx] ? "\n" : "") + mLn[2]; return; }
+    if (actualCtx) bloquesCtx[actualCtx] += (bloquesCtx[actualCtx] ? "\n" : "") + ln;
+  });
+  var puestasCtx = [];
+  faltan.forEach(function(f){
+    var bCtx = (bloquesCtx[f] || "").trim();
+    if (bCtx){ libro[f] = bCtx; puestasCtx.push(CANDADO_FASES[f].nombre); }
+  });
+  if (puestasCtx.length){
+    guardarEstado();
+    registroAnadir("Contexto reconstruido de «" + (libro.titulo || "Sin título") + "»: " + puestasCtx.join(", ") + ". La revisión ya tiene de dónde agarrarse.");
+  } else {
+    registroAnadir("«" + (libro.titulo || "Sin título") + "»: el motor no ha devuelto el contexto en su formato; la revisión sigue sin él.");
+  }
+  return puestasCtx.length > 0;
+}
+function volverARevisar(l){
+  var m = metricasLibro(l);
+  mostrarModal("↩ Volver a revisar «" + (l.titulo || "Sin título") + "»",
+    "<p>Este libro está dado por terminado. Si lo vuelves a revisar:</p>" +
+    "<p>· Pasa otra vez a «Mis libros en curso».<br>· Se borran las notas de la revisión anterior (ahora: " + (m.notaMedia !== null ? "nota " + (Math.round(m.notaMedia * 100) / 100).toString().replace(".", ",") + "/5" : "sin revisar") + "), para que la revisión nueva lo mida todo desde cero.<br>· El texto NO se toca: ni una palabra.<br>· La cola lo revisará entero en cuanto le toque, o puedes abrirlo y darle tú a «🔁 Revisarlo todo y arreglarlo».</p>",
+    [
+      { texto: "Sí, volver a revisarlo", clase: "btn-dorado", accion: function(){
+        (l.capitulos || []).forEach(function(c){
+          delete c.nota; delete c.olor; delete c.notaCorrector; delete c.correctorDeteccion;
+        });
+        l.estadoLibro = "En curso";
+        guardarEstado();
+        registroAnadir("«" + (l.titulo || "Sin título") + "» vuelve a revisión: pasa a «En curso» y sus notas anteriores quedan borradas; el texto, intacto.");
+        dibujarTerminados();
+        dibujarInicio();
+      } },
+      { texto: "Cancelar", clase: "" }
+    ]);
+}
 function abrirTitulos(){
   var lista = librosSinTitulo();
   if (!lista.length){
@@ -7379,6 +7456,16 @@ $("btn-revisar").addEventListener("click", async function(){
     else aviso($("rev-avisos"), "mal", "<p>No hay ningún capítulo escrito que revisar.</p>");
     return;
   }
+  /* Contexto para la revisión (v72): si al libro le
+     falta biblia, personajes o escaleta y ya tiene
+     capítulos, ese contexto se reconstruye desde su
+     propio texto antes de medir el primer capítulo. */
+  if (conTexto.length && contextoQueFalta(libro).length && !contextoIntentadoSesion[libro.id]){
+    contextoIntentadoSesion[libro.id] = true;
+    $("rev-estado").textContent = "A este libro le falta contexto (biblia, personajes o escaleta): lo reconstruyo desde sus capítulos antes de revisar…";
+    try { await reconstruirContextoDesdeCapitulos(libro); }
+    catch (eCtx2) { registroAnadir("«" + (libro.titulo || "Sin título") + "»: no he podido reconstruir su contexto (" + (eCtx2 && eCtx2.message ? eCtx2.message : "error") + "); la revisión sigue sin él."); }
+  }
   var btn = this;
   btn.disabled = true;
   window.__parar = false;
@@ -8806,6 +8893,11 @@ function dibujarTerminados(){
     bA.textContent = "Abrir el libro";
     bA.addEventListener("click", function(){ window.__libroId = l.id; dibujarLibro(); ir("libro"); });
     fila.appendChild(bA);
+    var bR = document.createElement("button");
+    bR.type = "button";
+    bR.textContent = "↩ Volver a revisar";
+    bR.addEventListener("click", function(){ volverARevisar(l); });
+    fila.appendChild(bR);
     fila.appendChild(botonExportarSacar(l, function(){ dibujarTerminados(); dibujarInicio(); }));
     div.appendChild(fila);
     if (!l.portada){
@@ -10478,8 +10570,11 @@ async function ejecutarCola(){
        lo guarda y sigue con sus capítulos. Solo si la creación falla
        se salta el libro y la cola sigue con el siguiente; y si el
        fallo es de tiempo agotado, la cola entera se pausa como con
-       cualquier capítulo. (Un libro completo al que solo le queda la
-       revisión no necesita fases: revisar no escribe capítulos.) */
+       cualquier capítulo. (Desde la v72, un libro completo al
+       que solo le queda la revisión SÍ reconstruye su
+       biblia, personajes y escaleta desde sus capítulos si
+       le faltan: revisar sin contexto es no saber por dónde
+       cogerlo. Ver el paso 1.5.) */
     var tieneSinTexto = libro.capitulos.some(function(c){ return palabras(c.texto) === 0; });
     if (tieneSinTexto && (faseQueFaltaCandado(libro) || !String(libro.dialogo || "").trim() || !String(libro.estilo || "").trim())){
       try {
@@ -10555,6 +10650,28 @@ async function ejecutarCola(){
     }
     if (falloLibro === "__saltado__"){ window.__parar = false; window.__pararCola = false; dibujarCola(); continue; }
     if (falloLibro){ falloGlobal = "«" + (libro.titulo || "Sin título") + "»: " + falloLibro; break; }
+    /* 1.5 · Contexto para la revisión (v72): si el libro
+       ya tiene capítulos con texto pero le falta biblia,
+       personajes o escaleta —el caso de los libros subidos
+       ya terminados—, ese contexto se reconstruye DESDE
+       sus propios capítulos antes de medir: revisar sin
+       contexto es no saber por dónde coger el libro. Una
+       vez por libro y sesión; si falla, se anota y la
+       revisión sigue como antes. Y un libro sin
+       capítulos, ni texto, ni idea se dice una vez y se
+       deja: no hay nada que hacer con él. */
+    if (!window.__pararCola){
+      var conTextoLibro = libro.capitulos.some(function(c){ return palabras(c.texto) > 0; });
+      if (conTextoLibro && contextoQueFalta(libro).length && !contextoIntentadoSesion[libro.id]){
+        contextoIntentadoSesion[libro.id] = true;
+        try { await reconstruirContextoDesdeCapitulos(libro); }
+        catch (eCtx) { registroAnadir("«" + (libro.titulo || "Sin título") + "»: no he podido reconstruir su contexto (" + (eCtx && eCtx.message ? eCtx.message : "error") + "); la revisión sigue sin él."); }
+      }
+      if (!conTextoLibro && !libro.capitulos.length && !(libro.idea || "").trim() && !contextoIntentadoSesion[libro.id]){
+        contextoIntentadoSesion[libro.id] = true;
+        registroAnadir("«" + (libro.titulo || "Sin título") + "» no tiene capítulos, ni texto, ni idea: no hay nada que la cola pueda hacer con él. Míralo con «🧹 Buscar libros huecos».");
+      }
+    }
     /* 2 · Revisión de los capítulos aún sin medir */
     if (!window.__pararCola){
       var sinMedir = [];
