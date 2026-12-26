@@ -1,36 +1,33 @@
-MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v53 (v53-2026-12-26-the80s)
-Señal de la nueva: «Versión v53-2026-12-26-the80s». Claves
+MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v58 (v58-2026-12-26-the80s)
+Señal de la nueva: «Versión v58-2026-12-26-the80s». Claves
 intactas; la cola se retoma igual. Sube a la raíz del repo
 el index, el manifest.json, el sw.js y los iconos, como
-siempre. ESTA v53 LO TRAE TODO (v52, v51, v50…): sube solo
-esta. Y es la última por una temporada: nada de más
-actualizaciones hasta que la cola corra estable.
+siempre. ESTA v58 LO TRAE TODO (v54–v57 dentro): sube
+solo esta.
 
-De tu captura de las 11:20 se leen tres cosas:
-- La restauración SÍ funcionó: tu cola ya cuenta 45 libros.
-- A las 11:15:15 el vigía cazó un cuelgue (4 min sin
-  actividad con el medidor en «En marcha») y relanzó la cola
-  solo, como debe.
-- El «Modo despierto: desactivado» con la cola en marcha.
+LO NUEVO: «🔍 REVISAR TODA LA BIBLIOTECA»
+Lo pediste tú: algo que revise todo lo que hay y compruebe
+que coincide con su biblia, su escaleta y su plan. Es un
+botón nuevo en el inicio, junto a los de huecos y
+duplicados. Al tocarlo pasa por tus libros uno a uno, sin
+motor y al instante, y comprueba:
 
-Lo que arregla esta v53, de fondo:
-1) MODO DESPIERTO CONTINUO: el cerrojo de pantalla se
-   soltaba solo a los 15 segundos sin petición (su gracia
-   entre piezas largas: crear fases, guardar 17 MB, preparar
-   packs) y Chrome lo suelta además cuando cambias de
-   pestaña; con la pantalla dormida, la pestaña se frena y
-   la cola se arrastra. Ahora, mientras la cola o un trabajo
-   estén en marcha, el vigía lo vuelve a pedir cada 30
-   segundos: despierto de verdad mientras trabaja.
-2) RED GLOBAL DE FALLOS: el bucle se moría en silencio y
-   nadie veía la línea que lo mataba. Desde esta versión,
-   cualquier error que escape queda ESCRITO en el registro
-   con su mensaje («Fallo atrapado por la red global: …»).
-   Si vuelve a colgarse, la causa se lee en el registro.
-3) El vigía relanza hasta 4 veces antes de parar (antes 2);
-   el contador se reinicia con cada pieza terminada.
+- Que los datos vienen como deben (texto y listas, no
+  datos sueltos): lo que esté torcido se REPARA en el acto
+  y se cuenta.
+- Que las fases están: personajes, biblia, escaleta,
+  diálogo y estilo. Dice cuáles faltan en cada libro (la
+  cola las crea sola al llegar).
+- Que el plan cuadra: capítulos que el plan marca frente a
+  los que hay y los que están escritos. Señala los libros
+  a medias y los que tienen capítulos en blanco.
+- Que la revisión cuadra: capítulos escritos sin medir
+  (Lector 0) y capítulos con el Corrector pendiente.
+- Y el total de títulos duplicados y de posibles huecos,
+  con botones para ir a esas dos herramientas.
 
-Mientras tanto, con la versión que tienes: deja la pestaña
-de la Máquina delante y el portátil enchufado. Si el vigía
-acaba parando la cola, el registro dirá el porqué: una
-captura de esas últimas líneas me da la causa exacta.
+El informe sale en una ventana, libro por libro, y queda
+resumido en el registro. La revisión de contenido contra
+la biblia —capítulo a capítulo, con el motor— es la
+revisión de la cola de siempre: la auditoría te dice a qué
+libros les falta todavía, y la cola los va cerrando.
