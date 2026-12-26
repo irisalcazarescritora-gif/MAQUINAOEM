@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icono-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="icono-180.png" />
     <meta name="theme-color" content="#0d1b2e" />
-    <meta name="maquina-version" content="v44-2026-12-26-the80s" />
+    <meta name="maquina-version" content="v45-2026-12-26-the80s" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>Máquina de escribir The 80s</title>
@@ -516,7 +516,7 @@
       <section id="scr-inicio">
         <div class="carcasa-papel">
         <h1>Máquina de escribir The 80s</h1>
-        <p class="suave pequeno" id="version-visible">Máquina de escribir The 80s · Versión v44-2026-12-26-the80s · solo código · una sola versión para los dos ordenadores · con prompts por género · con la Voz de Iris y David · consejos del profesor aplicados en cada encargo (no se leen: se usan como prompt) · los terminados salen a tu carpeta · canon compacto = menos tokens</p>
+        <p class="suave pequeno" id="version-visible">Máquina de escribir The 80s · Versión v45-2026-12-26-the80s · solo código · una sola versión para los dos ordenadores · con prompts por género · con la Voz de Iris y David · consejos del profesor aplicados en cada encargo (no se leen: se usan como prompt) · los terminados salen a tu carpeta · canon compacto = menos tokens</p>
         
 
         <div class="estado-motor">
@@ -3225,6 +3225,63 @@ async function comprobarLM(){
   }
   dibujarEstadoMotor();
 }
+/* Conexión automática del motor (v45): la app se conecta sola
+   al abrir, sin que David toque el botón. Comprueba el
+   servidor con la dirección guardada (una llamada a la lista
+   de modelos: 0 tokens), elige el modelo como la comprobación
+   manual, pinta el piloto y manda calentar. Si Bionic/LM
+   Studio aún no está abierto, lo reintenta sola cada 30 s y
+   avisa una sola vez; cuando el motor aparece, se conecta,
+   calienta y, si la reanudación de la cola quedó esperando
+   al motor, la retoma ella sola. */
+var autoMotorEnCurso = false;
+var autoMotorReintento = null;
+var autoMotorAvisado = false;
+async function conexionAutomaticaMotor(motivo){
+  if (autoMotorEnCurso) return false;
+  if (typeof modeloCalentandoPromesa !== "undefined" && modeloCalentandoPromesa) return false;
+  autoMotorEnCurso = true;
+  try {
+    var base = normalizarDireccion(estado.motor.direccion || "http://localhost:1234");
+    var resp = await fetchConTiempo(base + "/v1/models", { method: "GET" }, 12000);
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
+    var datos = await resp.json();
+    var ids = (datos.data || []).map(function(m){ return m.id; }).filter(Boolean);
+    var deChat = ordenarModelos(ids.filter(esDeChat));
+    if (!deChat.length) throw new Error("El servidor respondió sin modelos de chat.");
+    var eraDistinto = estado.motor.modelo !== deChat[0] || estado.motor.direccion !== base;
+    estado.motor.direccion = base;
+    estado.motor.modelos = deChat;
+    if (!estado.motor.modelo || deChat.indexOf(estado.motor.modelo) < 0) estado.motor.modelo = deChat[0];
+    guardarEstado();
+    dibujarModelos();
+    dibujarEstadoMotor();
+    if (autoMotorReintento){ clearTimeout(autoMotorReintento); autoMotorReintento = null; }
+    if (eraDistinto || motivo === "inicio" || autoMotorAvisado)
+      registroAnadir("Motor conectado automáticamente: " + estado.motor.modelo + " en " + base + ". Calentándolo para que esté listo.");
+    autoMotorAvisado = false;
+    calentarModelo("automatico");
+    if (reanudacionPendienteMotor && !colaCorriendo){
+      reanudacionPendienteMotor = false;
+      reanudacionIntentada = false;
+      setTimeout(comprobarReanudacionAutomatica, 400);
+    }
+    return true;
+  } catch (e) {
+    if (!autoMotorAvisado){
+      autoMotorAvisado = true;
+      registroAnadir("El motor no responde todavía en " + (estado.motor.direccion || "http://localhost:1234") + ": no toques nada, se conecta solo en cuanto Bionic/LM Studio esté abierto. Lo sigo intentando cada 30 segundos.");
+    }
+    if (autoMotorReintento) clearTimeout(autoMotorReintento);
+    autoMotorReintento = setTimeout(function(){ autoMotorReintento = null; conexionAutomaticaMotor("reintento"); }, 30000);
+    return false;
+  } finally {
+    autoMotorEnCurso = false;
+  }
+}
+document.addEventListener("visibilitychange", function(){
+  if (document.visibilityState === "visible" && typeof modeloEstado !== "undefined" && modeloEstado !== "listo" && !modeloCalentandoPromesa) conexionAutomaticaMotor("volver");
+});
 function dibujarModelos(){
   var sel = $("campo-modelo");
   var lista = ordenarModelos((estado.motor.modelos || []).filter(esDeChat));
@@ -10008,6 +10065,7 @@ document.addEventListener("visibilitychange", function(){ if (document.hidden) g
    pasadas con nota. Si falta el modelo (sin comprobar), no se
    arranca a ciegas: la marca queda puesta y se avisa. */
 var reanudacionIntentada = false;
+var reanudacionPendienteMotor = false;
 function puntoColaActual(){
   var cola = estado.colaContinuar;
   if (!cola || !cola.librosIds.length) return null;
@@ -10029,7 +10087,9 @@ function comprobarReanudacionAutomatica(){
   var trabajo = estado.trabajoEnMarcha;
   if (!hayColaEnMarcha && !trabajo) return;
   if (!ordenDeModelos().length){
-    registroAnadir("La página se recargó con trabajo en marcha, pero no hay modelo de LM Studio comprobado: no retomo hasta que lo compruebes en «Motor LM Studio».");
+    registroAnadir("La página se recargó con trabajo en marcha y aún no hay modelo conectado: la conexión es automática y retomo en cuanto el motor responda, sin que toques nada.");
+    reanudacionPendienteMotor = true;
+    conexionAutomaticaMotor("reanudar");
     if (hayColaEnMarcha) ir("cola");
     return;
   }
@@ -10203,7 +10263,7 @@ $("btn-exp-sacar-ficha").addEventListener("click", async function(){
        Bionic cargue el modelo MIENTRAS David mira el inicio, y esté
        listo cuando toque «Empezar». Sin await: no bloquea la
        página; si Bionic está apagado, una línea y nada más. */
-    setTimeout(function(){ calentarModelo("inicio"); }, 350);
+    setTimeout(function(){ conexionAutomaticaMotor("inicio"); }, 350);
     /* Si algo quedó «en marcha» al recargar o reabrir, se retoma
        solo desde el punto guardado (con un respiro para que la
        pantalla se pinte primero). */

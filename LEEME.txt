@@ -1,43 +1,35 @@
-MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v44 (v44-2026-12-26-the80s)
-Señal de la nueva: «Versión v44-2026-12-26-the80s». Claves
+MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v45 (v45-2026-12-26-the80s)
+Señal de la nueva: «Versión v45-2026-12-26-the80s». Claves
 intactas; la cola se retoma igual. Sube a la raíz del repo el
 index, el manifest.json, el sw.js y los iconos, como siempre.
+ESTA v45 TRAE TAMBIÉN LA v44: sube solo esta.
 
-ARREGLO: CUANDO PARECE QUE «NO VA»
-Tus capturas enseñaban esto: la cola decía «En marcha» y el
-último renglón del registro era «Modelo listo» de las
-10:37:50, con el motor a 0 tokens: en ese momento no estaba
-generando. Y el registro enseñaba dos «Calentando» (10:24 y
-10:37): Bionic está DESCARGANDO el modelo entre piezas y la
-app tiene que mandarlo cargar otra vez. Encima, los cortes
-de silencio de la app eran de 600 s sin fragmento y 300 s a
-mitad de pieza, con 3 reintentos: una petición colgada podía
-parecer muerta hasta 40 minutos.
+NOVEDAD: EL MOTOR SE CONECTA SOLO
+Lo pediste señalando el bloque del motor: «aqui se tiene que
+conectar automaticamente». Hecho:
 
-La v44 cambia tres cosas:
-1) Cortes más cortos: 300 s sin primer fragmento y 180 s de
-   silencio a mitad de pieza. Lo colgado se corta y se
-   reintenta en minutos, no en media hora larga.
-2) Avisos en el registro: si una pieza lleva 2 minutos en el
-   motor, sale una línea («La pieza lleva X min en el
-   motor…») y se repite cada 3 minutos. La propia app te dice
-   si va lenta o si está esperando el corte: ya no hay que
-   adivinarlo mirando la pantalla.
-3) Si Bionic tarda más de 90 s en cargar el modelo, también
-   queda escrito, para que se sepa dónde está la espera.
+1) Al abrir la app, ella misma comprueba tu LM Studio/Bionic
+   con la dirección guardada (la llamada es solo la lista de
+   modelos: 0 tokens), elige el modelo, enciende el piloto y
+   lo manda calentar. Sin tocar el botón «Motor LM Studio».
+2) Si al abrir Bionic aún está cerrado, la app no se rinde:
+   lo reintenta sola cada 30 segundos, con una sola línea en
+   el registro, y en cuanto Bionic aparece se conecta y
+   calienta sin que hagas nada.
+3) Si la página se recargó con la cola en marcha y aún no
+   había modelo, antes la reanudación se negaba hasta que
+   comprobaras tú el motor. Ya no: la reanudación espera a la
+   conexión automática y, en cuanto el motor responde, la
+   cola se retoma sola.
+4) Al volver a la pestaña después de estar en otra, si el
+   motor no está «listo», se vuelve a conectar sola.
 
-Y UN AJUSTE TUYO EN BIONIC, que es la raíz de los
-«Calentando»: busca en sus ajustes el tiempo de descarga del
-modelo por inactividad (TTL) y déjalo en «nunca» o en el
-valor más alto. Si el modelo no se descarga entre piezas, la
-cola deja de pagar la carga a cada rato.
+El botón «Motor LM Studio» se queda para cuando quieras
+cambiar la dirección o el modelo a mano; para el día a día
+ya no hace falta.
 
-Si la ves parada otra vez: mira primero la ventana de
-Bionic (¿está generando?) y, si no se mueve, pulsa F5 en la
-Máquina: se retoma sola por el mismo libro y capítulo, sin
-perder nada.
-
-Trae todo lo anterior: v43 (crear paso a paso y textos
-fuera), v41 (guardián anti-pausa), v40 (libros huecos), v39
-(«De qué va»), v38, v37 (Corrector en dos tiempos), v36,
+Trae todo lo anterior: v44 (avisos de pieza lenta y cortes
+de silencio más cortos), v43 (crear paso a paso y textos
+fuera), v41 (guardián anti-pausa), v40 (libros huecos),
+v39 («De qué va»), v38, v37 (Corrector en dos tiempos), v36,
 v35, v34, v33, v32, v31, v30 y v29.
