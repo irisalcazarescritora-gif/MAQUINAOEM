@@ -1,19 +1,29 @@
-MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v36 (v36-2026-12-26-the80s)
-Sustituye el index donde tengas servida la The 80s. Claves
-intactas; la cola se retoma igual. Señal de la nueva:
-«Versión v36-2026-12-26-the80s».
+MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v37 (v37-2026-12-26-the80s)
+Sustituye el index donde tengas servida la The 80s (y deja los
+ficheros del icono al lado, como en la v35). Claves intactas.
+Señal de la nueva: «Versión v37-2026-12-26-the80s».
 
-ARREGLO: LAS VENTANAS YA NO ATRAPAN
-La ventana de «Ver lo que hay dentro» era más alta que la
-pantalla y el botón de cerrar quedaba fuera: no se podía
-salir. Ahora, en todas las ventanas de la app:
-- La ventana se limita a la pantalla y se desplaza por dentro.
-- Los botones quedan pegados abajo, siempre a la vista.
-- Se sale también con la ✕ de arriba a la derecha, tocando
-  fuera de la ventana o con la tecla Esc.
+NOVEDAD: EL CORRECTOR EN DOS TIEMPOS
+Medido en tu app: de una pasada del Corrector, las
+instrucciones son unas 400 palabras y el capítulo unas 3.000
+que entran y 3.000 que salen reescritas. Comprimir el prompt
+apenas ahorraba un 2 %; lo que tarda es reescribir. Por eso:
 
-Trae todo lo de la v35 (icono A enlazado —recuerda subir los
-ficheros del icono junto al index—), la v34 (libros en curso
-por avance), la v33 (la carcasa del boceto), la v32 (ver las
-carpetas), la v31 (piloto fosforito), la v30 (pantalla ancha)
-y la v29 (tiempo estimado).
+1) Primero corre una DETECCIÓN corta: el capítulo entra, y el
+   motor solo juzga y cita —nota, número de fallos y las frases
+   con fallo copiadas literal, como prueba—. Salen unas 150
+   palabras en vez de 3.000.
+2) Si el capítulo sale limpio (nota 4,5 o más Y cero fallos),
+   ahí se acaba: no se reescribe, y la nota queda marcada
+   «por detección» para distinguirla de la pasada entera.
+   Pasada de unos 20 segundos en vez de unos 110.
+3) Si sale sucio, o la detección falla o no se entiende, corre
+   la corrección completa de siempre, sin cambiar una coma.
+
+La estimación de tiempo de la cola (v29) aprende sola de las
+pasadas nuevas: las de detección bajarán la media del Corrector
+y el «Quedan ≈» se moverá en consecuencia.
+
+Trae todo lo anterior: v36 (ventanas que no atrapan), v35
+(icono A), v34 (libros en curso por avance), v33 (la carcasa),
+v32, v31, v30 y v29.

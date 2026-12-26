@@ -8,7 +8,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icono-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="icono-180.png" />
     <meta name="theme-color" content="#0d1b2e" />
-    <meta name="maquina-version" content="v36-2026-12-26-the80s" />
+    <meta name="maquina-version" content="v37-2026-12-26-the80s" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>Máquina de escribir The 80s</title>
@@ -511,7 +511,7 @@
       <section id="scr-inicio">
         <div class="carcasa-papel">
         <h1>Máquina de escribir The 80s</h1>
-        <p class="suave pequeno" id="version-visible">Máquina de escribir The 80s · Versión v36-2026-12-26-the80s · solo código · una sola versión para los dos ordenadores · con prompts por género · con la Voz de Iris y David · consejos del profesor aplicados en cada encargo (no se leen: se usan como prompt) · los terminados salen a tu carpeta · canon compacto = menos tokens</p>
+        <p class="suave pequeno" id="version-visible">Máquina de escribir The 80s · Versión v37-2026-12-26-the80s · solo código · una sola versión para los dos ordenadores · con prompts por género · con la Voz de Iris y David · consejos del profesor aplicados en cada encargo (no se leen: se usan como prompt) · los terminados salen a tu carpeta · canon compacto = menos tokens</p>
         <p class="suave">Copia suelta para GitHub Pages. Escribe y revisa con tu LM Studio, desde tu navegador, a 0 tokens.</p>
 
         <div class="estado-motor">
@@ -6237,8 +6237,63 @@ function parsearCorrector(respuesta){
     texto: texto
   };
 }
+/* ============ Corrector en dos tiempos (v37) ============
+   Detección primero: una llamada corta que NO reescribe nada,
+   solo juzga y cita las frases con fallo como prueba. Si el
+   capítulo está limpio, la pasada entera se ahorra la
+   reescritura (que es lo que tarda). Si está sucio, o la
+   detección falla o no se entiende, manda la pasada completa
+   de siempre: la detección nunca empeora el resultado. */
+function encargoDeteccionCorrector(libro, cap){
+  return "Tu trabajo: revisar UN capítulo como corrector profesional de editorial, SOLO EN MODO DETECCIÓN. No corrijas ni reescribas nada: detecta, cuenta y cita.\n\n" +
+    "CONTEXTO DEL LIBRO\n" + fichaLibro(libro) +
+    "\n\nCAPÍTULO A REVISAR: \u00ab" + (cap.titulo || "sin título") + "\u00bb\n" + cap.texto +
+    "\n\nQUÉ BUSCAR, EN ESTE ORDEN\n" +
+    "1) Erratas y ortografía (RAE): acentos, b/v, g/j, h, mayúsculas, palabras mal escritas.\n" +
+    "2) Puntuación: comas, puntos, rayas de diálogo, signos ¡! ¿? completos.\n" +
+    "3) Concordancias: género, número y tiempos verbales.\n" +
+    "4) Repeticiones: la misma palabra o su familia en la misma frase o el párrafo cercano.\n" +
+    "5) Frases rotas: sin verbo, cojas o con la sintaxis torcida.\n\n" +
+    "Sé exigente de verdad: si hay una sola falta, FALLOS no puede ser 0. Cita cada frase con fallo copiada literal del capítulo, una por línea (máximo 12).\n\n" +
+    "FORMATO DE SALIDA, EXACTO Y SIN NADA MÁS:\n" +
+    "NOTA_CORRECTOR: <número>/5 (la limpieza del capítulo TAL CUAL ESTÁ: 5 = ni una falta; 4,5 = limpio, listo para KDP; por debajo, sucio)\n" +
+    "FALLOS: <número de fallos encontrados>\n" +
+    "DETALLE: <los tipos de fallo, en una línea breve; si no hay ninguno: ninguno>\n" +
+    "FRASES:\n<cada frase con fallo, una por línea; si no hay ninguna: ninguna>";
+}
+function parsearDeteccionCorrector(respuesta){
+  if (!respuesta) return null;
+  var mNota = respuesta.match(/NOTA_CORRECTOR:\s*(\d+(?:[.,]\d+)?)\s*\/\s*5/i);
+  var mFallos = respuesta.match(/FALLOS:\s*(\d+)/i);
+  if (!mNota || !mFallos) return null;
+  var mDet = respuesta.match(/DETALLE:\s*(.+)/i);
+  return {
+    notaC: parseFloat(mNota[1].replace(",", ".")),
+    fallosC: parseInt(mFallos[1], 10),
+    detalleC: mDet ? mDet[1].trim() : ""
+  };
+}
+async function deteccionCorrector(libro, cap){
+  var respuesta = await chatLM([
+    { role: "system", content: "Eres un corrector profesional de editorial, minucioso y fiel al texto. Estás en modo detección: no reescribes, juzgas y citas. Obedece el formato de salida al pie de la letra." },
+    { role: "user", content: encargoDeteccionCorrector(libro, cap) }
+  ], 700, { pedir: "la detección del Corrector" });
+  return parsearDeteccionCorrector(respuesta);
+}
 async function pasadaCorrector(libro, i){
   var cap = libro.capitulos[i];
+  var det = null;
+  try { det = await deteccionCorrector(libro, cap); } catch (eD) { det = null; }
+  if (det && det.notaC >= UMBRAL_CORRECTOR && det.fallosC === 0){
+    cap.notaC = det.notaC;
+    cap.fallosC = 0;
+    cap.detalleC = (det.detalleC || "ninguno") + " (por detección)";
+    cap.correctorDeteccion = true;
+    guardarAlTerminar(null);
+    registroAnadir("Corrector · capítulo " + (i + 1) + ": limpio por detección (nota " + String(det.notaC).replace(".", ",") + "/5, 0 fallos): no se reescribe.");
+    guardarEstado();
+    return { notaC: det.notaC, fallosC: 0, texto: cap.texto, detalleC: cap.detalleC };
+  }
   var maxTok = Math.min(8192, Math.max(2048, Math.round(palabras(cap.texto) * 1.7)));
   var respuesta = await chatLM([
     { role: "system", content: "Eres un corrector profesional de editorial, minucioso y fiel al texto. Obedece el formato de salida al pie de la letra.\n\n" + VOZ_IRIS + "\n\n" + VOZ_DAVID },
@@ -6253,6 +6308,7 @@ async function pasadaCorrector(libro, i){
   var despues = palabras(r.texto);
   if (despues < Math.round(antes * 0.8)) throw new Error("el Corrector devolvió un capítulo mucho más corto (" + despues + " palabras frente a " + antes + "): no lo guardo, el texto queda como estaba");
   cap.texto = r.texto;
+  cap.correctorDeteccion = false;
   cap.notaC = r.notaC;
   cap.fallosC = r.fallosC;
   guardarAlTerminar(null);
