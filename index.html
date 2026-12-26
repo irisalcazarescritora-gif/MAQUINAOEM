@@ -9,10 +9,10 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icono-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="icono-180.png" />
     <meta name="theme-color" content="#0d1b2e" />
-    <meta name="maquina-version" content="v68-2026-12-26-the80s" />
+    <meta name="maquina-version" content="v70-2026-12-26-the80s" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
-    <title>Máquina de escribir The 80s</title>
+    <title>Máquina de escribir de los 80</title>
     <style>
       :root{
         --fondo:#0a1628;
@@ -412,6 +412,12 @@
       ol.pasos li{ margin:8px 0; }
       .volver{ margin-bottom:6px; }
       img.portada-mini{ max-width:130px; border-radius:8px; border:1px solid var(--borde); display:block; margin:8px 0; }
+      /* Cabecera de tarjeta (v70): la carátula a la
+         izquierda y el título a su derecha, centrado
+         contra ella. No debajo. */
+      .cabecera-libro{ display:flex; gap:18px; align-items:center; margin:8px 0; }
+      .cabecera-libro .portada-mini{ margin:0; }
+      .cabecera-datos{ flex:1 1 auto; min-width:0; text-align:center; }
 
       /* Registro en vivo (estilo registros de Bionic) */
       .registro-panel{
@@ -569,8 +575,7 @@
       <!-- ============ PANTALLA: INICIO / MIS LIBROS ============ -->
       <section id="scr-inicio">
         <div class="carcasa-papel">
-        <h1>Máquina de escribir The 80s</h1>
-        <p class="suave pequeno" id="version-visible">Máquina de escribir The 80s · Versión v68-2026-12-26-the80s · solo código · una sola versión para los dos ordenadores · con prompts por género · con la Voz de Iris y David · consejos del profesor aplicados en cada encargo (no se leen: se usan como prompt) · los terminados salen a tu carpeta · canon compacto = menos tokens</p>
+        <h1>Máquina de escribir de los 80 <span id="version-cabecera"></span></h1>
         
 
         <div class="fila-motor">
@@ -8700,10 +8705,13 @@ function dibujarTerminados(){
     var div = document.createElement("div");
     div.className = "tarjeta";
     div.innerHTML =
+      '<div class="cabecera-libro">' +
       (t.portada ? '<img class="portada-mini" src="' + t.portada + '" alt="Portada de «' + esc(t.titulo) + '»" />' : "") +
+      '<div class="cabecera-datos">' +
       '<p class="titulo-libro">' + esc(t.titulo) + "</p>" +
       '<span class="etiqueta">' + esc(t.version) + '</span><span class="etiqueta">' + esc(t.nota) + "</span>" +
       "<p>" + esc(t.amazon) + "</p>" +
+      '</div></div>' +
       (t.epub ? "" : '<p class="ayuda">📦 v18: este libro ya no viene dentro del código (pesaba demasiado y la app arrancaba lenta). Su EPUB y su portada están extraídos en la carpeta «libros-extraidos», junto a este index. Para volver a tenerlo aquí, impórtalo desde el archivo «' + esc(t.archivo || "") + '» con el botón de abajo.</p>');
     var fila = document.createElement("div");
     fila.className = "fila";
@@ -8763,13 +8771,17 @@ function dibujarTerminados(){
     var m = metricasLibro(l);
     var div = document.createElement("div");
     div.className = "tarjeta";
-    div.innerHTML = (l.portada ? '<img class="portada-mini" src="' + l.portada + '" alt="Portada de «' + esc(l.titulo || "Sin título") + '»" />' : '<p class="suave">Sin carátula todavía: prepárala con el pack de abajo y súbela aquí mismo, con el botón «⬆ Subir la carátula generada».</p>') +
+    div.innerHTML = (l.portada ? "" : '<p class="suave">Sin carátula todavía: prepárala con el pack de abajo y súbela aquí mismo, con el botón «⬆ Subir la carátula generada».</p>') +
+      '<div class="cabecera-libro">' +
+      (l.portada ? '<img class="portada-mini" src="' + l.portada + '" alt="Portada de «' + esc(l.titulo || "Sin título") + '»" />' : "") +
+      '<div class="cabecera-datos">' +
       '<p class="titulo-libro">' + esc(l.titulo || "Sin título") + "</p>" +
       '<span class="etiqueta">' + esc(l.estadoLibro) + '</span>' +
       (m.notaMedia === null ? '<span class="etiqueta">sin revisar</span>' : "") +
       (m.notaMedia !== null ? '<span class="etiqueta">Nota ' + (Math.round(m.notaMedia * 100) / 100).toString().replace(".", ",") + "/5</span>" : "") +
       (m.notaCMedia !== null && m.notaCMedia !== undefined ? '<span class="etiqueta">Corrector ' + (Math.round(m.notaCMedia * 100) / 100).toString().replace(".", ",") + "/5</span>" : "") +
       (m.olorMedio !== null ? '<span class="etiqueta">Olor ' + Math.round(m.olorMedio) + "/100</span>" : "") +
+      '</div></div>' +
       '<div class="hueco"></div>';
     var fila = document.createElement("div");
     fila.className = "fila";
@@ -11161,6 +11173,17 @@ $("btn-exp-sacar-ficha").addEventListener("click", async function(){
       registroAnadir("He reparado " + librosReparados + " libro(s) importados: su biblia o sus personajes venían como datos sueltos, no como texto, y eso era lo que colgaba la cola. Ya están como texto, con todo su contenido.");
       guardarEstado();
     }
+    /* Cabecera limpia (v69): junto al nombre, en su misma
+       tipografía y tamaño, el número de la versión y el
+       día en que se subió, leídos de la versión interna. */
+    (function(){
+      var mv = document.querySelector('meta[name="maquina-version"]');
+      var elV = $("version-cabecera");
+      if (mv && elV){
+        var mmV = (mv.getAttribute("content") || "").match(/v(\d+)-(\d{4})-(\d{2})-(\d{2})/);
+        if (mmV) elV.textContent = "· v" + mmV[1] + " · " + mmV[4] + "-" + mmV[3] + "-" + mmV[2];
+      }
+    })();
     cargarCarpetaInicial();
     ir("inicio");
     if (window.__arranqueDesdeCache) registroAnadir("⚠ He arrancado con la copia de emergencia del navegador: Chrome no me ha dejado leer tu archivo de trabajo sin un clic, y esa copia puede estar atrasada. Si ves menos libros de los que tienes, tu biblioteca entera está en el archivo: usa «Conectar archivo existente» o «Reconectar archivo» y se cargará.");
