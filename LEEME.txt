@@ -1,29 +1,33 @@
-MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v37 (v37-2026-12-26-the80s)
-Sustituye el index donde tengas servida la The 80s (y deja los
-ficheros del icono al lado, como en la v35). Claves intactas.
-Señal de la nueva: «Versión v37-2026-12-26-the80s».
+MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v38 (v38-2026-12-26-the80s)
+Señal de la nueva: «Versión v38-2026-12-26-the80s». Claves
+intactas; la cola se retoma igual.
 
-NOVEDAD: EL CORRECTOR EN DOS TIEMPOS
-Medido en tu app: de una pasada del Corrector, las
-instrucciones son unas 400 palabras y el capítulo unas 3.000
-que entran y 3.000 que salen reescritas. Comprimir el prompt
-apenas ahorraba un 2 %; lo que tarda es reescribir. Por eso:
+NOVEDAD: LISTA PARA PWABUILDER (APK INSTALABLE)
+La carpeta trae dos ficheros nuevos, que se suben a la raíz
+del repo junto al index y los iconos, como siempre:
+- manifest.json: el carnet de la app (nombre «Máquina de
+  escribir The 80s», nombre corto «Máquina Iris», colores de
+  la casa y los iconos de 192 y 512).
+- sw.js: un service worker mínimo, red primero: en línea
+  siempre sirve la versión nueva (nunca te deja una copia
+  vieja pegada, que ya nos pasó), y sin conexión abre la
+  última copia guardada. Las llamadas a tu LM Studio no las
+  toca.
+El index ya enlaza el manifest y registra el sw.js.
 
-1) Primero corre una DETECCIÓN corta: el capítulo entra, y el
-   motor solo juzga y cita —nota, número de fallos y las frases
-   con fallo copiadas literal, como prueba—. Salen unas 150
-   palabras en vez de 3.000.
-2) Si el capítulo sale limpio (nota 4,5 o más Y cero fallos),
-   ahí se acaba: no se reescribe, y la nota queda marcada
-   «por detección» para distinguirla de la pasada entera.
-   Pasada de unos 20 segundos en vez de unos 110.
-3) Si sale sucio, o la detección falla o no se entiende, corre
-   la corrección completa de siempre, sin cambiar una coma.
+PASOS PARA SACAR LA APK EN PWABUILDER
+1) Sube TODO el contenido de esta carpeta a la raíz del repo
+   (index.html, manifest.json, sw.js, favicon.ico y los
+   icono-*.png) y espera un par de minutos a que GitHub Pages
+   sirva la versión nueva (ábrela y mira que diga v38).
+2) Entra en https://pwabuilder.com/ y pega la dirección de tu
+   Máquina: https://irisalcazarescritora-gif.github.io/MAQUINAOEM/
+3) PWABuilder la analiza y debe encontrar el manifest y los
+   iconos. Elige Android y genera el paquete: te dará la APK
+   (y el AAB, que es el formato de la Play Store).
+4) La APK se instala en el móvil o la tablet como cualquier
+   app. Ojo: la app seguirá llamando a tu LM Studio por la
+   red local, como desde el navegador.
 
-La estimación de tiempo de la cola (v29) aprende sola de las
-pasadas nuevas: las de detección bajarán la media del Corrector
-y el «Quedan ≈» se moverá en consecuencia.
-
-Trae todo lo anterior: v36 (ventanas que no atrapan), v35
-(icono A), v34 (libros en curso por avance), v33 (la carcasa),
-v32, v31, v30 y v29.
+Trae todo lo anterior: v37 (Corrector en dos tiempos), v36,
+v35, v34, v33 (la carcasa), v32, v31, v30 y v29.
