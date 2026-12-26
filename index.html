@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icono-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="icono-180.png" />
     <meta name="theme-color" content="#0d1b2e" />
-    <meta name="maquina-version" content="v40-2026-12-26-the80s" />
+    <meta name="maquina-version" content="v43-2026-12-26-the80s" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>Máquina de escribir The 80s</title>
@@ -516,8 +516,8 @@
       <section id="scr-inicio">
         <div class="carcasa-papel">
         <h1>Máquina de escribir The 80s</h1>
-        <p class="suave pequeno" id="version-visible">Máquina de escribir The 80s · Versión v40-2026-12-26-the80s · solo código · una sola versión para los dos ordenadores · con prompts por género · con la Voz de Iris y David · consejos del profesor aplicados en cada encargo (no se leen: se usan como prompt) · los terminados salen a tu carpeta · canon compacto = menos tokens</p>
-        <p class="suave">Copia suelta para GitHub Pages. Escribe y revisa con tu LM Studio, desde tu navegador, a 0 tokens.</p>
+        <p class="suave pequeno" id="version-visible">Máquina de escribir The 80s · Versión v43-2026-12-26-the80s · solo código · una sola versión para los dos ordenadores · con prompts por género · con la Voz de Iris y David · consejos del profesor aplicados en cada encargo (no se leen: se usan como prompt) · los terminados salen a tu carpeta · canon compacto = menos tokens</p>
+        
 
         <div class="estado-motor">
           <div class="punto" id="punto-motor"></div>
@@ -530,7 +530,7 @@
         <div class="carcasa-rodillo" aria-hidden="true"><span class="carcasa-palanca"></span><span class="carcasa-barra"></span><span class="carcasa-perilla izq"></span><span class="carcasa-perilla der"></span></div>
         <div class="carcasa-cuerpo"><span class="carcasa-placa">IRIS · THE 80s</span></div>
         <button class="btn-dorado" id="btn-ir-motor" style="min-height:56px">Motor LM Studio</button>
-        <p class="ayuda">El piloto del motor y su botón, juntos: el piloto dice si el motor responde y con qué modelo; el botón abre su pantalla.</p>
+        
         <div class="regla-carro" aria-hidden="true"></div>
         <p id="guardado-info" style="font-size:16px;font-weight:600;margin:10px 0">Cargando tu biblioteca…</p>
         <div id="zona-carpeta"></div>
@@ -545,17 +545,18 @@
         <div id="zona-archivo"></div>
 
         <button class="btn-granate tecla" id="btn-ir-cola" style="min-height:68px;font-size:20px">▶ Continuar todo lo pendiente</button>
-        <p class="ayuda">Un toque y a trabajar: escribe lo que falta y revisa lo pendiente de todos tus libros, en orden, sin rehacer nada ya hecho.</p>
+        
         <div id="mensaje-continuar-todo"></div>
-        <p class="ayuda">🌙 Para dejarlo trabajando de noche: deja esta ventana delante, sin minimizar, con el PC enchufado; la pantalla puede apagarse, el programa sigue.</p>
+        
 
         <div class="hueco"></div>
         <button class="btn-dorado" id="btn-como-va-inicio" style="min-height:64px;font-size:19px">📋 ¿Cómo va?</button>
-        <p class="ayuda">El resumen en llano de lo que estoy haciendo: qué libro, qué capítulo, cuánto llevo y a qué ritmo. Con «Copiar resumen» lo pegas en el chat y te contesto sobre la marcha (esta copia no puede enviarme nada sola: sus datos viven en tu navegador).</p>
+        
 
         <div class="hueco"></div>
         <button class="btn-dorado tecla" id="btn-ir-crear" style="min-height:64px;font-size:19px">➕ Crear: libro, saga o continuación</button>
-        <p class="ayuda">Todo nace en el mismo sitio: dentro eliges si es un libro suelto, una trilogía o saga, o la continuación de un libro tuyo.</p>
+        <button class="btn-dorado tecla" id="btn-ir-guia" style="min-height:64px;font-size:19px">🧭 Crear libro paso a paso (sin dejarse ningún campo)</button>
+        
 
         <div class="cab-seccion">
           <h3 id="titulo-en-curso">Mis libros en curso (0)</h3>
@@ -621,7 +622,7 @@
           </div>
           <div class="hueco"></div>
           <button id="btn-ir-voz">Voz de Iris y David</button>
-          <p class="ayuda">El espíritu y el alma de la casa al escribir: los dos bloques de estilo fijos —la Voz de Iris y la Voz de David— que viajan juntos dentro de todos los encargos de escritura y de revisión que se le hacen a tu LM Studio. Ahí dentro están enteros, tal cual se envían.</p>
+          
           <div class="hueco"></div>
           <p class="ayuda">Los libros se guardan en tu archivo de trabajo, en tu disco, con guardado automático tras cada cambio; en este navegador queda solo una copia de emergencia. Si cambias de aparato, lleva contigo el archivo de trabajo y elígelo al abrir la copia, o usa «❄ Hibernar» o exporta en JSON o ZIP.</p>
       </section>
@@ -651,18 +652,31 @@
       </section>
 
       <!-- ============ PANTALLA: CREAR — ELEGIR QUE SE CREA ============ -->
+      <section id="scr-guia" class="oculto">
+        <button class="btn-fantasma btn-pequeno volver" data-volver="inicio">← Volver</button>
+        <h2>🧭 Crear libro paso a paso</h2>
+        <p class="suave" id="guia-progreso"></p>
+        <div class="barra"><div id="guia-barra" style="width:0%"></div></div>
+        <h3 id="guia-titulo"></h3>
+        <div id="guia-campo"></div>
+        <div class="fila">
+          <button type="button" class="btn-pequeno" id="guia-atras">← Atrás</button>
+          <button type="button" class="btn-pequeno" id="guia-salir">Salir sin crear</button>
+          <button type="button" class="btn-granate" id="guia-siguiente">Siguiente →</button>
+        </div>
+      </section>
       <section id="scr-crear-tipo" class="oculto">
         <button class="btn-fantasma btn-pequeno volver" data-volver="inicio">← Volver</button>
         <h2>Crear: ¿qué quieres empezar?</h2>
-        <p class="suave">Todo nace aquí, en el mismo sitio: elige qué es y la Máquina te lleva a su plantilla. El flujo de después no cambia: idea → personajes → biblia → escaleta, con su candado, antes de escribir una línea.</p>
+        
         <button class="btn-dorado tecla" id="btn-crear-suelto" style="min-height:68px;font-size:20px">📖 Libro nuevo suelto</button>
-        <p class="ayuda">Un solo libro, con su plantilla completa de siempre.</p>
+        
         <div class="hueco"></div>
         <button class="btn-dorado tecla" id="btn-crear-saga-nueva" style="min-height:68px;font-size:20px">📚 Trilogía o saga nueva</button>
-        <p class="ayuda">Varios libros en orden que se sostienen unos a otros: primero la biblia y la escaleta de la saga, después el libro 1.</p>
+        
         <div class="hueco"></div>
         <button class="btn-dorado tecla" id="btn-crear-continuacion" style="min-height:68px;font-size:20px">🔗 Continuación de un libro mío</button>
-        <p class="ayuda">Una saga que continúa un libro de tu biblioteca: hereda sus personajes, su biblia y su canon.</p>
+        
       </section>
 
       <!-- ============ PANTALLA: CREAR LIBRO (PLANTILLA COMPLETA) ============ -->
@@ -712,7 +726,7 @@
         </div>
 
         <h3>Prompts por género de tu elección</h3>
-        <p class="ayuda">Cada subgénero, temática y tono trae su esencia y su prompt maestro de escritura (los 47 del documento «Prompts por género»). Lo que marques queda guardado con el libro y viaja dentro de sus encargos de capítulo y de revisión: el subgénero manda en la estructura, la temática en la representación y el tono en la explicitud.</p>
+        
         <button class="btn-dorado" id="btn-ver-prompts-genero" type="button">Ver prompt de esta elección</button>
         <div id="vista-prompts-genero" class="oculto"></div>
 
@@ -732,7 +746,7 @@
         <div id="zona-palabras">
           <label class="campo" for="nuevo-palabras">Palabras por capítulo / pieza (tecleable)</label>
           <input type="number" id="nuevo-palabras" value="3125" min="50" max="6000" />
-          <p class="ayuda">Objetivo con +25 % de margen para el recorte de la revisión: se escribe un 25 % más largo que el tamaño base del formato y la revisión no debe dejar ningún capítulo por debajo de esa base.</p>
+          
         </div>
         <div class="checks"><label><input type="checkbox" id="azar-protas" /> Número de protagonistas al azar (entre 2 y 8)</label></div>
         <div id="zona-protas">
@@ -777,7 +791,7 @@
 
         <div class="hueco"></div>
         <button class="btn-granate tecla" id="btn-crear-libro" style="min-height:64px;font-size:19px">Crear el libro con esta plantilla</button>
-        <p class="ayuda centro">Crear el libro no gasta nada: solo guarda lo marcado y te deja en la fase 1, Personajes. Escribir y revisar lo hará tu LM Studio cuando tú lo pidas, y solo con personajes, biblia y escaleta ya guardados.</p>
+        
       </section>
 
       <!-- ============ PANTALLA: CREAR SAGA / TRILOGÍA / CONTINUACIÓN ============ -->
@@ -795,13 +809,13 @@
         <div id="zona-saga-origen" class="oculto">
           <label class="campo" for="saga-origen">¿De qué libro continúa la saga?</label>
           <select id="saga-origen"></select>
-          <p class="ayuda">La saga heredará los personajes, la biblia y el canon de ese libro, y ningún libro de la saga podrá contradecirlos: viajan dentro de la biblia de la saga y de la biblia de cada libro que se cree.</p>
+          
           <div id="mensaje-saga-origen"></div>
         </div>
 
         <div class="caja-motor-saga" id="caja-saga-motor">
           <label class="campo" for="saga-motor">Tema o motor de la saga (obligatorio)</label>
-          <p class="ayuda" style="margin-bottom:10px">Esto es lo primero que se rellena, justo tras elegir saga nueva o continuación: el tema que mueve toda la saga y la cose de principio a fin. Escríbelo con tus palabras dentro de la caja: se repite entero en la biblia, en la escaleta y en cada libro.</p>
+          
           <textarea id="saga-motor" placeholder="Ej.: un asesinato, una herencia, amor y desamor en Navidad…"></textarea>
           <div id="mensaje-saga-motor"></div>
         </div>
@@ -861,7 +875,7 @@
         <div id="saga-zona-palabras">
           <label class="campo" for="saga-palabras">Palabras por capítulo de cada libro (tecleable)</label>
           <input type="number" id="saga-palabras" value="3125" min="50" max="6000" />
-          <p class="ayuda">El mismo +25 % de siempre: cada libro se escribe un 25 % más largo que la base de su formato y su revisión no debe dejar ningún capítulo por debajo de esa base.</p>
+          
         </div>
         <div class="checks"><label><input type="checkbox" id="saga-azar-protas" /> Número de protagonistas al azar (entre 2 y 8)</label></div>
         <div id="saga-zona-protas">
@@ -875,11 +889,11 @@
           <label><input type="checkbox" id="saga-check-estricto" /> Análisis Lector 0 + anti IA ESTRICTO en cada capítulo (opcional)</label>
           <label><input type="checkbox" id="saga-check-revfinal" /> Revisión final completa de cada novela al acabar (opcional)</label>
         </div>
-        <p class="ayuda">Estas tres marcas se copian en cada libro de la saga al crearlo; dentro de cada libro se pueden cambiar. El motor es siempre tu LM Studio, en esta pestaña: 0 tokens.</p>
+        
 
         <div class="hueco"></div>
         <button class="btn-granate tecla" id="btn-crear-saga" style="min-height:64px;font-size:19px">Crear la saga con esta plantilla</button>
-        <p class="ayuda centro">Crear la saga no escribe ningún libro todavía: en la pantalla siguiente montarás la biblia y la escaleta completa con tu LM Studio y las podrás editar antes de crear el libro 1.</p>
+        
       </section>
 
       <!-- ============ PANTALLA: SAGA ============ -->
@@ -905,7 +919,7 @@
 
         <div class="panel">
           <h3 style="margin-top:0">Biblia y escaleta de la saga</h3>
-          <p class="suave">Primero esto, antes de escribir ningún libro: la biblia (arco general, personajes, canon y reglas de la saga) y la escaleta completa (qué pasa en cada libro y cómo el final de cada parte engancha con la siguiente). Tu LM Studio las monta; tú las lees, las corriges y las guardas: lo guardado es lo que mandará en todos los libros.</p>
+          
           <button class="btn-dorado" id="btn-saga-generar" style="min-height:60px;font-size:18px">✨ Montar la biblia y la escaleta completa con LM Studio</button>
           <div id="mensaje-saga-generar"></div>
           <label class="campo" for="saga-biblia">Biblia de la saga</label>
@@ -919,7 +933,7 @@
 
         <div class="panel">
           <h3 style="margin-top:0">Los libros de la saga, en orden</h3>
-          <p class="suave">Se escriben libro a libro, en orden: cada uno nace con la biblia y la escaleta de la saga dentro (y, si la saga es continuación, con los personajes y el canon del libro anterior) y, al terminar, lleva su revisión Lector 0 + anti IA y su pack de carátula + sinopsis en su propia ficha, como cualquier libro.</p>
+          
           <div id="saga-lista-libros"></div>
         </div>
 
@@ -959,7 +973,7 @@
               <label><input type="radio" name="ritmo-cola" value="capitulo" /> Capítulo a capítulo: escribe uno, se para, te lo enseña y espera a que toques «Seguir»</label>
               <label><input type="radio" name="ritmo-cola" value="todos" /> Todos seguidos: encadena todos los libros sin parar, con Pausar disponible</label>
             </div>
-            <p class="ayuda">El ritmo se guarda con la cola (y viaja en el ❄ Hibernar) y se puede cambiar a mitad, sin perder nada. En «Capítulo a capítulo», cuando un libro se completa la revisión de ese libro corre de una vez, y la cola sigue con el siguiente al tocar «Seguir».</p>
+            
                   </div>
         <div class="panel">
           <h3 style="margin-top:0">Orden de trabajo</h3>
@@ -1006,7 +1020,7 @@
           <div id="ruta-fases"></div>
           <div class="hueco"></div>
           <button class="btn-dorado" id="btn-ir-vivo">👀 Ver lo que se está escribiendo</button>
-          <p class="ayuda">Personajes, biblia, historia, escaleta y capítulos tal como están guardados, actualizándose solos.</p>
+          
           <div class="hueco"></div>
           <div class="cajon-hibernar" style="margin:0">
             <button id="btn-hibernar-libro">❄ Hibernar este trabajo</button>
@@ -1039,7 +1053,7 @@
 
         <div class="panel">
           <h3 style="margin-top:0">🌍 Traducir novela</h3>
-          <p class="suave">A catalán o a inglés, entera y capítulo a capítulo con tu LM Studio, como versión separada con glosario fijo de nombres. El original no se toca. Déjalo marcado al crear o tradúcelo desde aquí cuando quieras: si paras, al volver sigue donde iba sin retraducir nada.</p>
+          
           <div id="traduccion-zona"></div>
           <div class="fila">
             <button class="btn-dorado" id="btn-traducir-ca">Traducir a catalán</button>
@@ -1050,7 +1064,7 @@
 
         <div class="panel" id="panel-pack">
           <h3 style="margin-top:0">🎨 Prompt para la carátula</h3>
-          <p class="suave">Listo para copiar en tu IA de imágenes, con el título en grande y la firma «Iris Alcázar &amp; David Fernández Espés». 0 tokens: esta copia no genera imágenes.</p>
+          
           <textarea id="prompt-caratula" style="min-height:140px" placeholder="Todavía sin preparar: toca el botón y se monta solo desde la ficha del libro."></textarea>
           <div class="hueco"></div>
           <div class="fila">
@@ -1059,7 +1073,7 @@
             <button class="btn-pequeno" id="btn-guardar-caratula">Guardar prompt</button>
           </div>
           <h4 style="margin:16px 0 6px">Sinopsis con gancho (para la ficha de Amazon)</h4>
-          <p class="ayuda">El pack del libro terminado trae las dos cosas juntas: el prompt de imagen para Gemini y esta sinopsis breve y vendedora, SIN destripar secretos del canon ni el final, lista para copiar y pegar en Amazon y para enseñarla junto a la carátula.</p>
+          
           <textarea id="sinopsis-libro" style="min-height:130px" placeholder="Todavía sin preparar: toca el botón y se monta sola desde la premisa del libro, sin spoilers."></textarea>
           <div class="hueco"></div>
           <div class="fila">
@@ -1071,7 +1085,7 @@
 
         <div class="panel" id="panel-kdp">
           <h3 style="margin-top:0">📦 Pack KDP</h3>
-          <p class="suave">El pack de subida del libro terminado: el EPUB listo para Kindle y la ficha de KDP campo a campo, cada campo con su botón «Copiar». Se genera una vez y queda guardado con el libro: no se regenera solo ni gasta llamadas.</p>
+          
           <p class="ayuda"><b>Aviso honesto:</b> la subida la haces tú en kdp.amazon.com: Muse no puede entrar en KDP.</p>
           <button class="btn-dorado" id="btn-pack-kdp">📦 Preparar para KDP</button>
           <div id="pack-kdp-zona"></div>
@@ -1079,7 +1093,7 @@
 
         <div class="panel">
           <h3 style="margin-top:0">📋 Copiar para otra Máquina</h3>
-          <p class="suave">Un toque y te llevas este libro entero en un texto ordenado con etiquetas, para pegarlo en otra Máquina de escribir y que ella lo coloque sola en sus sitios. Sin IA: 0 tokens.</p>
+          
           <div class="checks" id="radio-copiar">
             <label><input type="radio" name="copiar-modo" value="con" checked /> Con capítulos (también los ya escritos)</label>
             <label><input type="radio" name="copiar-modo" value="sin" /> Sin capítulos, solo la preparación</label>
@@ -1127,7 +1141,7 @@
           <div class="fila">
             <button id="btn-exp-zip">Exportar en ZIP</button>
           </div>
-          <p class="ayuda">El EPUB sale sin comprimir, con la carátula como primera página si la hay, índice visible numerado y un archivo por capítulo. El JSON y el ZIP sirven para mover el libro entre esta copia y la Máquina principal sin perder nada: capítulos, biblia y escaleta viajan dentro.</p>
+          
         </div>
 
         <div class="panel" id="panel-eliminar-libro">
@@ -1208,7 +1222,7 @@
           <option value="rapido">1 pasada por capítulo (modo rápido)</option>
           <option value="completa">Revisión completa (hasta 2 pasadas por capítulo si la primera mejora)</option>
         </select>
-        <p class="ayuda">Es el mismo selector de la Máquina principal. En modo rápido: analizar, arreglar una vez y medir. En revisión completa: una segunda pasada solo donde la primera mejoró de verdad.</p>
+        
         <div class="checks">
           <label><input type="checkbox" id="rev-estricto" /> Análisis ESTRICTO por capítulo (corte 4,5/5 · 15/100: si no pasa, se re-arregla y se vuelve a medir dentro de la misma pasada)</label>
           
@@ -1236,7 +1250,7 @@
         <p>Eliges tu libro y la copia lo guarda como libro nuevo y lo arregla ENTERO, capítulo a capítulo, con todo el sistema de la casa a la vez: Lector 0, la guía anti IA aplicada, los consejos del profesor, la Voz de Iris y la de David y los prompts de su género. El capítulo que no llegue al corte de la casa (nota 4,5/5 · olor 15/100) se REHACE entero —misma historia, escritura nueva— y se vuelve a medir, hasta dos rehaceres por capítulo. Tu archivo original no se toca nunca: se trabaja sobre la copia guardada, y al final tienes el informe capítulo a capítulo, con el antes → después.</p>
         <input type="file" id="archivo-subir" accept=".epub,.txt,.md,application/epub+zip,text/plain" class="oculto" />
         <button class="btn-granate" id="btn-elegir-subir" style="min-height:60px">Elegir mi libro (EPUB, TXT o MD)</button>
-        <p class="ayuda">Lector 0 + anti IA + profesor + voces + género: lo arregla todo, y rehace el capítulo que no llegue.</p>
+        
         <div id="mensaje-subir"></div>
         <div id="zona-genero-subir" class="oculto">
           <h3>Antes de arreglar: el género de este libro</h3>
@@ -1324,7 +1338,7 @@
         </div>
         <p>Las voces <b>acompañan</b>: no pisan el canon de ningún libro ni el género ni el tono elegidos en su plantilla. Si algo de las voces choca con lo fijado en un libro, gana el libro —eso también va escrito en los propios bloques—.</p>
         <p>Junto a la voz viaja la <b>guía anti IA</b> de David: sus reglas en positivo van dentro de cada encargo de capítulo y su reescritura en 8 pasos, con la prueba de las 5 preguntas y el conteo de sus 17 señales para el olor, dentro de cada revisión.</p>
-        <p class="suave">La inspiración declarada es la esencia de Patricia Esteban Erlés —ironía fina y lo fantástico dentro de lo cotidiano— como brújula de estilo, sin copiar textos de nadie.</p>
+        
       </section>
 
 
@@ -1357,6 +1371,7 @@
         <div class="estado" id="bp-estado">Trabajando</div>
         <div class="eta" id="bp-eta" style="font-size:15px;color:var(--dorado-claro);min-width:110px"></div>
         <div class="wake-estado" id="bp-despierto" style="font-size:13px;color:var(--dorado-claro);min-width:120px">Modo despierto: desactivado</div>
+        <div class="guardian-estado" style="font-size:13px;color:var(--dorado-claro);min-width:120px">Guardián anti-pausa: apagado</div>
         <button class="btn-pequeno estrecho" id="bp-como-va">📋 ¿Cómo va?</button>
         <button class="btn-pequeno estrecho" id="bp-parar">Parar</button>
       </div>
@@ -3049,7 +3064,7 @@ function libroActual(){
 }
 
 /* ================= Navegación: una cosa por pantalla ================= */
-var PANTALLAS = ["inicio", "motor", "crear-tipo", "crear", "saga-crear", "saga-ver", "cola", "libro", "paso", "capitulos", "capitulo", "revision", "voz", "subir", "terminados", "pegar", "vivo"];
+var PANTALLAS = ["inicio", "motor", "crear-tipo", "crear", "guia", "saga-crear", "saga-ver", "cola", "libro", "paso", "capitulos", "capitulo", "revision", "voz", "subir", "terminados", "pegar", "vivo"];
 /* Pantallas de trabajo: en ellas se ve el panel lateral del motor
    (docked en pantalla ancha; con botón «📊 Motor» en estrecha). */
 var PANTALLAS_TRABAJO = ["paso", "capitulos", "capitulo", "revision", "cola", "saga-ver", "libro"];
@@ -3280,6 +3295,7 @@ function wakeLockIniciar(){
   wakeLockQuiere = true;
   if (wakeLockSoltarTimer){ clearTimeout(wakeLockSoltarTimer); wakeLockSoltarTimer = null; }
   wakeLockPedir();
+  guardianIniciar();
 }
 function wakeLockSoltar(){
   wakeLockQuiere = false;
@@ -3287,6 +3303,7 @@ function wakeLockSoltar(){
   if (wakeLockReintentoTimer){ clearTimeout(wakeLockReintentoTimer); wakeLockReintentoTimer = null; }
   if (wakeLockObj){ try { wakeLockObj.release(); } catch (e) {} wakeLockObj = null; }
   pintarWakeLock("desactivado");
+  guardianParar();
 }
 /* Al terminar una petición suelta no se suelta al instante: las
    cadenas (cola, escribir todos, revisión) encadenan peticiones
@@ -3296,6 +3313,65 @@ function wakeLockSoltarProgramado(){
   if (wakeLockSoltarTimer) clearTimeout(wakeLockSoltarTimer);
   wakeLockSoltarTimer = setTimeout(function(){ wakeLockSoltarTimer = null; wakeLockSoltar(); }, 15000);
 }
+/* ============ Guardián anti-pausa (v41) ============
+   Mientras hay trabajo en marcha, un audio de silencio en
+   bucle suena (a volumen cero: no se oye nada). Para Chrome,
+   una pestaña que «suena» es una pestaña viva: no la descarta
+   por ahorro de memoria ni la duerme como a las demás. Vive y
+   muere con el modo despierto. Si la app arranca sola tras una
+   recarga (sin ningún toque), el audio queda a la espera y se
+   activa con el primer toque o tecla en la página. Y si aun
+   así el navegador congela la pestaña, los eventos freeze y
+   resume quedan escritos en el registro: la prueba de que
+   pasó y de que la app siguió sola. */
+var guardianAudio = null;
+function pintarGuardian(texto){
+  document.querySelectorAll(".guardian-estado").forEach(function(el){ el.textContent = "Guardián anti-pausa: " + texto; });
+}
+function guardianIniciar(){
+  try {
+    if (guardianAudio){
+      if (guardianAudio.ctx.state === "suspended") guardianAudio.ctx.resume();
+      pintarGuardian(guardianAudio.ctx.state === "running" ? "activo" : "a la espera de un toque en la página");
+      return;
+    }
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC){ pintarGuardian("no disponible en este navegador"); return; }
+    var ctx = new AC();
+    var buf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+    var src = ctx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    var g = ctx.createGain();
+    g.gain.value = 0;
+    src.connect(g);
+    g.connect(ctx.destination);
+    src.start();
+    guardianAudio = { ctx: ctx, src: src };
+    ctx.onstatechange = function(){
+      pintarGuardian(ctx.state === "running" ? "activo" : "a la espera de un toque en la página");
+    };
+    pintarGuardian(ctx.state === "running" ? "activo" : "a la espera de un toque en la página");
+  } catch (e) { pintarGuardian("no disponible"); }
+}
+function guardianParar(){
+  if (guardianAudio){
+    try { guardianAudio.src.stop(); } catch (e) {}
+    try { guardianAudio.ctx.close(); } catch (e) {}
+    guardianAudio = null;
+  }
+  pintarGuardian("apagado");
+}
+["pointerdown", "keydown"].forEach(function(ev){
+  document.addEventListener(ev, function(){ if (wakeLockQuiere) guardianIniciar(); });
+});
+document.addEventListener("freeze", function(){
+  try { registroAnadir("El navegador congeló la pestaña; al despertar, la app se retoma sola donde iba."); } catch (e) {}
+});
+document.addEventListener("resume", function(){
+  try { registroAnadir("Pestaña despierta otra vez: sigo donde iba."); } catch (e) {}
+  if (wakeLockQuiere){ wakeLockPedir(); guardianIniciar(); }
+});
 document.addEventListener("visibilitychange", function(){
   if (document.visibilityState === "visible" && wakeLockQuiere) wakeLockPedir();
 });
@@ -4551,6 +4627,248 @@ function dibujarSubgeneros(){
   dibujarChecks("checks-subgenero", subgenerosDisponibles(marcados));
   marcarChecks("checks-subgenero", previas.filter(function(s){ return subgenerosDisponibles(marcados).indexOf(s) >= 0; }));
 }
+/* ============ Crear libro paso a paso (v43) ============
+   Recorre todos los campos de la plantilla de crear, uno por
+   pantalla, y no deja avanzar sin responder: cada paso exige
+   una respuesta, y donde la plantilla permite azar, el azar
+   se pulsa como respuesta, no se deja en blanco. Al final las
+   respuestas se vuelcan en la plantilla de siempre con
+   aplicarFormularioCrear y se pulsa su botón de crear: el
+   libro nace por el camino normal, idéntico al creado a mano. */
+var guia = null;
+function guiaPasos(){
+  var d = guia.datos;
+  var pasos = [
+    { clave: "usoTexto", titulo: "¿Qué es el texto que traes?", tipo: "radios", opciones: [
+      { valor: "idea", texto: "Una idea de partida" },
+      { valor: "continuar", texto: "Un manuscrito a continuar (se guarda como los primeros capítulos)" },
+      { valor: "continuacion", texto: "La continuación de un libro mío" } ] },
+    { clave: "sourceBookId", titulo: "¿De qué libro es la continuación?", tipo: "libro",
+      cuando: function(){ return d.usoTexto === "continuacion"; } },
+    { clave: "ideaText", titulo: "Escribe o pega tu texto, tal cual", tipo: "texto-grande" },
+    { clave: "titleMode", titulo: "¿El título?", tipo: "radios", opciones: [
+      { valor: "mio", texto: "Lo escribo yo" },
+      { valor: "azar", texto: "Al azar: que lo proponga LM Studio según la historia" } ] },
+    { clave: "title", titulo: "Escribe el título", tipo: "texto",
+      cuando: function(){ return d.titleMode === "mio"; } },
+    { clave: "formato", titulo: "¿Qué formato?", tipo: "formato" },
+    { clave: "generos", titulo: "¿Qué géneros?", tipo: "checks",
+      valores: function(){ return GENEROS; }, azarTexto: "🎲 Que salga al azar" },
+    { clave: "subgeneros", titulo: "¿Qué subgéneros?", tipo: "checks",
+      valores: function(){ return subgenerosDisponibles(d.generos && d.generos.length ? d.generos : GENEROS); },
+      azarTexto: "Sin subgénero concreto" },
+    { clave: "tematicas", titulo: "¿Qué temáticas?", tipo: "checks",
+      valores: function(){ return TEMATICAS; }, azarTexto: "Sin temática concreta" },
+    { clave: "tonoSexual", titulo: "¿Tono sexual?", tipo: "radios", opciones: [
+      { valor: "", texto: "Sin indicar" },
+      { valor: "Sin escenas sexuales", texto: "Sin escenas sexuales" },
+      { valor: "Tensión y elipsis", texto: "Tensión y elipsis" },
+      { valor: "Sugerente, sin detalle anatómico", texto: "Sugerente, sin detalle anatómico" },
+      { valor: "Explícito entre adultos, con función narrativa", texto: "Explícito entre adultos, con función narrativa" } ] },
+    { clave: "caps", titulo: "¿Cuántos capítulos?", tipo: "numero", defecto: 30, azarClave: "capsAzar" },
+    { clave: "palabras", titulo: "¿Cuántas palabras por capítulo? (la base; al escribir se añade el 25 %)", tipo: "numero", defecto: 3125, azarClave: "palabrasAzar" },
+    { clave: "protas", titulo: "¿Cuántos protagonistas?", tipo: "numero", defecto: 5, azarClave: "protasAzar" },
+    { clave: "todos", titulo: "¿Escribir TODOS los capítulos de golpe?", tipo: "sino" },
+    { clave: "estricto", titulo: "¿Análisis Lector 0 + anti IA ESTRICTO en cada capítulo? (si no pasa el corte, se arregla en el momento y se vuelve a medir)", tipo: "sino" },
+    { clave: "revFinal", titulo: "¿Revisión final completa de la novela entera al acabar?", tipo: "sino" },
+    { clave: "traduccion", titulo: "¿Traducirla al terminar?", tipo: "radios", opciones: [
+      { valor: "", texto: "A ninguno" },
+      { valor: "ca", texto: "Al catalán" },
+      { valor: "en", texto: "Al inglés" },
+      { valor: "ambos", texto: "A los dos: catalán e inglés" } ] },
+    { clave: "fin", titulo: "Esto es lo que va a nacer", tipo: "fin" }
+  ];
+  return pasos.filter(function(p){ return !p.cuando || p.cuando(); });
+}
+function guiaIniciar(){
+  guia = { paso: 0, datos: {
+    usoTexto: null, sourceBookId: null, ideaText: null, ideaVacia: false,
+    titleMode: null, title: null, formato: null,
+    generos: null, generosAzar: false, subgeneros: null, subgenerosAzar: false,
+    tematicas: null, tematicasAzar: false, tonoSexual: null,
+    caps: null, capsAzar: false, palabras: null, palabrasAzar: false,
+    protas: null, protasAzar: false,
+    todos: null, estricto: null, revFinal: null, traduccion: null } };
+  ir("guia");
+  guiaPintar();
+}
+function guiaPasoValido(p){
+  var d = guia.datos;
+  switch (p.tipo){
+    case "radios": return d[p.clave] !== null && d[p.clave] !== undefined;
+    case "formato": return !!d.formato;
+    case "texto": return !!(d[p.clave] || "").trim();
+    case "texto-grande": return !!(d.ideaText || "").trim() || !!d.ideaVacia;
+    case "libro": return d.sourceBookId !== null && d.sourceBookId !== undefined;
+    case "checks": return (d[p.clave] && d[p.clave].length > 0) || !!d[p.clave + "Azar"];
+    case "numero": return !!d[p.azarClave] || (parseInt(d[p.clave], 10) >= 1);
+    case "sino": return typeof d[p.clave] === "boolean";
+    case "fin": return true;
+  }
+  return false;
+}
+function guiaBotonOpcion(texto, elegido, alTocar){
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = elegido ? "btn-granate" : "btn-pequeno";
+  b.style.minHeight = "56px";
+  b.style.margin = "4px";
+  b.textContent = texto;
+  b.addEventListener("click", function(){ alTocar(); guiaPintar(); });
+  return b;
+}
+function guiaRefrescarSiguiente(){
+  var pasos = guiaPasos();
+  var p = pasos[guia.paso];
+  var b = $("guia-siguiente");
+  b.disabled = !guiaPasoValido(p);
+  b.textContent = p.tipo === "fin" ? "✔ Crear el libro con estas respuestas" : "Siguiente →";
+  $("guia-atras").disabled = guia.paso === 0;
+}
+function guiaPintar(){
+  var pasos = guiaPasos();
+  if (guia.paso >= pasos.length) guia.paso = pasos.length - 1;
+  var p = pasos[guia.paso];
+  var d = guia.datos;
+  $("guia-progreso").textContent = "Paso " + (guia.paso + 1) + " de " + pasos.length + " · Sin responder no se avanza: cada campo pide su respuesta.";
+  $("guia-barra").style.width = Math.round((guia.paso + 1) / pasos.length * 100) + "%";
+  $("guia-titulo").textContent = p.titulo;
+  var zona = $("guia-campo");
+  zona.innerHTML = "";
+  if (p.tipo === "radios" || p.tipo === "formato"){
+    var opciones = p.opciones;
+    if (p.tipo === "formato"){
+      opciones = Object.keys(FORMATOS).map(function(k){
+        var f = FORMATOS[k];
+        return { valor: k, texto: f.nombre + " — " + f.sugeridos + " " + f.unidad + " · " + f.objetivo.toLocaleString("es-ES") + " palabras por " + f.singular };
+      });
+      opciones.push({ valor: "__azar", texto: "🎲 Al azar" });
+    }
+    opciones.forEach(function(o){
+      zona.appendChild(guiaBotonOpcion(o.texto, d[p.clave] === o.valor, function(){ d[p.clave] = o.valor; }));
+    });
+  } else if (p.tipo === "texto"){
+    var inp = document.createElement("input");
+    inp.type = "text";
+    inp.value = d[p.clave] || "";
+    inp.style.fontSize = "19px";
+    inp.addEventListener("input", function(){ d[p.clave] = inp.value; guiaRefrescarSiguiente(); });
+    zona.appendChild(inp);
+  } else if (p.tipo === "texto-grande"){
+    var ta = document.createElement("textarea");
+    ta.className = "grande";
+    ta.value = d.ideaText || "";
+    ta.placeholder = "Tu texto, tal cual: no se resume ni se corrige.";
+    ta.addEventListener("input", function(){ d.ideaText = ta.value; d.ideaVacia = false; guiaRefrescarSiguiente(); });
+    zona.appendChild(ta);
+    if (d.usoTexto === "continuacion" && d.sourceBookId){
+      zona.appendChild(guiaBotonOpcion("Sin texto propio: manda el libro elegido", !!d.ideaVacia, function(){ d.ideaText = ""; d.ideaVacia = true; }));
+    }
+  } else if (p.tipo === "libro"){
+    var sel = document.createElement("select");
+    sel.style.fontSize = "17px";
+    var o0 = document.createElement("option");
+    o0.value = ""; o0.textContent = "El texto del hueco es la historia anterior";
+    sel.appendChild(o0);
+    estado.libros.forEach(function(l){
+      var o = document.createElement("option");
+      o.value = l.id;
+      o.textContent = "«" + (l.titulo || "Sin título") + "»";
+      sel.appendChild(o);
+    });
+    sel.value = d.sourceBookId || "";
+    d.sourceBookId = sel.value;
+    sel.addEventListener("change", function(){ d.sourceBookId = sel.value; guiaRefrescarSiguiente(); });
+    zona.appendChild(sel);
+  } else if (p.tipo === "checks"){
+    var cont = document.createElement("div");
+    cont.id = "guia-checks";
+    zona.appendChild(cont);
+    dibujarChecks("guia-checks", p.valores());
+    if (Array.isArray(d[p.clave])) marcarChecks("guia-checks", d[p.clave]);
+    else d[p.clave] = checksMarcados("guia-checks");
+    cont.querySelectorAll("input[type=checkbox]").forEach(function(i){
+      i.addEventListener("change", function(){
+        d[p.clave] = checksMarcados("guia-checks");
+        if (d[p.clave].length) d[p.clave + "Azar"] = false;
+        guiaPintar();
+      });
+    });
+    zona.appendChild(guiaBotonOpcion(p.azarTexto, !!d[p.clave + "Azar"], function(){
+      d[p.clave] = [];
+      d[p.clave + "Azar"] = true;
+    }));
+  } else if (p.tipo === "numero"){
+    var filaN = document.createElement("div");
+    filaN.className = "fila";
+    var num = document.createElement("input");
+    num.type = "number";
+    num.min = "1";
+    num.style.fontSize = "20px";
+    num.style.maxWidth = "180px";
+    num.value = d[p.clave] || p.defecto;
+    if (d[p.clave] === null || d[p.clave] === undefined) d[p.clave] = p.defecto;
+    num.disabled = !!d[p.azarClave];
+    num.addEventListener("input", function(){ d[p.clave] = num.value; guiaRefrescarSiguiente(); });
+    filaN.appendChild(num);
+    var bAzar = guiaBotonOpcion("🎲 Al azar", !!d[p.azarClave], function(){ d[p.azarClave] = !d[p.azarClave]; });
+    filaN.appendChild(bAzar);
+    zona.appendChild(filaN);
+  } else if (p.tipo === "sino"){
+    zona.appendChild(guiaBotonOpcion("SÍ", d[p.clave] === true, function(){ d[p.clave] = true; }));
+    zona.appendChild(guiaBotonOpcion("NO", d[p.clave] === false, function(){ d[p.clave] = false; }));
+  } else if (p.tipo === "fin"){
+    var lineas = [];
+    lineas.push("Texto: " + (d.usoTexto === "continuar" ? "manuscrito a continuar" : (d.usoTexto === "continuacion" ? "continuación" : "idea de partida")));
+    if (d.sourceBookId) lineas.push("Continuación de: «" + ((estado.libros.find(function(l){ return l.id === d.sourceBookId; }) || {}).titulo || "Sin título") + "»");
+    lineas.push("Título: " + (d.titleMode === "mio" ? "«" + (d.title || "") + "»" : "lo propone LM Studio según la historia"));
+    lineas.push("Formato: " + (d.formato === "__azar" ? "al azar" : (FORMATOS[d.formato] || {}).nombre || d.formato));
+    lineas.push("Géneros: " + (d.generosAzar || !(d.generos || []).length ? "al azar" : d.generos.join(", ")));
+    lineas.push("Subgéneros: " + (d.subgenerosAzar || !(d.subgeneros || []).length ? "ninguno concreto" : d.subgeneros.join(", ")));
+    lineas.push("Temáticas: " + (d.tematicasAzar || !(d.tematicas || []).length ? "ninguna concreta" : d.tematicas.join(", ")));
+    lineas.push("Tono sexual: " + (d.tonoSexual ? d.tonoSexual : "sin indicar"));
+    lineas.push("Capítulos: " + (d.capsAzar ? "al azar" : d.caps) + " · Palabras por capítulo: " + (d.palabrasAzar ? "al azar" : d.palabras) + " · Protagonistas: " + (d.protasAzar ? "al azar" : d.protas));
+    lineas.push("Todos los capítulos de golpe: " + (d.todos ? "sí" : "no") + " · Estricto: " + (d.estricto ? "sí" : "no") + " · Revisión final: " + (d.revFinal ? "sí" : "no"));
+    lineas.push("Traducción al terminar: " + (d.traduccion === "ca" ? "catalán" : d.traduccion === "en" ? "inglés" : d.traduccion === "ambos" ? "catalán e inglés" : "ninguna"));
+    var pre = document.createElement("p");
+    pre.style.textAlign = "left";
+    pre.style.whiteSpace = "pre-line";
+    pre.textContent = lineas.join("\n");
+    zona.appendChild(pre);
+  }
+  guiaRefrescarSiguiente();
+}
+function guiaCrear(){
+  var d = guia.datos;
+  var f = {
+    titleMode: d.titleMode, title: d.title || "",
+    generos: d.generos || [], subgeneros: d.subgeneros || [], tematicas: d.tematicas || [],
+    tonoSexual: d.tonoSexual || "",
+    formatAzar: d.formato === "__azar", formato: d.formato === "__azar" ? "novela" : d.formato,
+    capsAzar: !!d.capsAzar, caps: d.caps || 30,
+    palabrasAzar: !!d.palabrasAzar, palabras: d.palabras || 3125,
+    protasAzar: !!d.protasAzar, protas: d.protas || 5,
+    todos: !!d.todos, estricto: !!d.estricto, revFinal: !!d.revFinal,
+    traduccion: d.traduccion || "",
+    usoTexto: d.usoTexto, ideaText: d.ideaText || "",
+    sourceBookId: d.sourceBookId || ""
+  };
+  guia = null;
+  iniciarCrear();
+  ir("crear");
+  aplicarFormularioCrear(f);
+  $("btn-crear-libro").click();
+}
+$("btn-ir-guia").addEventListener("click", guiaIniciar);
+$("guia-salir").addEventListener("click", function(){ guia = null; ir("inicio"); });
+$("guia-atras").addEventListener("click", function(){ if (guia && guia.paso > 0){ guia.paso--; guiaPintar(); } });
+$("guia-siguiente").addEventListener("click", function(){
+  if (!guia) return;
+  var pasos = guiaPasos();
+  if (!guiaPasoValido(pasos[guia.paso])) return;
+  if (guia.paso >= pasos.length - 1) guiaCrear();
+  else { guia.paso++; guiaPintar(); }
+});
 function iniciarCrear(){
   var sel = $("nuevo-formato");
   sel.innerHTML = "";
@@ -9034,7 +9352,7 @@ function dibujarCola(){
     $("cola-capitulo").textContent = p.terminada ? "" : "En curso: «" + tituloLibroCola(p.actual) + "»";
     $("cola-estado").textContent = p.terminada
       ? "Todos los libros de la cola están escritos enteros, revisados y con su pack de carátula + sinopsis preparado en su ficha."
-      : (cola.enMarcha ? "En marcha. Si la página se recarga o Chrome la duerme, al volver se retoma sola por el mismo libro y el mismo capítulo."
+      : (cola.enMarcha ? "En marcha, con la guardia anti-pausa activa: la app se defiende de los ahorros de Chrome y, si algo la corta, se retoma sola por el mismo libro y el mismo capítulo. Aquí solo paras tú."
         : (cola.pausada ? "En pausa" + (cola.motivoPausa ? ": " + cola.motivoPausa + " " : ". ") + "Toca «Seguir» y continuará por el mismo libro y el mismo capítulo, sin rehacer nada." : "Toca «Empezar / Seguir» y la cola trabajará libro a libro, en este orden."));
   }
   $("btn-cola-seguir").disabled = colaCorriendo || p.terminada;

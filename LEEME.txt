@@ -1,28 +1,40 @@
-MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v40 (v40-2026-12-26-the80s)
-Señal de la nueva: «Versión v40-2026-12-26-the80s». Claves
+MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v43 (v43-2026-12-26-the80s)
+Señal de la nueva: «Versión v43-2026-12-26-the80s». Claves
 intactas; la cola se retoma igual. Sube a la raíz del repo el
 index, el manifest.json, el sw.js y los iconos, como siempre.
+Trae dos pedidos en una:
 
-NOVEDAD: CAZAR LIBROS HUECOS
-Junto a «Mis libros en curso» hay un botón nuevo: «🧹 Buscar
-libros huecos». Al tocarlo, la Máquina lista los libros que
-parecen cáscaras vacías, con sus motivos:
-- no tiene título de verdad («Libro 28», «Nueva novela», sin
-  título…),
-- no tiene historia guardada (ni sinopsis, ni idea, ni
-  biblia),
-- no tiene personajes,
-- no tiene ningún capítulo con texto.
-Con dos o más señales, el libro sale en la lista, y su
-tarjeta del inicio también lleva el aviso «🧹 Posible libro
-hueco». Cada uno tiene su botón «🗑 Borrar este libro», que
-pide la confirmación de siempre; el borrado no se puede
-deshacer. Si el libro está en la cola, la lista lo avisa: al
-borrarlo, la cola lo salta sola.
+1) TEXTOS INNECESARIOS, FUERA (v42)
+Fuera 32 párrafos de explicación decorativos o repetidos
+(6.700 caracteres menos): la coletilla bajo el título, la
+explicación del piloto y la del «¿Cómo va?», los «todo nace
+aquí», los explicadores que repetían la etiqueta de cada
+botón en crear y en las sagas, el anuncio de los 47 prompts,
+el +25 % explicado tres veces, la noche duplicada en el
+inicio y las descripciones de los packs.
+SE QUEDAN los avisos y las consecuencias (borrados, el aviso
+de KDP, el límite de los PDF), las instrucciones de montaje
+(carpeta, motor, modelos) y los estados vacíos. Los botones,
+las etiquetas y el Manual no se tocan.
 
-Un libro de verdad con poca ficha no sale: el detector pide
-dos señales juntas, no una.
+2) CREAR LIBRO PASO A PASO (v43)
+Botón nuevo en el inicio: «🧭 Crear libro paso a paso (sin
+dejarse ningún campo)». Recorre TODOS los campos de la
+plantilla, uno por pantalla, con botones grandes y barra de
+progreso («Paso X de N»):
+qué es el texto, de qué libro es la continuación (si lo es),
+el texto, el título (tuyo o al azar), el formato, géneros,
+subgéneros, temáticas, tono sexual, capítulos, palabras por
+capítulo, protagonistas, los tres síes/no (todos de golpe,
+estricto, revisión final) y la traducción.
+SIN RESPONDER NO SE AVANZA: el botón Siguiente queda apagado
+hasta que el paso tiene su respuesta; donde la plantilla
+permite azar, el azar se pulsa como respuesta, no se deja en
+blanco. Al final enseña el resumen de todo y, al crear,
+vuelca las respuestas en la plantilla de siempre y pulsa su
+botón: el libro nace por el camino normal, en su fase 1.
 
-Trae todo lo anterior: v39 («De qué va» en cada libro), v38
-(manifest para PWABuilder), v37 (Corrector en dos tiempos),
-v36, v35, v34, v33 (la carcasa), v32, v31, v30 y v29.
+Trae todo lo anterior: v41 (guardián anti-pausa), v40
+(libros huecos), v39 («De qué va»), v38 (manifest), v37
+(Corrector en dos tiempos), v36, v35, v34, v33, v32, v31,
+v30 y v29.
