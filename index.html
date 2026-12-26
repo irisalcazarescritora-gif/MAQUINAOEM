@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icono-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="icono-180.png" />
     <meta name="theme-color" content="#0d1b2e" />
-    <meta name="maquina-version" content="v82-2026-12-26-the80s" />
+    <meta name="maquina-version" content="v85-2026-12-26-the80s" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>Máquina de escribir de los 80</title>
@@ -2506,6 +2506,12 @@ function promptCaratulaTerminado(rec){
   L.push("");
   L.push("LA IMAGEN DEBE LLEVAR:");
   L.push("- Una sola escena o un símbolo potente que represente el libro de un vistazo, acorde con el género y el tono de arriba.");
+  L.push("- LLAMATIVA, que invite a leerla: colores vivos y saturados, contraste fuerte y un solo golpe visual que se entienda en la miniatura de Amazon. Nada de paleta apagada, gris o deprimente (salvo terror puro, y aun ahí con un toque de color vivo que rompa).");
+  L.push("- Si salen personas, salen cerca (primer plano o medio plano), con la emoción legible en la cara; nada de figuras pequeñas y lejanas en un escenario vacío. Luz con intención, cálida o dorada, nunca la luz plana de un día gris.");
+  L.push("- LA MEZCLA MANDA: equilibra TODOS los tonos del libro a la vez —género, subgénero y tono— sin volcarte a un solo lado: comedia negra, la risa y la amenaza en la misma imagen; romance oscuro, el deseo y el peligro; misterio con humor, la pregunta y la sonrisa.");
+  L.push("- Acabado fotorrealista, de cine, por defecto; ilustración solo cuando el género la pide de verdad (infantil, fantasía épica, cozy).");
+  var tensionTerm = tonoConTension(tono);
+  if (tensionTerm) L.push("- " + bloqueTensionCaratula(tensionTerm));
   L.push("- [HUECO PARA DAVID: la escena o el símbolo exacto que quieres, si ya lo tienes pensado: …]");
   L.push("- Espacio libre arriba para el título y abajo para la firma, con márgenes seguros: nada importante a menos de 9,5 mm del borde.");
   L.push("");
@@ -8831,6 +8837,20 @@ function extracto(texto, max){
   var ultimo = corte.lastIndexOf(" ");
   return corte.slice(0, ultimo > max * 0.6 ? ultimo : max).trim() + "…";
 }
+/* La tensión erótica del libro, cuando la tiene: el
+   tono sexual se guarda como texto («Tensión y
+   elipsis», «Sugerente, sin detalle anatómico»,
+   «Explícito entre adultos, con función narrativa») y
+   la carátula tiene que dejarla ver (orden de David,
+   2026-12-26). Sugerente, nunca soez: Amazon rechaza
+   las portadas subidas de tono y lo burdo espanta. */
+function tonoConTension(tono){
+  var t = String(tono || "");
+  return (t.indexOf("Tensión") >= 0 || t.indexOf("Sugerente") >= 0 || t.indexOf("Explícito") >= 0) ? t : "";
+}
+function bloqueTensionCaratula(tono){
+  return "TENSIÓN QUE SE TIENE QUE VER (esta novela es picante, tono: «" + tono + "»): la carátula lo deja ver sin contarlo — química entre los personajes, cercanía que casi se toca, una mirada cargada, piel y calor sugeridos con elegancia. Sugerente, nunca soez: sin desnudo explícito ni poses groseras; la tensión vende, lo burdo espanta (y Amazon rechaza las portadas subidas de tono).";
+}
 function construirPromptCaratula(datos){
   /* datos: {titulo, genero, tono, escena} */
   var lineas = [
@@ -8844,8 +8864,11 @@ function construirPromptCaratula(datos){
     ""
   ];
   if (datos.genero || datos.tono) lineas.push("GÉNERO Y TONO: " + [datos.genero, datos.tono].filter(Boolean).join(" · ") + ". El estilo visual, la paleta y la atmósfera deben acordar con ese género y ese tono.", "");
+  var tensionCaratula = tonoConTension(datos.tono);
+  if (tensionCaratula) lineas.push(bloqueTensionCaratula(tensionCaratula), "");
   if (datos.exacto) lineas.push("DATOS EXACTOS DE ESTE LIBRO, ANALIZADOS DE SU GÉNERO, SU SUBGÉNERO, SU TEMÁTICA, SU BIBLIA, SU ESCALETA Y SUS PERSONAJES (son órdenes para la imagen, no sugerencias):", datos.exacto, "Si el protagonista es un hombre, en la imagen sale UN HOMBRE; si es una mujer, UNA MUJER. Respeta el sexo, la edad, el aspecto y la temática indicados, y obedece al pie de la letra la línea de PROHIBIDO.", "");
   if (datos.escena) lineas.push("ESCENA: " + datos.escena, "");
+  lineas.push("QUE SEA LLAMATIVA, QUE INVITE A LEERLA (esto manda sobre la atmósfera): la carátula es lo primero que se ve y tiene que hacer que una mano coja el libro.", "- Colores vivos y saturados y contraste fuerte: un solo golpe visual que se entienda también en la miniatura pequeña de Amazon.", "- PROHIBIDA la paleta apagada, gris, desvaída o deprimente, salvo que el libro sea terror puro; e incluso en terror, un toque de color vivo que rompa y llame la mirada.", "- Si salen personas, salen CERCA (primer plano o medio plano), con la emoción legible en la cara: la risa, el susto, la culpa, la mirada que esconde algo. Nada de figuras pequeñas y lejanas perdidas en un escenario vacío.", "- Un elemento intrigante que haga preguntarse qué pasa ahí dentro: la carátula promete una historia, no la resume ni la entierra.", "- Luz con intención: cálida, dorada o con un foco claro contra un fondo con cuerpo; nunca la luz plana de un día gris.", "- El tono del género se VENDE sin caer en lo triste: en comedia negra, la gracia y la amenaza a la vez; en romance, el deseo; en misterio, la pregunta. Triste y apagada no es una opción.", "- LA MEZCLA MANDA: la carátula equilibra TODOS los tonos del libro a la vez —su género, su subgénero y su tono—, sin volcarse entera a un solo lado: si es comedia negra, la risa y la amenaza en la misma imagen; si es romance oscuro, el deseo y el peligro; si es misterio con humor, la pregunta y la sonrisa. Que se note cada ingrediente, en su proporción.", "- Acabado fotorrealista, de cine, por defecto; ilustración solo cuando el género la pide de verdad (infantil, fantasía épica, cozy).", "");
   lineas.push("Una sola escena o composición simbólica potente que represente el libro de un vistazo, sin destripar secretos del final ni mostrar el desenlace. Acabado profesional de portada editorial, contraste suficiente para que el título y la firma se lean sobre la imagen.");
   return lineas.join("\n");
 }

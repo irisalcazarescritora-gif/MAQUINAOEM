@@ -1,39 +1,36 @@
-MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v82 (v82-2026-12-26-the80s)
+MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v85 (v85-2026-12-26-the80s)
 Señal de la nueva: la cabecera dice «Máquina de escribir
-de los 80 · v82 · 26-12-2026» y el icono lleva el sello
-«v82» abajo a la derecha. Sube a la raíz del repo el
-index, el manifest.json, el sw.js y los iconos. ESTA v82
-LO TRAE TODO (v54–v81 dentro): sube solo esta.
+de los 80 · v85 · 26-12-2026» y el icono lleva el sello
+«v85» abajo a la derecha. Sube a la raíz del repo el
+index, el manifest.json, el sw.js y los iconos. ESTA v85
+LO TRAE TODO (v54–v84 dentro): sube solo esta.
 
-TRADUCIR LOS LIBROS YA HECHOS, A CINCO IDIOMAS.
-Tu pedido: que los libros ya hechos —los tres de Loli
-que subes para arreglarlos— también se puedan traducir,
-y al catalán, al inglés, al francés, al italiano y al
-rumano.
+LA MEZCLA MANDA EN TODAS LAS CARÁTULAS.
+Probaste las tres de «Anatomía de una risa seca» —la
+triste, la de miedo y la de comedia— y te quedaste con
+la de entre medio: la risa abierta de la comedia y el
+motivo de terror, a la vez, en fotorrealista. Tu orden:
+que salgan así todas las que genere la app.
 
-La buena noticia que igual no habías visto: el panel
-«🌍 Traducir novela» de la ficha de cada libro YA
-traducía cualquier libro que esté dentro de la app,
-terminado o a medias, sin tocar el original: crea su
-versión aparte, con su glosario de nombres, capítulo a
-capítulo, y si lo paras sigue donde iba. Lo que no
-sabía era pasar de dos idiomas.
+Hecho. La doctrina de carátula de la Máquina —en el
+prompt del libro en curso y en el de los terminados—
+lleva ahora dos reglas nuevas:
 
-La v82 le enseña los tres que faltaban. En el panel de
-cada libro tienes ahora cinco botones dorados:
-catalán, inglés, francés, italiano y rumano. La zona
-del panel enseña el avance de cada versión (capítulos
-traducidos de cuántos) y su botón de «Leer versión».
+- LA MEZCLA MANDA: la carátula equilibra TODOS los
+  tonos del libro a la vez —su género, su subgénero y
+  su tono— sin volcarse entera a un solo lado. Si es
+  comedia negra, la risa y la amenaza en la misma
+  imagen; si es romance oscuro, el deseo y el peligro;
+  si es misterio con humor, la pregunta y la sonrisa.
+  Cada ingrediente, en su proporción.
+- Acabado FOTORREALISTA, de cine, por defecto;
+  ilustración solo cuando el género la pide de verdad
+  (infantil, fantasía épica, cozy). La variante de
+  comedia de «Anatomía» salió ilustrada sin que nadie
+  lo pidiera, y eso también la alejaba de las otras
+  dos.
 
-Cómo queda cada traducción: un libro separado con el
-sufijo del idioma en el título —« (Català)», «
-(English)», « (Français)», « (Italiano)», « (Română)»—,
-con su propia carátula heredada y su glosario. El
-original en español no se toca. Si después corriges el
-original y vuelves a tocar el botón, solo se retraduce
-lo que cambió. Todo con tu motor local, a 0 tokens.
-
-La traducción al crear un libro nuevo sigue ofreciendo
-catalán e inglés, como hasta ahora; los cinco idiomas
-viven en el panel de cada libro, que es donde se
-traduce lo ya hecho.
+Se suma a lo de la v83 y la v84, que sigue dentro:
+llamativa, colores vivos, personas cerca con la
+emoción en la cara, un elemento intrigante, y la
+tensión visible cuando la novela es picante.
