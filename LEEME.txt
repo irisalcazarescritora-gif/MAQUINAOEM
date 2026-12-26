@@ -1,40 +1,43 @@
-MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v43 (v43-2026-12-26-the80s)
-Señal de la nueva: «Versión v43-2026-12-26-the80s». Claves
+MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v44 (v44-2026-12-26-the80s)
+Señal de la nueva: «Versión v44-2026-12-26-the80s». Claves
 intactas; la cola se retoma igual. Sube a la raíz del repo el
 index, el manifest.json, el sw.js y los iconos, como siempre.
-Trae dos pedidos en una:
 
-1) TEXTOS INNECESARIOS, FUERA (v42)
-Fuera 32 párrafos de explicación decorativos o repetidos
-(6.700 caracteres menos): la coletilla bajo el título, la
-explicación del piloto y la del «¿Cómo va?», los «todo nace
-aquí», los explicadores que repetían la etiqueta de cada
-botón en crear y en las sagas, el anuncio de los 47 prompts,
-el +25 % explicado tres veces, la noche duplicada en el
-inicio y las descripciones de los packs.
-SE QUEDAN los avisos y las consecuencias (borrados, el aviso
-de KDP, el límite de los PDF), las instrucciones de montaje
-(carpeta, motor, modelos) y los estados vacíos. Los botones,
-las etiquetas y el Manual no se tocan.
+ARREGLO: CUANDO PARECE QUE «NO VA»
+Tus capturas enseñaban esto: la cola decía «En marcha» y el
+último renglón del registro era «Modelo listo» de las
+10:37:50, con el motor a 0 tokens: en ese momento no estaba
+generando. Y el registro enseñaba dos «Calentando» (10:24 y
+10:37): Bionic está DESCARGANDO el modelo entre piezas y la
+app tiene que mandarlo cargar otra vez. Encima, los cortes
+de silencio de la app eran de 600 s sin fragmento y 300 s a
+mitad de pieza, con 3 reintentos: una petición colgada podía
+parecer muerta hasta 40 minutos.
 
-2) CREAR LIBRO PASO A PASO (v43)
-Botón nuevo en el inicio: «🧭 Crear libro paso a paso (sin
-dejarse ningún campo)». Recorre TODOS los campos de la
-plantilla, uno por pantalla, con botones grandes y barra de
-progreso («Paso X de N»):
-qué es el texto, de qué libro es la continuación (si lo es),
-el texto, el título (tuyo o al azar), el formato, géneros,
-subgéneros, temáticas, tono sexual, capítulos, palabras por
-capítulo, protagonistas, los tres síes/no (todos de golpe,
-estricto, revisión final) y la traducción.
-SIN RESPONDER NO SE AVANZA: el botón Siguiente queda apagado
-hasta que el paso tiene su respuesta; donde la plantilla
-permite azar, el azar se pulsa como respuesta, no se deja en
-blanco. Al final enseña el resumen de todo y, al crear,
-vuelca las respuestas en la plantilla de siempre y pulsa su
-botón: el libro nace por el camino normal, en su fase 1.
+La v44 cambia tres cosas:
+1) Cortes más cortos: 300 s sin primer fragmento y 180 s de
+   silencio a mitad de pieza. Lo colgado se corta y se
+   reintenta en minutos, no en media hora larga.
+2) Avisos en el registro: si una pieza lleva 2 minutos en el
+   motor, sale una línea («La pieza lleva X min en el
+   motor…») y se repite cada 3 minutos. La propia app te dice
+   si va lenta o si está esperando el corte: ya no hay que
+   adivinarlo mirando la pantalla.
+3) Si Bionic tarda más de 90 s en cargar el modelo, también
+   queda escrito, para que se sepa dónde está la espera.
 
-Trae todo lo anterior: v41 (guardián anti-pausa), v40
-(libros huecos), v39 («De qué va»), v38 (manifest), v37
-(Corrector en dos tiempos), v36, v35, v34, v33, v32, v31,
-v30 y v29.
+Y UN AJUSTE TUYO EN BIONIC, que es la raíz de los
+«Calentando»: busca en sus ajustes el tiempo de descarga del
+modelo por inactividad (TTL) y déjalo en «nunca» o en el
+valor más alto. Si el modelo no se descarga entre piezas, la
+cola deja de pagar la carga a cada rato.
+
+Si la ves parada otra vez: mira primero la ventana de
+Bionic (¿está generando?) y, si no se mueve, pulsa F5 en la
+Máquina: se retoma sola por el mismo libro y capítulo, sin
+perder nada.
+
+Trae todo lo anterior: v43 (crear paso a paso y textos
+fuera), v41 (guardián anti-pausa), v40 (libros huecos), v39
+(«De qué va»), v38, v37 (Corrector en dos tiempos), v36,
+v35, v34, v33, v32, v31, v30 y v29.

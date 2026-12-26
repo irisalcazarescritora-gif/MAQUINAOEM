@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icono-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="icono-180.png" />
     <meta name="theme-color" content="#0d1b2e" />
-    <meta name="maquina-version" content="v43-2026-12-26-the80s" />
+    <meta name="maquina-version" content="v44-2026-12-26-the80s" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>Máquina de escribir The 80s</title>
@@ -516,7 +516,7 @@
       <section id="scr-inicio">
         <div class="carcasa-papel">
         <h1>Máquina de escribir The 80s</h1>
-        <p class="suave pequeno" id="version-visible">Máquina de escribir The 80s · Versión v43-2026-12-26-the80s · solo código · una sola versión para los dos ordenadores · con prompts por género · con la Voz de Iris y David · consejos del profesor aplicados en cada encargo (no se leen: se usan como prompt) · los terminados salen a tu carpeta · canon compacto = menos tokens</p>
+        <p class="suave pequeno" id="version-visible">Máquina de escribir The 80s · Versión v44-2026-12-26-the80s · solo código · una sola versión para los dos ordenadores · con prompts por género · con la Voz de Iris y David · consejos del profesor aplicados en cada encargo (no se leen: se usan como prompt) · los terminados salen a tu carpeta · canon compacto = menos tokens</p>
         
 
         <div class="estado-motor">
@@ -3997,10 +3997,14 @@ function calentarModelo(motivo){
 async function esperarModeloListo(){
   if (modeloEstado === "listo" && modeloCalentadoId === (estado.motor.modelo || "")) return true;
   registroVivoIniciar("espera-carga");
+  var avisoCarga = setTimeout(function(){
+    registroAnadir("El modelo lleva más de 90 s cargando en Bionic: la carga es cosa suya; en cuanto esté listo, la petición sale sola, sin que toques nada.");
+  }, 90000);
   try {
     if (modeloCalentandoPromesa) return await modeloCalentandoPromesa;
     return await calentarModelo("empezar");
   } finally {
+    clearTimeout(avisoCarga);
     registroVivoTerminar();
   }
 }
@@ -4021,8 +4025,8 @@ async function esperarModeloListo(){
 function limitesLM(){
   var w = (typeof window !== "undefined" && window.__limitesLM) || {};
   return {
-    sinFragmentoMs: (typeof w.sinFragmentoMs === "number" && w.sinFragmentoMs > 0) ? w.sinFragmentoMs : 600000,
-    corteMs: (typeof w.corteMs === "number" && w.corteMs > 0) ? w.corteMs : 300000,
+    sinFragmentoMs: (typeof w.sinFragmentoMs === "number" && w.sinFragmentoMs > 0) ? w.sinFragmentoMs : 300000,
+    corteMs: (typeof w.corteMs === "number" && w.corteMs > 0) ? w.corteMs : 180000,
     reintentos: (typeof w.reintentos === "number" && w.reintentos >= 0) ? Math.floor(w.reintentos) : 3
   };
 }
@@ -4206,8 +4210,17 @@ async function peticionLMReal(base, modelo, mensajes, maxTokens, inicioMs){
    guarda el resumen de la pieza al terminar, salga bien o mal. */
 async function peticionLM(base, modelo, mensajes, maxTokens, inicioMs){
   motorVivoIniciar(modelo);
+  var t0P = Date.now();
+  var ultimoAvisoP = 0;
+  var avisoP = setInterval(function(){
+    var s = Math.round((Date.now() - t0P) / 1000);
+    if (s >= 120 && Date.now() - ultimoAvisoP >= 180000){
+      ultimoAvisoP = Date.now();
+      registroAnadir("La pieza lleva " + Math.round(s / 60) + " min en el motor: si Bionic está generando, es una pieza larga y va bien; si Bionic no se mueve, el corte de silencio la cortará y se reintentará sola.");
+    }
+  }, 5000);
   try { return await peticionLMReal(base, modelo, mensajes, maxTokens, inicioMs); }
-  finally { motorVivoTerminar(); }
+  finally { clearInterval(avisoP); motorVivoTerminar(); }
 }
 async function chatLM(mensajes, maxTokens, opciones){
   opciones = opciones || {};
