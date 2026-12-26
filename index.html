@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icono-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="icono-180.png" />
     <meta name="theme-color" content="#0d1b2e" />
-    <meta name="maquina-version" content="v74-2026-12-26-the80s" />
+    <meta name="maquina-version" content="v75-2026-12-26-the80s" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>Máquina de escribir de los 80</title>
@@ -1295,6 +1295,7 @@
           <button class="btn-dorado" id="btn-cap-reescribir">Reescribir con LM Studio</button>
           <button class="btn-granate" id="btn-cap-guardar">Guardar</button>
           <button class="btn-pequeno" id="btn-cap-versiones">🕘 Versiones de este capítulo</button>
+          <button class="btn-pequeno" id="btn-cap-radiografia">📐 Radiografía</button>
         </div>
         <div id="mensaje-cap"></div>
       </section>
@@ -5452,6 +5453,89 @@ function abrirRelaciones(){
   botonesR.push({ texto: "Cerrar", clase: "btn-pequeno" });
   mostrarModal("🕸 Relaciones entre personajes", htmlR, botonesR);
 }
+/* ============ Radiografía local del capítulo (v75) ====
+   Números contados en el propio ordenador, sin motor y
+   sin opinar: longitud de las frases y variación del
+   ritmo (la cadencia uniforme es lo que delata a una
+   máquina), porcentaje de diálogo, muletillas de
+   transición, adverbios en -mente, palabras más
+   repetidas y aperturas de frase que se repiten. Viaja
+   dentro del encargo de revisión del Lector 0 y se puede
+   ver con el botón «📐 Radiografía» del capítulo. */
+function radiografiaCapitulo(cap){
+  var texto = (cap && cap.texto) || "";
+  var total = palabras(texto);
+  if (!total) return null;
+  var frases = texto.split(/(?<=[.!?…])\s+|\n+/).map(function(s){ return s.trim(); }).filter(function(s){ return s.length > 0; });
+  var largos = frases.map(function(f){ return palabras(f); }).filter(function(n){ return n > 0; });
+  if (!largos.length) return null;
+  var media = largos.reduce(function(a, b){ return a + b; }, 0) / largos.length;
+  var desv = Math.sqrt(largos.reduce(function(a, x){ return a + (x - media) * (x - media); }, 0) / largos.length);
+  var cortas = largos.filter(function(n){ return n <= 4; }).length;
+  var largas = largos.filter(function(n){ return n >= 40; }).length;
+  var dlg = 0;
+  var mD;
+  var reD = /(?:^|\n)\s*—[^—\n]*/g;
+  while ((mD = reD.exec(texto)) !== null) dlg += mD[0].length;
+  var reG = /«[^»]*»/g;
+  while ((mD = reG.exec(texto)) !== null) dlg += mD[0].length;
+  var pctDialogo = Math.min(100, Math.round(100 * dlg / Math.max(1, texto.length)));
+  var muletillasLista = ["sin embargo", "en conclusión", "es importante destacar", "cabe destacar", "en definitiva", "por otro lado", "en resumen", "en cualquier caso", "por supuesto", "sin duda"];
+  var muletillas = [];
+  var bajo = texto.toLowerCase();
+  muletillasLista.forEach(function(m){
+    var n = bajo.split(m).length - 1;
+    if (n > 0) muletillas.push(m + " ×" + n);
+  });
+  var mente = (texto.match(/\b\w+mente\b/gi) || []).length;
+  var paradas = {};
+  ["sobre", "entre", "desde", "hasta", "donde", "cuando", "porque", "también", "entonces", "después", "antes", "mientras", "aunque", "siempre", "nunca", "ahora", "luego", "además", "aquella", "aquel", "estas", "estos", "estaba", "estaban", "había", "habían", "sería", "podía", "tenía", "hacía", "decía", "forma", "parte", "veces", "cosas", "manera"].forEach(function(w){ paradas[w] = true; });
+  var freq = {};
+  (bajo.match(/[a-záéíóúñü]+/g) || []).forEach(function(w){
+    if (w.length >= 5 && !paradas[w]) freq[w] = (freq[w] || 0) + 1;
+  });
+  var umbral = Math.max(4, Math.floor(total / 250));
+  var repetidas = Object.keys(freq).filter(function(w){ return freq[w] >= umbral; }).sort(function(a, b){ return freq[b] - freq[a]; }).slice(0, 6).map(function(w){ return w + " ×" + freq[w]; });
+  var aperturasFreq = {};
+  frases.forEach(function(f){
+    var ap = f.toLowerCase().replace(/^[^a-záéíóúñü]+/, "").split(/\s+/).slice(0, 3).join(" ");
+    if (ap.split(" ").length >= 2) aperturasFreq[ap] = (aperturasFreq[ap] || 0) + 1;
+  });
+  var aperturas = Object.keys(aperturasFreq).filter(function(a){ return aperturasFreq[a] >= 3; }).sort(function(a, b){ return aperturasFreq[b] - aperturasFreq[a]; }).slice(0, 3).map(function(a){ return "«" + a + "…» ×" + aperturasFreq[a]; });
+  return {
+    palabras: total, frases: largos.length, media: media, coefVar: media > 0 ? desv / media : 0,
+    cortasPct: Math.round(100 * cortas / largos.length), largasPct: Math.round(100 * largas / largos.length),
+    pctDialogo: pctDialogo, muletillas: muletillas, mente: mente, repetidas: repetidas, aperturas: aperturas
+  };
+}
+function radiografiaLineas(cap){
+  var r = radiografiaCapitulo(cap);
+  if (!r) return [];
+  var L = [];
+  L.push("Frases: " + r.frases + " · longitud media " + r.media.toFixed(1) + " palabras · variación del ritmo " + r.coefVar.toFixed(2) + (r.coefVar < 0.55 ? " (BAJA: cadencia uniforme, de las que delatan)" : "") + " · frases muy cortas " + r.cortasPct + "% · muy largas " + r.largasPct + "%");
+  L.push("Diálogo: " + r.pctDialogo + "% del texto");
+  if (r.muletillas.length) L.push("Muletillas de transición: " + r.muletillas.join(", "));
+  L.push("Adverbios en -mente: " + r.mente);
+  if (r.repetidas.length) L.push("Palabras más repetidas: " + r.repetidas.join(", "));
+  if (r.aperturas.length) L.push("Aperturas de frase que se repiten: " + r.aperturas.join(", "));
+  return L;
+}
+function radiografiaParaEncargo(cap){
+  var L = radiografiaLineas(cap);
+  if (!L.length) return "";
+  return "RADIOGRAFÍA LOCAL DE ESTE CAPÍTULO (la cuenta la propia app en el ordenador, sin opinar; úsala al contar las señales y al reescribir: ataca lo que salga contado, no lo que no salga):\n- " + L.join("\n- ");
+}
+function abrirRadiografia(){
+  var libro = libroActual(); if (!libro) return;
+  var cap = libro.capitulos[capActual]; if (!cap) return;
+  var L = radiografiaLineas(cap);
+  if (!L.length){
+    mostrarModal("📐 Radiografía del capítulo", "<p>Este capítulo aún no tiene texto guardado que contar.</p>", [{ texto: "Cerrar", clase: "btn-dorado" }]);
+    return;
+  }
+  var htmlR75 = "<p>Contado en tu ordenador al momento, sobre el texto guardado. Son números, no una nota: el olor a IA lo sigue juzgando el Lector 0 con la guía de las 17 señales, y esta cuenta viaja dentro de su encargo para que la reescritura ataque lo que de verdad se repite.</p>" + L.map(function(x){ return "<p>· " + esc(x) + "</p>"; }).join("");
+  mostrarModal("📐 Radiografía del capítulo", htmlR75, [{ texto: "Cerrar", clase: "btn-dorado" }]);
+}
 function volverARevisar(l){
   var m = metricasLibro(l);
   mostrarModal("↩ Volver a revisar «" + (l.titulo || "Sin título") + "»",
@@ -6880,6 +6964,7 @@ function encargoRevision(libro, cap){
     "\n\n" + GUIA_8_PASOS +
     "\n\n" + GUIA_5_PREGUNTAS +
     "\n\nCAPÍTULO A REVISAR: «" + (cap.titulo || "sin título") + "»\n" + cap.texto +
+    "\n\n" + radiografiaParaEncargo(cap) +
     "\n\nQUÉ HACER, EN ESTE ORDEN\n" +
     "1) Pon NOTA al capítulo ORIGINAL como lector cero exigente: de 0 a 5, con un decimal si hace falta. Sé honesto: un 5 es casi imposible y un texto corriente ronda el 3.\n" +
     "2) CUENTA LAS SEÑALES: pasa las 17 señales de la guía, una a una, sobre el capítulo ORIGINAL y cuenta cuántas están presentes de verdad (no fuerces ninguna: si una señal solo aparece una vez y floja, no cuenta). El OLOR sale de ese conteo, con esta tabla: 0 señales → 0-5 · 1 → 6-11 · 2 → 12-17 · 3 → 18-23 · 4 → 24-29 · 5 → 30-35 · 6 → 36-41 · 7 → 42-47 · 8 → 48-52 · 9 → 53-58 · 10 → 59-64 · 11 → 65-70 · 12 → 71-76 · 13 → 77-82 · 14 → 83-88 · 15 → 89-93 · 16 → 94-97 · 17 → 98-100. Elige el número dentro del tramo según lo extendida que esté cada señal en el capítulo. En la línea SEÑALES escribe el conteo y CUÁLES son, con su nombre corto (por ejemplo: «4 de 17 — ritmo de metrónomo, conectores de manual, frases vacías, emociones con etiqueta»); si no hay ninguna, escribe «0 de 17 — ninguna».\n" +
@@ -8576,6 +8661,7 @@ $("btn-analizar-caratula").addEventListener("click", async function(){
   btnAn.disabled = false; btnAn.textContent = antesAn;
 });
 $("btn-cap-versiones").addEventListener("click", abrirVersionesCapitulo);
+$("btn-cap-radiografia").addEventListener("click", abrirRadiografia);
 $("btn-guardar-diccionario").addEventListener("click", function(){
   var libro = libroActual(); if (!libro) return;
   var vistasD = {}, listaD = [];

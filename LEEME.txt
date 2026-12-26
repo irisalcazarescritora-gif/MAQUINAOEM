@@ -1,56 +1,47 @@
-MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v74 (v74-2026-12-26-the80s)
+MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v75 (v75-2026-12-26-the80s)
 Señal de la nueva: la cabecera dice «Máquina de escribir
-de los 80 · v74 · 26-12-2026». Claves intactas; la cola
+de los 80 · v75 · 26-12-2026». Claves intactas; la cola
 se retoma igual. Sube a la raíz del repo el index, el
 manifest.json, el sw.js y los iconos, como siempre. ESTA
-v74 LO TRAE TODO (v54–v73 dentro): sube solo esta.
+v75 LO TRAE TODO (v54–v74 dentro): sube solo esta.
 
-Empieza la hoja de ruta que aprobaste: TODAS las mejoras
-de WriteO y de Sudowrite, en orden, versión a versión.
-Esta v74 trae el paquete de WriteO entero:
+LA RADIOGRAFÍA LOCAL (del análisis de detectores y
+humanizadores que trajiste, integrado a nuestra manera):
 
-1 · HISTORIAL DE VERSIONES POR CAPÍTULO (el seguro).
-Antes de que el motor pise un capítulo —escribirlo,
-seguirlo por tandas, revisarlo, arreglarlo, corregirlo—
-y antes de guardar a mano, el texto anterior se guarda:
-las últimas 5 versiones de cada capítulo, con fecha y
-motivo. En el editor, botón «🕘 Versiones de este
-capítulo»: vuelves a la que quieras; lo de ahora se
-guarda antes, así que el paso atrás también se deshace.
-Al volver, el capítulo queda por medir y corregir.
+Lo de fuera no entra, y te digo por qué: los detectores
+web (GPTZero, Copyleaks, Originality…) viven en la nube,
+cobran y devuelven probabilidades, no pruebas; desde un
+archivo local no se les puede ni llamar. Los
+«humanizadores» (Phrasly, StealthWriter…) cobran, se
+llevan tu manuscrito a su nube y encima rompen la voz de
+los personajes con sinónimos forzados. Y los editores de
+estilo externos ya tienen su papel aquí dentro: el
+Corrector local.
 
-2 · PALABRAS DE LA CASA (el diccionario). En la ficha
-del libro, panel nuevo «🧰 Herramientas del libro»: la
-lista de nombres propios y palabras inventadas, una por
-línea. Viaja dentro de la ficha que reciben el
-Corrector, su detección y el Lector 0: ya no las marcan
-como errores ni las «corrigen».
+Lo que sí entra es su idea buena: auditar por bloques con
+números, no a ciegas. Desde esta versión, la Máquina
+cuenta cada capítulo en tu propio ordenador, sin motor:
 
-3 · APARICIONES DE PERSONAJES. Botón en Herramientas:
-cuenta en el acto, sin motor, las menciones de cada
-personaje capítulo a capítulo —total, en cuántos
-capítulos sale, última aparición— y avisa de quién
-desaparece 5 o más capítulos hasta el final. Lee los
-nombres de las fichas cuando van encabezadas por el
-nombre seguido de dos puntos o de raya.
+· las frases: cuántas, su longitud media y la VARIACIÓN
+  del ritmo —la cadencia uniforme es lo que delata—;
+· el porcentaje de diálogo frente a narración;
+· las muletillas de transición («sin embargo», «en
+  definitiva», «cabe destacar»…) y cuántas veces salen;
+· los adverbios en -mente;
+· las palabras más repetidas;
+· las aperturas de frase que se repiten.
 
-4 · ESTADÍSTICAS POR DÍA. Las palabras que genera el
-motor se anotan por día, y el «¿Cómo va?» enseña ahora:
-hoy, ayer, últimos 7 días y la racha de días seguidos
-generando. La cuenta empieza con esta versión.
+Esa radiografía viaja dentro del encargo de revisión del
+Lector 0: el olor se sigue juzgando con la guía de las
+17 señales, pero apoyado en cuentas reales, y la
+reescritura ataca lo que de verdad se repite en ese
+capítulo, no impresiones.
 
-5 · MAPA DE RELACIONES LIGERO. Botón en Herramientas:
-el motor saca de la biblia, los personajes y la escaleta
-los vínculos —quién con quién, qué relación, qué
-secreto, cómo cambia— y quedan guardados con el libro.
-La revisión los recibe en la ficha y los usa como mapa
-de continuidad para cazar contradicciones.
+Y en la pantalla del capítulo, botón «📐 Radiografía»:
+la ves al momento, sin gastar motor. Son números
+contados, no una nota.
 
-LO QUE SIGUE (Sudowrite, en las próximas versiones, en
-este orden): las herramientas de fragmento (expandir,
-encoger, describir y reescribir lo marcado) y el
-escribir con opciones; el chat con el manuscrito;
-simular lectores y hablar con tus personajes; el
-feedback corto de 5 mejoras; el brainstorm que aprende
-de tus pulgares; el panel de inspiración en texto; y los
-prompts de retrato de personaje.
+Del mismo análisis ya venían dentro dos cosas: leer en
+voz alta (está en la hoja de ruta, botón «Escuchar») y el
+historial de versiones (salió en la v74). La hoja de ruta
+sigue con lo de Sudowrite en el orden acordado.
