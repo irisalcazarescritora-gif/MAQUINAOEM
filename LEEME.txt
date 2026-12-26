@@ -1,35 +1,41 @@
-MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v49 (v49-2026-12-26-the80s)
-Señal de la nueva: «Versión v49-2026-12-26-the80s». Claves
-intactas; la cola se retoma igual. Sube a la raíz del repo el
-index, el manifest.json, el sw.js y los iconos, como siempre.
-ESTA v49 TRAE TAMBIÉN LA v48, LA v47, LA v46, LA v45 Y LA
-v44: sube solo esta.
+MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v52 (v52-2026-12-26-the80s)
+Señal de la nueva: «Versión v52-2026-12-26-the80s». Claves
+intactas; la cola se retoma igual. Sube a la raíz del repo
+el index, el manifest.json, el sw.js y los iconos, como
+siempre. ESTA v52 LO TRAE TODO (v51, v50, v49…): sube solo
+esta.
 
-1) LOS DOS DEL MOTOR, EN UNA FILA (tu captura)
-El bloque del estado del motor (el piloto y «Modelo:
-listo») y el botón «Motor LM Studio» van ahora en la MISMA
-fila: el estado a la izquierda, ancho, y el botón a la
-derecha, a la misma altura. En pantalla estrecha se apilan
-uno sobre otro. El botón es el mismo, con la misma función;
-solo se ha movido de sitio.
+1) CREAR = PASO A PASO (lo que pediste con la captura de
+los dos botones)
+Queda UN solo botón de crear: «➕ Crear paso a paso: libro,
+saga o continuación», y abre directamente el asistente que
+no se deja ningún campo. El botón duplicado del asistente
+desaparece. La saga sigue a un toque: es la cuarta opción
+del primer paso del asistente; al elegirla y darle a
+Siguiente, te lleva a su formulario.
+Y si dejas el campo de la idea VACÍO (con «una idea de
+partida»), el asistente ya no se bloquea: al llegar a
+crear, el propio programa te genera 6 ideas con el género,
+el subgénero, la temática y el tono que hayas marcado,
+eliges una y el libro se crea con esa idea. Si cierras la
+ventana sin elegir, no se crea nada.
 
-2) LA COLA YA HACE TODOS LOS PUNTOS DE LA RUTA (tu captura
-de la «Ruta del libro»)
-Aparte de personajes, biblia y escaleta, cuando a un libro
-le falten capítulos por escribir la cola crea también:
-- el DIÁLOGO (punto 4: voces que se distinguen y subtexto), y
-- el ESTILO (punto 6: voz, punto de vista, tiempo verbal y
-  tono).
-Y no es adorno: los dos ya viajaban dentro del encargo de
-escritura cuando existían, así que los capítulos salen con
-las voces y el estilo fijados desde el principio. El candado
-de escritura no cambia (sin personajes, biblia y escaleta no
-se escribe); el diálogo y el estilo se intentan como mejor
-esfuerzo: si su creación falla, queda escrito en el registro
-y la cola sigue con los capítulos, sin saltarse el libro.
+2) LA FILA DEL MOTOR, ARREGLADA (tu «queda fatal»)
+Era fallo mío: los botones de la app llevan el ancho al
+100 % por defecto y el de «Motor LM Studio» se comió la
+fila, ahogando el bloque del estado. Ahora el botón tiene
+ancho fijo (300 px), el estado tiene su mínimo para leerse
+entero —modelo y dirección sin partirse— y en pantallas
+estrechas se apilan.
 
-Trae todo lo anterior: v48 (ideas para elegir y restauración
-sin trampas), v47 (conexión automática del motor reforzada),
-v46 (vigía de la cola), v45, v44, v43 (crear paso a paso),
-v41, v40, v39, v38, v37, v36, v35, v34, v33, v32, v31, v30
-y v29.
+3) LA CONEXIÓN, SIN ESPERAS (tu «sigue sin conectarse
+solo»)
+Tu captura enseñaba el piloto gris de «sin comprobar»:
+la comprobación esperaba a que acabase el calentamiento
+del archivo antes de mirar nada, y mientras tanto la
+cabecera parecía muerta. Ahora, nada más abrir, el piloto
+se pone en «conectando» y el registro escribe «Abriendo la
+Máquina: conectando con tu motor…», y la comprobación
+pregunta al motor aunque el modelo se esté cargando, sin
+esperar a nadie. Con el motor listo, ya sabes lo de la
+v50: revisa tus libros y arranca sola con lo pendiente.
