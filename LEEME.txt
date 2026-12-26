@@ -1,55 +1,39 @@
-MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v76 (v76-2026-12-26-the80s)
+MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v77 (v77-2026-12-26-the80s)
 Señal de la nueva: la cabecera dice «Máquina de escribir
-de los 80 · v76 · 26-12-2026» y el icono lleva el sello
-«v76» abajo a la derecha, como manda la regla nueva.
-Sube a la raíz del repo el index, el manifest.json, el
-sw.js y los iconos, como siempre. ESTA v76 LO TRAE TODO
-(v54–v75 dentro): sube solo esta.
+de los 80 · v77 · 26-12-2026» y el icono lleva el sello
+«v77» abajo a la derecha. Sube a la raíz del repo el
+index, el manifest.json, el sw.js y los iconos. ESTA v77
+LO TRAE TODO (v54–v76 dentro): sube solo esta.
 
-1 · LA GUÍA DE CREAR, CON LAS FASES DENTRO.
-Al crear un libro paso a paso hay TRES pasos nuevos
-antes del resumen final, todos opcionales (si los dejas
-vacíos, el programa crea la fase con el motor, como
-siempre):
-- «Tus personajes, uno a uno»: el MISMO editor por
-  fichas de la fase de personajes —cada personaje en su
-  tarjeta, con Añadir y Quitar, y la plantilla de Papel,
-  Edad, Deseo, Herida, Voz y qué pierde si fracasa—,
-  sincronizado con su texto.
-- «La biblia»: un texto grande para escribirla tú.
-- «La escaleta»: un texto grande para escribirla tú.
-Lo que escribas queda guardado en el libro al nacer, y
-la cola ya no tiene que crear esas fases.
+LOS LIBROS CON CAPÍTULOS YA NO SALEN COMO HUECOS.
+Tenías razón y era un peligro: el detector de «Libros
+huecos» sumaba señales de papeles (sin sinopsis, sin
+idea, sin biblia, sin personajes) y tus libros subidos
+a mano YA TERMINADOS —el «365 días» v55, el «60 días»
+v9, los que subes para que la Máquina los revise—
+salían en la lista de borrar con dos señales, aunque
+traen los 30 capítulos escritos. Un dedo equivocado y
+eliminas un libro entero.
 
-2 · SIN IDEA DE PARTIDA.
-El paso 1 de la guía tiene una opción nueva: «Sin idea
-de partida». Con ella no se pide texto ni título: se
-rellenan las demás respuestas (formato, géneros,
-subgéneros, temáticas, tono, capítulos, palabras,
-protagonistas y las fases de arriba) y al final el
-programa pide al motor 10 PROPUESTAS DE NOVELA según lo
-rellenado, cada una con su título y su gancho. Las
-creas una a una, en el orden que quieras, o todas las
-que queden de golpe: puedes llegar a crear las 10. El
-botón final de la guía lo dice: «✔ Pedir las 10 novelas».
+La regla nueva, de raíz: un libro con UN SOLO capítulo
+con texto no es hueco, jamás, le falten los papeles que
+le falten. Y un libro con historia guardada (sinopsis,
+idea o biblia) tampoco, aunque aún no tenga capítulos:
+un libro recién creado con su idea no es una cáscara.
+En «Libros huecos» quedan solo las cáscaras de verdad:
+sin capítulos, sin historia y sin título o sin
+personajes —los duplicados vacíos y las entradas
+fantasma—. La ventana lo dice ahora en su primera
+línea, para que se sepa antes de tocar nada.
 
-3 · LOS PROMPTS POR GÉNERO, REVISADOS AL 100 %.
-Revisado de verdad, categoría a categoría: el archivo
-trae las 47 (32 subgéneros, 11 temáticas y 4 tonos),
-ninguna con el prompt vacío, y todos los valores que la
-pantalla deja elegir llegan a su prompt, incluidos los
-cuatro tonos largos. Los 9 géneros grandes no tienen
-prompt propio porque son contenedores: mandan por sus
-subgéneros, como dice el propio documento.
-PERO había un agujero, y era gordo: el bloque maestro
-viajaba al escribir capítulos, al revisar y al rehacer,
-y NO viajaba en los encargos de las fases. La escaleta
-—donde el subgénero manda en la estructura— se
-construía solo con las etiquetas de la ficha. Arreglado
-en los dos sitios donde se piden fases: el botón
-«Generar con LM Studio» de cada paso y la cola añaden
-ahora el bloque maestro entero a cada encargo de fase.
-El Corrector sigue con las categorías nombradas en la
-ficha y sin el bloque entero: su detección en dos
-tiempos se midió ligera a propósito (v37) y así se
-queda, salvo que digas otra cosa.
+Probado con seis casos, incluidos tus dos libros
+subidos y «Anatomía»: ninguno sale; el «Libro nuevo
+(título por elegir)» vacío y el duplicado vacío de
+«El susurro del espejo» siguen saliendo, que son los
+que tienen que salir.
+
+Y tus libros subidos sin papeles no quedan cojos:
+cuando la cola los revise, la Máquina les reconstruye
+la biblia, los personajes y la escaleta desde sus
+propios capítulos (eso es de la v72), y entonces la
+revisión ya tiene de dónde agarrarse.

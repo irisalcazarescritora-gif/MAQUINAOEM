@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icono-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="icono-180.png" />
     <meta name="theme-color" content="#0d1b2e" />
-    <meta name="maquina-version" content="v76-2026-12-26-the80s" />
+    <meta name="maquina-version" content="v77-2026-12-26-the80s" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>Máquina de escribir de los 80</title>
@@ -4924,7 +4924,17 @@ function motivosHueco(libro){
   if (!conTexto) m.push("no tiene ningún capítulo con texto");
   return m;
 }
-function esHueco(libro){ return motivosHueco(libro).length >= 2; }
+function esHueco(libro){
+  /* Regla de David (v77): un libro con capítulos escritos
+     NO es una cáscara vacía, le falten los papeles que le
+     falten. Los que él sube terminados para revisarlos no
+     traen sinopsis ni personajes, pero traen el libro
+     entero: jamás salen en la lista de borrar. */
+  var conTexto77 = (libro.capitulos || []).filter(function(c){ return palabras(c.texto) > 0; }).length;
+  if (conTexto77 > 0) return false;
+  if (deQueVaDe(libro)) return false;
+  return motivosHueco(libro).length >= 2;
+}
 function abrirHuecos(){
   var huecos = (estado.libros || []).filter(esHueco);
   if (!huecos.length){
@@ -4932,7 +4942,7 @@ function abrirHuecos(){
     return;
   }
   var enCola = (estado.colaContinuar && estado.colaContinuar.librosIds) || [];
-  var html = "<p>Estos libros parecen cáscaras vacías. Revisa los motivos y borra los que no valgan: el borrado pide confirmación y no se puede deshacer.</p>";
+  var html = "<p>Solo salen libros SIN ningún capítulo escrito: una cáscara de verdad. Un libro con capítulos, aunque le falten la sinopsis o los personajes, NUNCA sale aquí. Revisa los motivos y borra los que no valgan: el borrado pide confirmación y no se puede deshacer.</p>";
   huecos.forEach(function(l){
     html += "<p style='text-align:left'><strong>«" + esc(l.titulo || "Sin título") + "»</strong><br>" +
       motivosHueco(l).map(function(x){ return "· " + esc(x); }).join("<br>") +
