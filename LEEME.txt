@@ -1,33 +1,17 @@
-MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v29 (v29-2026-12-26-the80s)
-La misma Máquina The 80s de siempre, una sola versión para los dos
-ordenadores. Sustituye el index donde tengas servida la The 80s.
-Claves de guardado intactas (maquina-iris-the80s): no pierdes nada.
-Señal de que la nueva vive: bajo el título se lee
-«Versión v29-2026-12-26-the80s».
+MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v31 (v31-2026-12-26-the80s)
+La misma Máquina The 80s de siempre. Sustituye el index donde
+tengas servida la The 80s. Claves intactas; la cola hibernada se
+retoma igual. Señal de la nueva: «Versión v31-2026-12-26-the80s».
 
-NOVEDAD: TIEMPO ESTIMADO RESTANTE
-La app cronometra cada pieza de la cola —escribir un capítulo,
-revisar un capítulo, corregir un capítulo— y guarda la media de
-lo que tarda cada tipo de pieza. Con eso y con las piezas que
-quedan en la cola calcula lo que falta, y lo enseña en tres
-sitios:
-- En la barra de abajo, junto al porcentaje: «Quedan ≈ 4 h
-  20 min».
-- En la pantalla de la cola, bajo el medidor: «⏳ Tiempo
-  estimado para terminar la cola: ≈ …».
-- En el «📋 ¿Cómo va?», como una línea más del resumen.
+NOVEDAD: EL PILOTO DEL MOTOR, COMO UNA BOMBILLA
+- Con el modelo listo, el piloto es verde fosforito, brillante,
+  con su halo de luz: se ve encendido de verdad.
+- Cargando el modelo: ámbar, latiendo despacio.
+- Sin conexión: rojo, también con halo.
+- Apagado (sin comprobar): gris, sin luz.
+De paso se corrige que el piloto se quedaba en verde para
+siempre una vez encendido: ahora refleja el estado real en cada
+momento.
 
-Cómo trata los números, para que te fíes lo justo:
-- Es una estimación, no una promesa: si la velocidad cambia,
-  las medias se mueven y el tiempo estimado se mueve con ellas.
-- Las piezas raras no cuentan: si una pieza tarda más de
-  25 minutos (una pausa, un modelo que se duerme), esa muestra
-  se descarta y no estropea la media.
-- Las medias se guardan con tus datos: la estimación no
-  empieza de cero cada día.
-- En una copia sin ninguna pieza medida todavía sale «aún sin
-  datos; se calcula con lo que tarden las primeras piezas».
-
-Esta v29 incluye todo lo de la v28 (la cola sin plegables y las
-prioridades en su panel «Orden de trabajo»), la v27, la v26 y
-la v25.
+Incluye todo lo de la v30 (pantalla ancha), la v29 (tiempo
+estimado), la v28, la v27 y la v26.
