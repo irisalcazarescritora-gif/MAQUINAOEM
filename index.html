@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icono-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="icono-180.png" />
     <meta name="theme-color" content="#0d1b2e" />
-    <meta name="maquina-version" content="v60-2026-12-26-the80s" />
+    <meta name="maquina-version" content="v61-2026-12-26-the80s" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>Máquina de escribir The 80s</title>
@@ -543,7 +543,7 @@
       <section id="scr-inicio">
         <div class="carcasa-papel">
         <h1>Máquina de escribir The 80s</h1>
-        <p class="suave pequeno" id="version-visible">Máquina de escribir The 80s · Versión v60-2026-12-26-the80s · solo código · una sola versión para los dos ordenadores · con prompts por género · con la Voz de Iris y David · consejos del profesor aplicados en cada encargo (no se leen: se usan como prompt) · los terminados salen a tu carpeta · canon compacto = menos tokens</p>
+        <p class="suave pequeno" id="version-visible">Máquina de escribir The 80s · Versión v61-2026-12-26-the80s · solo código · una sola versión para los dos ordenadores · con prompts por género · con la Voz de Iris y David · consejos del profesor aplicados en cada encargo (no se leen: se usan como prompt) · los terminados salen a tu carpeta · canon compacto = menos tokens</p>
         
 
         <div class="fila-motor">
@@ -4644,10 +4644,14 @@ function auditarBiblioteca(){
   });
   var nDuplicados = Object.keys(grupos).filter(function(k){ return grupos[k] > 1; }).length;
   var nHuecos = estado.libros.filter(function(l){ return esHueco(l); }).length;
+  var sinRevisarTerm = estado.libros.filter(function(l){
+    return (l.estadoLibro === "Listo para KDP" || l.estadoLibro === "Publicado") && !(l.capitulos || []).some(function(c){ return typeof c.nota === "number"; });
+  });
   if (reparados) guardarEstado();
   registroAnadir("🔍 Auditoría de la biblioteca: " + estado.libros.length + " libro(s) · " + reparados + " reparado(s) · " + conAvisos.length + " con avisos · " + nDuplicados + " título(s) duplicado(s) · " + nHuecos + " posible(s) hueco(s).");
   var html = "<p>He pasado por tus <b>" + estado.libros.length + " libros</b>, uno a uno, comprobando que los datos vienen como deben, que las fases (personajes, biblia, escaleta, diálogo y estilo) están, y que el plan de capítulos cuadra con lo que hay escrito y revisado.</p>" +
     "<p>✔ Datos reparados en el acto: <b>" + reparados + "</b> · Libros con avisos: <b>" + conAvisos.length + "</b> · Títulos duplicados: <b>" + nDuplicados + "</b> · Posibles huecos: <b>" + nHuecos + "</b></p>";
+  if (sinRevisarTerm.length) html += "<p>⚠ <b>" + sinRevisarTerm.length + "</b> de los que figuran como terminados no tienen ni una sola revisión hecha: son borradores completos, no libros listos. Abajo tienes el botón para pasarlos a «En curso» y que la cola los revise.</p>";
   if (conAvisos.length){
     html += conAvisos.map(function(x){
       return "<p><b>«" + esc(x.titulo) + "»</b><br>" + x.avisos.map(function(a){ return "· " + esc(a); }).join("<br>") + "</p>";
@@ -4656,11 +4660,26 @@ function auditarBiblioteca(){
     html += "<p>Todo cuadra: ningún libro trae avisos.</p>";
   }
   html += "<p>La revisión de contenido contra la biblia —capítulo a capítulo, con el motor— es la revisión de la cola de siempre: los avisos de arriba te dicen a qué libros les falta todavía.</p>";
-  mostrarModal("🔍 Revisar toda la biblioteca", html, [
+  var botonesAuditoria = [
     { texto: "🧹 Ver duplicados", clase: "", accion: function(){ buscarDuplicados(); } },
-    { texto: "🧹 Ver huecos", clase: "", accion: function(){ abrirHuecos(); } },
-    { texto: "Cerrar", clase: "btn-dorado" }
-  ]);
+    { texto: "🧹 Ver huecos", clase: "", accion: function(){ abrirHuecos(); } }
+  ];
+  if (sinRevisarTerm.length){
+    botonesAuditoria.push({ texto: "Pasar a «En curso» los " + sinRevisarTerm.length + " terminados sin revisar", clase: "", accion: function(){
+      mostrarModal("¿Pasar a «En curso»?", "<p>Estos " + sinRevisarTerm.length + " libro(s) están en «★ Libros terminados» pero no tienen ni una sola revisión hecha: son borradores completos, no libros listos. Al pasarlos a «En curso», la cola los revisa y los corrige como a los demás. No se toca ni una palabra de su texto.</p>", [
+        { texto: "Sí, pasarlos a «En curso»", clase: "btn-dorado", accion: function(){
+          sinRevisarTerm.forEach(function(l){ l.estadoLibro = "En curso"; });
+          guardarEstado();
+          registroAnadir("Auditoría: " + sinRevisarTerm.length + " libro(s) pasan de «terminados» a «En curso» porque no estaban revisados.");
+          dibujarInicio();
+          auditarBiblioteca();
+        } },
+        { texto: "Cancelar", clase: "" }
+      ]);
+    } });
+  }
+  botonesAuditoria.push({ texto: "Cerrar", clase: "btn-dorado" });
+  mostrarModal("🔍 Revisar toda la biblioteca", html, botonesAuditoria);
 }
 $("btn-auditar").addEventListener("click", auditarBiblioteca);
 function pedirEliminarLibro(libro, alTerminar){
@@ -4704,8 +4723,12 @@ function clasificarImportado(l){
   var estadoTraido = (l.estadoLibro === "Listo para KDP" || l.estadoLibro === "Publicado") ? l.estadoLibro : "";
   var terminado = completo || !!estadoTraido;
   var sinRevisar = terminado && !caps.some(function(c){ return typeof c.nota === "number"; });
+  /* Honestidad de la etiqueta (v61): completo no es listo.
+     Un borrador con todos los capítulos pero sin ni una
+     sola revisión entra en «En curso», para que la cola lo
+     revise; solo es «Listo para KDP» el que trae revisión. */
   return { completo: completo, terminado: terminado, sinRevisar: sinRevisar,
-           estadoFinal: estadoTraido || (terminado ? "Listo para KDP" : "En curso") };
+           estadoFinal: estadoTraido || (terminado && !sinRevisar ? "Listo para KDP" : "En curso") };
 }
 function aplicarPlegados(){
   var ui = uiDe(estado);
@@ -7771,7 +7794,7 @@ async function procesarImportacionArchivo(file, zona){
       } else aviso(zona, "info", "<p>No se ha importado nada.</p>");
     };
     var filasInv = clasificados.map(function(c){
-      var etq = c.clase.terminado ? ("★ Terminado" + (c.clase.sinRevisar ? " (sin revisar)" : "")) : "En curso";
+      var etq = (c.clase.estadoFinal === "Listo para KDP" || c.clase.estadoFinal === "Publicado") ? "★ Terminado" : (c.clase.terminado ? "Completo, sin revisar: va a «En curso»" : "En curso");
       return "• «" + esc(c.libro.titulo || "Sin título") + "» → <b>" + etq + "</b>" + (c.yaExiste ? " · ya existe en esta copia" : "");
     }).join("<br>");
     if (hayRepetidos){

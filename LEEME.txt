@@ -1,19 +1,36 @@
-MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v60 (v60-2026-12-26-the80s)
-Señal de la nueva: «Versión v60-2026-12-26-the80s». Claves
+MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v61 (v61-2026-12-26-the80s)
+Señal de la nueva: «Versión v61-2026-12-26-the80s». Claves
 intactas; la cola se retoma igual. Sube a la raíz del repo
 el index, el manifest.json, el sw.js y los iconos, como
-siempre. ESTA v60 LO TRAE TODO (v54–v59 dentro): sube
+siempre. ESTA v61 LO TRAE TODO (v54–v60 dentro): sube
 solo esta.
 
-LO NUEVO: LA HOJA DE PAPEL
-Lo pediste tú al ver el capítulo abierto: el texto ya no
-va a todo ancho sobre el fondo azul. Ahora el capítulo se
-lee y se escribe sobre una hoja crema centrada —la misma
-hoja del boceto de la carcasa—: papel crema, tinta oscura,
-letra serif de libro, texto justificado, interlineado
-generoso, márgenes de página de verdad y la sombra de la
-hoja sobre el escritorio azul. En el móvil la hoja se
-estrecha sola, con sus márgenes más cortos.
+«¿TODO ESTO ESTÁ TERMINADO? NO ME LO CREO» — Y ES VERDAD:
+Al importar, todo borrador con los capítulos escritos
+entraba como «Listo para KDP», aunque no tuviera ni una
+sola revisión. De los 32 libros de tu exportación
+original, 27 son borradores completos; con las
+importaciones repetidas, de ahí salen esos 57
+«terminados». Completos, sí. Revisados y listos, no. La
+etiqueta mentía.
 
-Es la pantalla del capítulo (donde se abre cada capítulo
-para leerlo o tocarlo). El resto de la app no cambia.
+LA v61 PONE LA ETIQUETA HONESTA:
+- Al importar, un libro completo pero sin ninguna
+  revisión ya no entra como «Listo para KDP»: entra en
+  «En curso», para que la cola lo revise y lo corrija.
+  Solo entra como terminado el que trae revisión hecha.
+  En el inventario de la importación lo verás escrito:
+  «Completo, sin revisar: va a «En curso»».
+- Para los que ya están dentro: abre la Auditoría
+  («🔍 Revisar toda la biblioteca»). Cuenta los
+  «terminados» que no tienen ni una sola revisión y te
+  ofrece el botón «Pasar a «En curso» los N terminados
+  sin revisar». Con tu confirmación los pasa —no se toca
+  ni una palabra de su texto— y la cola los revisa como a
+  los demás.
+
+Orden sensato al subirla: primero el botón de duplicados
+para quedarte con una copia de cada título, y después la
+Auditoría con su botón de pasar a «En curso». Lo que quede
+en «★ Libros terminados» después de eso, lo estará de
+verdad.
