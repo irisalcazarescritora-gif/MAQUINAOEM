@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icono-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="icono-180.png" />
     <meta name="theme-color" content="#0d1b2e" />
-    <meta name="maquina-version" content="v79-2026-12-26-the80s" />
+    <meta name="maquina-version" content="v82-2026-12-26-the80s" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>Máquina de escribir de los 80</title>
@@ -1143,6 +1143,11 @@
           <div class="fila">
             <button class="btn-dorado" id="btn-traducir-ca">Traducir a catalán</button>
             <button class="btn-dorado" id="btn-traducir-en">Traducir a inglés</button>
+          </div>
+          <div class="fila">
+            <button class="btn-dorado" id="btn-traducir-fr">Traducir a francés</button>
+            <button class="btn-dorado" id="btn-traducir-it">Traducir a italiano</button>
+            <button class="btn-dorado" id="btn-traducir-ro">Traducir a rumano</button>
           </div>
           <div id="mensaje-traduccion"></div>
         </div>
@@ -5165,7 +5170,7 @@ async function reconstruirContextoDesdeCapitulos(libro){
     + "\n\nCÓMO EMPIEZA CADA CAPÍTULO:" + resumen.slice(0, 9000);
   var texto = await chatLM([
     { role: "system", content: SISTEMA_ESCRITORA },
-    { role: "user", content: "Este libro ya está ESCRITO pero se subió sin su biblia, sin sus personajes y sin su escaleta. Léete el material y reconstruye SOLO lo que falte de estas piezas: " + faltan.join(", ") + ". Todo sale del texto: no inventes nada que no se vea en él.\n\nFormato EXACTO, con estas marcas, solo las piezas que falten y en este orden:\nBIBLIA:\n(la biblia del libro: premisa, mundo y sus reglas, tono, temas, lo que no puede contradecirse)\nPERSONAJES:\n(cada personaje con su papel, su deseo, su defecto y cómo habla)\nESCALETA:\n(capítulo a capítulo, una o dos frases por capítulo de lo que pasa)\n\nMATERIAL DEL LIBRO «" + (libro.titulo || "Sin título") + "»:\n" + material }
+    { role: "user", content: "Este libro ya está ESCRITO pero se subió sin su biblia, sin sus personajes y sin su escaleta. Léete el material y reconstruye SOLO lo que falte de estas piezas: " + faltan.join(", ") + ". Todo sale del texto: no inventes nada que no se vea en él.\n\nFormato EXACTO, con estas marcas, solo las piezas que falten y en este orden:\nBIBLIA:\n(la biblia del libro: premisa, mundo y sus reglas, tono, temas, lo que no puede contradecirse)\nPERSONAJES:\n(cada personaje con su ficha lo más completa que el texto permita: papel, apariencia reconocible, deseo, gran defecto, herida, relaciones clave, pasado que le pesa y cómo habla)\nESCALETA:\n(capítulo a capítulo, una o dos frases por capítulo de lo que pasa)\n\nMATERIAL DEL LIBRO «" + (libro.titulo || "Sin título") + "»:\n" + material }
   ], 3200, { pedir: "reconstruir el contexto de «" + (libro.titulo || "Sin título") + "»" });
   var bloquesCtx = { biblia: "", personajes: "", escaleta: "" };
   var actualCtx = null;
@@ -5923,7 +5928,7 @@ function guiaPintar(){
       anadir.textContent = "Añadir personaje";
       anadir.addEventListener("click", function(){
         var bs = partirBloques(taP76.value);
-        bs.push("## Nombre nuevo\nPapel: \nEdad: \nDeseo: \nHerida: \nVoz: \nQué pierde si fracasa: ");
+        bs.push("## Nombre nuevo\nPapel: \nEdad: \nMote: \nApariencia (el rasgo que se reconoce): \nDeseo: \nHerida: \nEn qué es competente: \nEn qué se está rompiendo: \nQué usa para anestesiarse: \nGran defecto: \nMiedo: \nSecreto: \nRelaciones clave: \nPasado que le sigue pesando: \nManía: \nVoz: \nQué pierde si fracasa: ");
         taP76.value = bs.join("\n\n");
         d.personajesTexto = taP76.value;
         pintarEditoresGuia76();
@@ -6889,6 +6894,31 @@ function bloquePromptsGenero(libro){
   return partes.join("\n");
 }
 
+/* Esencia de Dani Moro destilada como criterio de
+   taller (orden de David, 2026-12-26): no es su voz ni
+   sus textos; son seis órdenes de trabajo que viajan en
+   los encargos de escribir, revisar, rehacer y crear
+   fases, junto a los prompts por género. */
+function bloqueEsenciaMoro(){
+  return "CRITERIO DE TALLER (esencia de la novela negra judicial destilada como criterio de trabajo, no como imitación de nadie):\n" +
+    "- LA FRASE-SENTENCIA: frases cortas y declarativas que caen como un fallo. Al escribir: abre y cierra las escenas con una frase que sentencie. Al revisar: marca los párrafos donde sobra explicación y falta una frase que corte.\n" +
+    "- LA VERSIÓN OFICIAL CONTRA LA VERDAD: cada conflicto tiene lo que dice la versión oficial y lo que pasó de verdad en la habitación; la escena vive en ese hueco. En la biblia y en la escaleta, por cada conflicto: qué dice la versión oficial y qué se esconde debajo.\n" +
+    "- EL DETALLE DE DENTRO: el mundo se cuenta con el detalle que solo conoce quien ha estado allí, el que nunca sale en los papeles. En cada escena, al menos un detalle de oficio o de lugar que un visitante no vería.\n" +
+    "- SIN ANESTESIA: no ablandes las escenas duras, ni al escribir ni al revisar: de frente, sin eufemismo ni resumen moral.\n" +
+    "- EL PROTAGONISTA ROTO Y COMPETENTE: capaz en su oficio, a la deriva en su vida. Que se note en qué es competente, en qué se está rompiendo y qué usa para anestesiarse.\n" +
+    "- LA PREGUNTA QUE QUEDA COLGANDO: cierra los capítulos dejando una pregunta abierta en el lector, sin resolverla en la misma escena.";
+}
+/* El bloque completo de taller de un libro: sus prompts
+   por género y, detrás, la esencia-criterio. Viaja donde
+   viajaba el bloque de género. */
+function bloqueTaller(libro){
+  var partes = [];
+  var g = bloquePromptsGenero(libro);
+  if (g) partes.push(g);
+  partes.push(bloqueEsenciaMoro());
+  return partes.join("\n\n");
+}
+
 /* ================= Prompts (autocontenidos: la IA local no recuerda nada) ================= */
 function fichaLibro(libro){
   var f = FORMATOS[libro.formato] || FORMATOS.novela;
@@ -7056,7 +7086,17 @@ function encargoPersonajes(libro){
   try { registroAnadir("Con consejos del profesor (fase preparación)."); } catch (e) {}
   var n = libro.numPersonajes || 5;
   return fichaLibro(libro) + "\n\nTAREA: Crea los personajes de este libro: exactamente " + n + " protagonistas, ni uno más ni uno menos. Primero los personajes y después todo lo demás se hará sabiendo que hay " + n + " y quiénes son.\n" +
-    "Entrega una ficha por personaje, cada una empezando por «## Nombre», con: nombre, papel, edad, deseo incompatible con el de otro, herida, cómo habla (su voz) y qué pierde si fracasa.\n" +
+    "Entrega una ficha por personaje, cada una empezando por «## Nombre», COMPLETA, con estos bloques (la ficha entera de taller, cruzada con la de la casa):\n" +
+    "1 · IDENTIDAD: nombre completo, mote o apodo, edad, cumpleaños si importa, lugar de nacimiento y residencia actual, estatus social, sexo y orientación si son relevantes.\n" +
+    "2 · APARIENCIA: altura, complexión, ojos, pelo, piel, marcas o rasgos característicos (cicatrices, tatuajes, la prenda que nunca se quita), cómo viste, su voz (tono, acento, coletillas) y cómo lo ven los demás al primer vistazo.\n" +
+    "3 · ROL Y ARCO: su papel en la historia, qué quiere (objetivo, incompatible con el de otro personaje), por qué lo quiere (motivación), qué le priva de ello (conflicto), qué pierde si fracasa, cómo cambia durante la historia y qué debe aprender o superar.\n" +
+    "4 · PERSONALIDAD: rasgos básicos, fortalezas, defectos pequeños, su GRAN defecto, valores y creencias, sesgos, sueños y aspiraciones, miedos, su secreto o arrepentimiento, en qué se está rompiendo y qué usa para anestesiarse.\n" +
+    "5 · HABILIDADES: en qué es competente (su oficio y sus mañas), sus dones o habilidades y su habilidad estrella, sus limitaciones y el precio que paga por ellas, cómo se defiende o pelea si llega el caso y qué entrenamiento tiene. Los campos de MAGIA (tipo de magia, artefactos, familiar) SOLO si el mundo del libro la tiene: en un libro sin magia, este bloque es de oficio y mañas, sin inventar poderes.\n" +
+    "6 · INTEGRACIÓN: su rol dentro del mundo, su cultura y sus tradiciones, su religión o espiritualidad si la tiene, su idioma o forma de hablarlo, y su encaje o choque con la sociedad que lo rodea (y su destino o maldición, solo si el libro va de eso).\n" +
+    "7 · RELACIONES: su familia de sangre, sus aliados y amigos, sus mentores, sus rivales y enemigos, su interés amoroso o conexión profunda si lo hay, su familia escogida, y su relación con el protagonista o el antagonista.\n" +
+    "8 · PASADO: su historia en breve, los eventos que lo marcaron, su mayor trauma o tragedia, sus heridas pasadas (la herida que arrastra) y por qué le siguen afectando hoy.\n" +
+    "9 · LO SUYO: un símbolo o emblema, tres palabras que lo describen, qué lleva siempre encima (en la bolsa, en el bolsillo, en el coche), su comida y bebida favoritas, sus manías y hábitos, y sus frases típicas.\n" +
+    "Los bloques de especie, magia o destino solo aparecen cuando el género y el mundo del libro los piden; en contemporánea, comedia o novela negra se adaptan a lo real o se omiten: la ficha manda en el personaje, no al revés. Rellena cada campo con algo concreto de ESTE personaje; el campo que no aplique, se omite, no se rellena con humo.\n" +
     "En «cómo habla» fija además, para cada personaje (guía anti IA, paso 6): una muletilla propia, una forma de cortar las frases y un tema al que siempre vuelve, aunque la conversación vaya de otra cosa. Que se le reconozca con los ojos cerrados, sin acotación.\n" +
     "Entrega solo las fichas, sin introducción ni cierre.\n\n" + PROFESOR_PREPARACION;
 }
@@ -7175,7 +7215,7 @@ function contextoCapituloTxt(libro, indice){
      cambia por capítulo (su canon y el resumen anterior) va
      después. */
   return "CONTEXTO:\n" + fichaLibro(libro) +
-    (bloquePromptsGenero(libro) ? "\n\n" + bloquePromptsGenero(libro) : "") +
+    (bloqueTaller(libro) ? "\n\n" + bloqueTaller(libro) : "") +
     "\n\n" + PROFESOR_CAPITULO + (indice === 0 ? "\n\n" + PROFESOR_INICIO : "") +
     "\n\nCANON COMPACTO (resumen de trabajo del canon guardado; manda sobre cualquier ocurrencia):\n" + canonParaCapituloV18(libro, indice) +
     "\n\n" + resumenAnterior(libro, indice);
@@ -7211,7 +7251,7 @@ function encargoRevision(libro, cap){
   var f = FORMATOS[libro.formato] || FORMATOS.novela;
   return "Tu trabajo: medir y reescribir un capítulo. Tu criterio es la GUÍA ANTI IA de David, entera más abajo: ninguna señal por separado demuestra nada; delata la suma de muchas a la vez.\n\n" +
     "CONTEXTO DEL LIBRO\n" + fichaLibro(libro) +
-    "\n\nCANON COMPACTO (el texto revisado debe respetarlo; es el resumen de trabajo de la biblia guardada):\n" + construirCanonCompactoV18(libro) + (bloquePromptsGenero(libro) ? "\n\n" + bloquePromptsGenero(libro) : "") +
+    "\n\nCANON COMPACTO (el texto revisado debe respetarlo; es el resumen de trabajo de la biblia guardada):\n" + construirCanonCompactoV18(libro) + (bloqueTaller(libro) ? "\n\n" + bloqueTaller(libro) : "") +
     "\n\n" + PROFESOR_REVISION +
     "\n\n" + VOZ_IRIS + "\n\n" + VOZ_DAVID + "\n(Al medir el OLOR y al reescribir, juzga y corrige también con estas dos voces en la cabeza: que el capítulo suene a la casa —a Iris y a David— sin pisar el género ni el canon.)" +
     "\n\n" + GUIA_SENALES_17 +
@@ -7337,7 +7377,7 @@ function dibujarPasoExtra(){
     anadir.textContent = "Añadir personaje";
     anadir.addEventListener("click", function(){
       var bs = partirBloques($("paso-texto").value);
-      bs.push("## Nombre nuevo\nPapel: \nEdad: \nDeseo: \nHerida: \nVoz: \nQué pierde si fracasa: ");
+      bs.push("## Nombre nuevo\nPapel: \nEdad: \nMote: \nApariencia (el rasgo que se reconoce): \nDeseo: \nHerida: \nEn qué es competente: \nEn qué se está rompiendo: \nQué usa para anestesiarse: \nGran defecto: \nMiedo: \nSecreto: \nRelaciones clave: \nPasado que le sigue pesando: \nManía: \nVoz: \nQué pierde si fracasa: ");
       $("paso-texto").value = bs.join("\n\n");
       dibujarPasoExtra();
     });
@@ -7436,7 +7476,7 @@ $("btn-paso-generar").addEventListener("click", async function(){
   try {
     var texto = await chatLM([
       { role: "system", content: SISTEMA_ESCRITORA },
-      { role: "user", content: PASOS[pasoActual].encargo(libro) + (bloquePromptsGenero(libro) ? "\n\n" + bloquePromptsGenero(libro) : "") }
+      { role: "user", content: PASOS[pasoActual].encargo(libro) + (bloqueTaller(libro) ? "\n\n" + bloqueTaller(libro) : "") }
     ], PASOS[pasoActual].maxTokens, { pedir: "el paso «" + PASOS[pasoActual].titulo + "»" });
     $("paso-texto").value = texto.trim();
     aviso($("mensaje-paso"), "ok", "<p>Generado. Revísalo, corrige lo que quieras y toca «Guardar».</p>");
@@ -7887,7 +7927,7 @@ function encargoRehacer(libro, cap, vuelta){
   var f = FORMATOS[libro.formato] || FORMATOS.novela;
   return "Tu trabajo: REHACER ENTERO un capítulo que no ha llegado al corte de la casa (nota " + String(cap.nota).replace(".", ",") + "/5 · olor " + cap.olor + "/100; el corte es nota " + String(UMBRAL_LISTO_NOTA).replace(".", ",") + "/5 y olor " + UMBRAL_LISTO_OLOR + "/100). No es una corrección ni un parche: es escribir el capítulo OTRA VEZ, desde su propio contenido, cambiando toda la escritura y conservando la historia.\\n\\n" +
     "CONTEXTO DEL LIBRO\\n" + fichaLibro(libro) +
-    "\\n\\nCANON COMPACTO (el capítulo rehecho debe respetarlo; es el resumen de trabajo de la biblia guardada):\\n" + construirCanonCompactoV18(libro) + (bloquePromptsGenero(libro) ? "\\n\\n" + bloquePromptsGenero(libro) : "") +
+    "\\n\\nCANON COMPACTO (el capítulo rehecho debe respetarlo; es el resumen de trabajo de la biblia guardada):\\n" + construirCanonCompactoV18(libro) + (bloqueTaller(libro) ? "\\n\\n" + bloqueTaller(libro) : "") +
     "\\n\\n" + PROFESOR_CAPITULO +
     "\\n\\n" + VOZ_IRIS + "\\n\\n" + VOZ_DAVID +
     "\\n\\n" + GUIA_POSITIVA +
@@ -7945,7 +7985,7 @@ function correctorLimpio(cap){
 }
 function encargoCorrector(libro, cap){
   try { registroAnadir("Con consejos del profesor (fase corrector)."); } catch (e) {}
-  return "Tu trabajo: corregir UN capítulo como corrector profesional de una editorial. NO juzgas la historia ni el ritmo (eso es el Lector 0): juzgas la corrección del texto.\n\n" +
+  return "Tu trabajo: corregir UN capítulo como corrector profesional de una editorial. NO juzgas la historia ni el ritmo (eso es el Lector 0): juzgas la corrección del texto. Y una orden de la casa: SIN ANESTESIA — al corregir, no ablandes las escenas duras: ni eufemismos, ni suavizar lo que duele, ni cerrarlas con un resumen moral; corregir la forma nunca es rebajar el fondo.\n\n" +
     "CONTEXTO DEL LIBRO\n" + fichaLibro(libro) +
     "\n\nCANON COMPACTO (no lo contradigas al corregir):\n" + construirCanonCompactoV18(libro) +
     "\n\nCAPÍTULO A CORREGIR: \u00ab" + (cap.titulo || "sin título") + "\u00bb\n" + cap.texto +
@@ -7999,6 +8039,7 @@ function encargoDeteccionCorrector(libro, cap){
     "3) Concordancias: género, número y tiempos verbales.\n" +
     "4) Repeticiones: la misma palabra o su familia en la misma frase o el párrafo cercano.\n" +
     "5) Frases rotas: sin verbo, cojas o con la sintaxis torcida.\n\n" +
+    "SIN ANESTESIA: cuenta también como fallo la escena dura ablandada con eufemismos o cerrada con un resumen moral; se cita la frase igual que una errata.\n\n" +
     "Sé exigente de verdad: si hay una sola falta, FALLOS no puede ser 0. Cita cada frase con fallo copiada literal del capítulo, una por línea (máximo 12).\n\n" +
     "FORMATO DE SALIDA, EXACTO Y SIN NADA MÁS:\n" +
     "NOTA_CORRECTOR: <número>/5 (la limpieza del capítulo TAL CUAL ESTÁ: 5 = ni una falta; 4,5 = limpio, listo para KDP; por debajo, sucio)\n" +
@@ -9934,7 +9975,7 @@ function dibujarVivo(){
 }
 
 /* ================= Traducción a catalán / inglés ================= */
-var IDIOMAS = { ca: { nombre: "catalán", sufijo: " (Català)", codigo: "ca" }, en: { nombre: "inglés", sufijo: " (English)", codigo: "en" } };
+var IDIOMAS = { ca: { nombre: "catalán", sufijo: " (Català)", codigo: "ca" }, en: { nombre: "inglés", sufijo: " (English)", codigo: "en" }, fr: { nombre: "francés", sufijo: " (Français)", codigo: "fr" }, it: { nombre: "italiano", sufijo: " (Italiano)", codigo: "it" }, ro: { nombre: "rumano", sufijo: " (Română)", codigo: "ro" } };
 function hashTexto(t){
   var h = 5381;
   for (var i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0;
@@ -9956,7 +9997,7 @@ function libroTraduccion(libro, lang){
 function dibujarZonaTraduccion(libro){
   var zona = $("traduccion-zona");
   var html = "";
-  ["ca", "en"].forEach(function(lang){
+  ["ca", "en", "fr", "it", "ro"].forEach(function(lang){
     var t = libroTraduccion(libro, lang);
     var hechos = 0;
     if (t) hechos = t.capitulos.filter(function(c){ return palabras(c.texto) > 0; }).length;
@@ -10052,6 +10093,9 @@ async function traducirLibro(libro, lang){
 }
 $("btn-traducir-ca").addEventListener("click", function(){ var l = libroActual(); if (l) traducirLibro(l, "ca"); });
 $("btn-traducir-en").addEventListener("click", function(){ var l = libroActual(); if (l) traducirLibro(l, "en"); });
+$("btn-traducir-fr").addEventListener("click", function(){ var l = libroActual(); if (l) traducirLibro(l, "fr"); });
+$("btn-traducir-it").addEventListener("click", function(){ var l = libroActual(); if (l) traducirLibro(l, "it"); });
+$("btn-traducir-ro").addEventListener("click", function(){ var l = libroActual(); if (l) traducirLibro(l, "ro"); });
 
 /* ================= Copiar / Pegar para otra Máquina ================= */
 function paqueteMaquina(libro, conCapitulos){
@@ -11208,7 +11252,7 @@ async function crearFasesQueFaltan(libro){
     try {
       textoF = await chatLM([
         { role: "system", content: SISTEMA_ESCRITORA },
-        { role: "user", content: PASOS[claveF].encargo(libro) + (bloquePromptsGenero(libro) ? "\n\n" + bloquePromptsGenero(libro) : "") }
+        { role: "user", content: PASOS[claveF].encargo(libro) + (bloqueTaller(libro) ? "\n\n" + bloqueTaller(libro) : "") }
       ], PASOS[claveF].maxTokens, { pedir: "\u00ab" + PASOS[claveF].titulo + "\u00bb de \u00ab" + (libro.titulo || "Sin título") + "\u00bb" });
       if (!String(textoF || "").trim()) throw new Error("LM Studio ha devuelto vacío " + CANDADO_FASES[claveF].nombre + " de \u00ab" + (libro.titulo || "Sin título") + "\u00bb.");
     } catch (eFase) {

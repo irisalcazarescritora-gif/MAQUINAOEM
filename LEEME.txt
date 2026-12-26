@@ -1,41 +1,39 @@
-MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v79 (v79-2026-12-26-the80s)
+MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v82 (v82-2026-12-26-the80s)
 Señal de la nueva: la cabecera dice «Máquina de escribir
-de los 80 · v79 · 26-12-2026» y el icono lleva el sello
-«v79» abajo a la derecha. Sube a la raíz del repo el
-index, el manifest.json, el sw.js y los iconos. ESTA v79
-LO TRAE TODO (v54–v78 dentro): sube solo esta.
+de los 80 · v82 · 26-12-2026» y el icono lleva el sello
+«v82» abajo a la derecha. Sube a la raíz del repo el
+index, el manifest.json, el sw.js y los iconos. ESTA v82
+LO TRAE TODO (v54–v81 dentro): sube solo esta.
 
-1 · EL LIBRO NACE TRABAJANDO.
-Si le has dicho al programa que genere los personajes,
-no tiene que enseñarte el editor vacío esperando tu
-dedo. Desde esta versión, al crear un libro —por el
-formulario, por la guía o desde las propuestas— el
-libro entra en la cola (sin pisar la que hubiera) y la
-cola ARRANCA SOLA a crear lo que falte: personajes,
-biblia, escaleta, diálogo y estilo, y después los
-capítulos. La pantalla que se abre es la de la cola,
-donde se le ve rellenándolo todo él solo. La doctrina
-vieja («el libro nace parado en la fase 1») queda
-revocada por tu orden. Pararlo sigue siendo tu botón
-«⏸ Pausar» de la cola, como siempre: nadie para la
-Máquina más que tú, pero tampoco te espera a ti para
-empezar lo que le has mandado.
+TRADUCIR LOS LIBROS YA HECHOS, A CINCO IDIOMAS.
+Tu pedido: que los libros ya hechos —los tres de Loli
+que subes para arreglarlos— también se puedan traducir,
+y al catalán, al inglés, al francés, al italiano y al
+rumano.
 
-2 · LAS 10 NOVELAS PAUSAN EL MUNDO Y PREGUNTAN AL SALIR.
-Tal como lo contaste: le das a «✔ Pedir las 10
-novelas» y la Máquina PAUSA todo lo que esté haciendo
-—la cola se para como con su botón y se espera a que
-la pieza en curso termine (hasta un minuto)— para que
-el motor, que es uno solo, no se pise consigo mismo.
-Salen las 10 propuestas y eliges: crear una, varias,
-las diez, NINGUNA (hay botón que lo dice así cuando aún
-no has creado ninguna) o pedir otras 10. Y al terminar,
-si había algo pausado y has creado alguna, la Máquina
-te pregunta: «¿Seguimos por donde íbamos o vamos con
-la novela nueva?» Por donde íbamos reanuda la cola tal
-cual estaba, con las nuevas en su sitio; la novela
-nueva la pone la primera de la cola (orden manual, lo
-dice el registro y lo puedes cambiar en la pantalla de
-la cola) y arranca con ella. Si no creas ninguna y
-había cola pausada, la cola sigue por donde iba sin
-preguntar: no hay novela nueva a la que ir.
+La buena noticia que igual no habías visto: el panel
+«🌍 Traducir novela» de la ficha de cada libro YA
+traducía cualquier libro que esté dentro de la app,
+terminado o a medias, sin tocar el original: crea su
+versión aparte, con su glosario de nombres, capítulo a
+capítulo, y si lo paras sigue donde iba. Lo que no
+sabía era pasar de dos idiomas.
+
+La v82 le enseña los tres que faltaban. En el panel de
+cada libro tienes ahora cinco botones dorados:
+catalán, inglés, francés, italiano y rumano. La zona
+del panel enseña el avance de cada versión (capítulos
+traducidos de cuántos) y su botón de «Leer versión».
+
+Cómo queda cada traducción: un libro separado con el
+sufijo del idioma en el título —« (Català)», «
+(English)», « (Français)», « (Italiano)», « (Română)»—,
+con su propia carátula heredada y su glosario. El
+original en español no se toca. Si después corriges el
+original y vuelves a tocar el botón, solo se retraduce
+lo que cambió. Todo con tu motor local, a 0 tokens.
+
+La traducción al crear un libro nuevo sigue ofreciendo
+catalán e inglés, como hasta ahora; los cinco idiomas
+viven en el panel de cada libro, que es donde se
+traduce lo ya hecho.
