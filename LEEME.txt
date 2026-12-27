@@ -1,36 +1,38 @@
-MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v85 (v85-2026-12-26-the80s)
+MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v86 (v86-2026-12-26-the80s)
 Señal de la nueva: la cabecera dice «Máquina de escribir
-de los 80 · v85 · 26-12-2026» y el icono lleva el sello
-«v85» abajo a la derecha. Sube a la raíz del repo el
-index, el manifest.json, el sw.js y los iconos. ESTA v85
-LO TRAE TODO (v54–v84 dentro): sube solo esta.
+de los 80 · v86 · 26-12-2026» y el icono lleva el sello
+«v86» abajo a la derecha. Sube a la raíz del repo el
+index, el manifest.json, el sw.js y los iconos. ESTA v86
+LO TRAE TODO (v54–v85 dentro): sube solo esta.
 
-LA MEZCLA MANDA EN TODAS LAS CARÁTULAS.
-Probaste las tres de «Anatomía de una risa seca» —la
-triste, la de miedo y la de comedia— y te quedaste con
-la de entre medio: la risa abierta de la comedia y el
-motivo de terror, a la vez, en fotorrealista. Tu orden:
-que salgan así todas las que genere la app.
+LAS CINCO MANERAS DE ABRIR UNA NOVELA, DENTRO.
+Aprobaste en el chat principal pasar a la Máquina la
+esencia del reel de Sergio García (@escribeconsergio):
+los cinco ganchos de apertura —una pregunta intrigante
+que no se responde todavía, conflicto desde el
+principio, una anomalía que rompe la normalidad, una
+voz narrativa con personalidad, empezar en mitad de la
+tensión— y su principio: enganchar no es sorprender sin
+parar, es darle al lector un motivo para seguir
+leyendo. Entran los recursos, no sus frases; y entran
+dentro de los flujos de siempre, sin pantalla nueva:
 
-Hecho. La doctrina de carátula de la Máquina —en el
-prompt del libro en curso y en el de los terminados—
-lleva ahora dos reglas nuevas:
+- AL ESCRIBIR EL CAPÍTULO 1, el encargo lleva la orden:
+  abrir con UNO de los cinco ganchos, el que case con
+  el género y el tono del libro, en los primeros
+  párrafos, sin calentar motores durante páginas. Solo
+  el capítulo 1; los demás capítulos no se tocan.
+- AL REVISAR EL CAPÍTULO 1, el Lector 0 hace el
+  CHEQUEO DE APERTURA: comprueba si en los primeros
+  párrafos aparece al menos uno de los cinco y lo
+  NOMBRA. Si no aparece ninguno, lo dice así de claro
+  —«sin gancho»— en vez de un genérico «engancha poco»,
+  y su reescritura abre con uno sin cambiar la historia.
+- EL VEREDICTO SE QUEDA: se guarda con el capítulo, el
+  registro lo cuenta («Apertura del capítulo 1: …») y
+  la pantalla del capítulo lo enseña junto a sus
+  señales, al lado de la nota y el olor.
 
-- LA MEZCLA MANDA: la carátula equilibra TODOS los
-  tonos del libro a la vez —su género, su subgénero y
-  su tono— sin volcarse entera a un solo lado. Si es
-  comedia negra, la risa y la amenaza en la misma
-  imagen; si es romance oscuro, el deseo y el peligro;
-  si es misterio con humor, la pregunta y la sonrisa.
-  Cada ingrediente, en su proporción.
-- Acabado FOTORREALISTA, de cine, por defecto;
-  ilustración solo cuando el género la pide de verdad
-  (infantil, fantasía épica, cozy). La variante de
-  comedia de «Anatomía» salió ilustrada sin que nadie
-  lo pidiera, y eso también la alejaba de las otras
-  dos.
-
-Se suma a lo de la v83 y la v84, que sigue dentro:
-llamativa, colores vivos, personas cerca con la
-emoción en la cara, un elemento intrigante, y la
-tensión visible cuando la novela es picante.
+Probado: el lector de la revisión recoge la línea de
+apertura cuando viene y no se rompe cuando no viene
+(los demás capítulos siguen como siempre).
