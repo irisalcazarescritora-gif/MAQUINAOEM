@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icono-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="icono-180.png" />
     <meta name="theme-color" content="#0d1b2e" />
-    <meta name="maquina-version" content="v94-2026-12-27-the80s" />
+    <meta name="maquina-version" content="v96-2026-12-27-the80s" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>Máquina de escribir de los 80</title>
@@ -572,6 +572,20 @@
 #pestanas{ position:sticky; top:0; z-index:40; display:flex; gap:10px; padding:10px 2px; }
 .bp-rotulo{ min-width:118px; font-weight:700; color:var(--dorado-claro); font-size:15px; }
 #barra-progreso.una-sola #bp-fila-revisar{ display:none; }
+      /* v96: la barra gráfica larga sobra (se ve el %):
+         fina por defecto y minimizable a una tirita. */
+      #barra-progreso .barra{ display:none; }
+      #barra-progreso{ padding-top:4px; }
+      #barra-progreso .dentro{ padding:3px 12px; }
+      #barra-progreso .pct{ font-size:21px; }
+      #barra-progreso.minimizada .dentro:not(.bp-mini){ display:none; }
+      .dividida-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; align-items:start; }
+      @media (max-width:900px){ .dividida-grid{ grid-template-columns:1fr; } }
+      .div-reg{
+        height:280px; overflow-y:auto; background:#061427;
+        border:1px solid #1d4170; border-radius:10px; margin-top:8px;
+      }
+      .div-preview{ min-height:90px; max-height:180px; overflow-y:auto; margin-top:10px; }
 .pestana{ flex:1 1 0; min-height:62px; font-size:19px; font-weight:700; border-radius:12px; border:2px solid #31527a; background:#14304f; color:#dceaff; cursor:pointer; padding:8px 6px; }
 .pestana.activa{ background:linear-gradient(180deg,#ffe082,#e6b93d); color:#2a1e05; border-color:#a87f1f; box-shadow:0 0 0 3px rgba(255,215,106,.35); }
 .pestana-estado{ display:block; font-size:13.5px; font-weight:400; opacity:.88; margin-top:3px; }
@@ -751,6 +765,16 @@
           <p class="ayuda">En Ollama el modelo es su etiqueta (qwen2.5:7b, llama3.1:8b…). Al comprobar, los modelos que responda el motor se pueden tocar para copiar su nombre aquí. En Ollama, para que el navegador pueda llamarlo, arráncalo con la variable OLLAMA_ORIGINS puesta a * (te lo explico en el LEEME).</p>
           <button class="btn-dorado" id="btn-guardar-rev">Guardar el motor del Revisor</button>
           <div id="mensaje-motor-rev"></div>
+        </div>
+        <div class="panel">
+          <h3 style="margin-top:0">⚙ Interruptor de los dos motores</h3>
+          <p>Tú eliges cómo trabajan los dos motores cuando la cola corre. El cambio entra en el siguiente libro de cada carril: no hace falta parar nada.</p>
+          <div class="fila">
+            <button type="button" class="btn-pequeno" id="btn-modo-reparto">✒🔍 Reparto de siempre</button>
+            <button type="button" class="btn-pequeno" id="btn-modo-escribir">✒✒ Los dos a escribir</button>
+            <button type="button" class="btn-pequeno" id="btn-modo-revisar">🔍🔍 Los dos a revisar</button>
+          </div>
+          <p class="ayuda" id="modo-motores-ayuda"></p>
         </div>
       </section>
 
@@ -1072,6 +1096,7 @@
           <div class="fila">
             <button class="btn-granate" id="btn-cola-seguir" style="min-height:56px">▶ Empezar / Seguir</button>
             <button id="btn-cola-pausar" style="min-height:56px">⏸ Pausar</button>
+            <button class="btn-dorado" id="btn-ir-dividida" style="min-height:56px">🖥 Pantalla dividida en dos</button>
           </div>
           <p class="ayuda">🌙 Para dejarlo trabajando de noche: deja esta ventana delante, sin minimizar, con el PC enchufado; la pantalla puede apagarse, el programa sigue.</p>
           <div id="mensaje-cola"></div>
@@ -1117,6 +1142,49 @@
             <p class="ayuda">Quitar la cola no toca ningún libro: solo olvida el orden de trabajo. Puedes volver a crearla cuando quieras con el mismo botón de la pantalla de inicio.</p>
           </div>
               </section>
+
+      <!-- ============ PANTALLA: VISTA DIVIDIDA EN DOS (v96) ============ -->
+      <section id="scr-dividida" class="oculto">
+        <button class="btn-fantasma btn-pequeno volver" data-volver="cola">← Volver</button>
+        <h2>🖥 Las dos a la vez</h2>
+        <p class="suave">El monitor partido en dos dentro de la misma pantalla: a la izquierda, la Máquina de escribir; a la derecha, el Revisor. Cada lado se pausa, sigue y se abre por su cuenta, y cada uno enseña su propio registro.</p>
+        <div class="dividida-grid">
+          <div class="panel div-col">
+            <h3 style="margin-top:0">✒ Máquina de escribir</h3>
+            <div class="pm-fila"><span>Modelo</span><b id="div-modelo">—</b></div>
+            <div class="pm-fila"><span>Estado</span><b id="div-estado">—</b></div>
+            <div class="pm-fila"><span>Generando</span><b id="div-generando">—</b></div>
+            <div class="pm-fila"><span>Tokens</span><b id="div-tokens">0</b></div>
+            <div class="pm-fila"><span>Velocidad</span><b id="div-tg">—</b></div>
+            <div class="pm-fila"><span>Palabras</span><b id="div-palabras">0</b></div>
+            <div class="pm-fila"><span>Segundos en la pieza</span><b id="div-segs">0 s</b></div>
+            <div class="vivo-preview div-preview" id="div-preview"></div>
+            <div class="fila">
+              <button type="button" class="btn-pequeno" id="btn-div-pausar-crear">⏸ Pausar este lado</button>
+              <button type="button" class="btn-pequeno" id="btn-div-abrir-crear">Abrir este lado entero</button>
+            </div>
+            <h4>📟 Registro de este lado</h4>
+            <div class="div-reg" id="div-reg-crear"></div>
+          </div>
+          <div class="panel div-col">
+            <h3 style="margin-top:0">🔍 Revisor</h3>
+            <div class="pm-fila"><span>Modelo</span><b id="div2-modelo">—</b></div>
+            <div class="pm-fila"><span>Estado</span><b id="div2-estado">—</b></div>
+            <div class="pm-fila"><span>Generando</span><b id="div2-generando">—</b></div>
+            <div class="pm-fila"><span>Tokens</span><b id="div2-tokens">0</b></div>
+            <div class="pm-fila"><span>Velocidad</span><b id="div2-tg">—</b></div>
+            <div class="pm-fila"><span>Palabras</span><b id="div2-palabras">0</b></div>
+            <div class="pm-fila"><span>Segundos en la pieza</span><b id="div2-segs">0 s</b></div>
+            <div class="vivo-preview div-preview" id="div2-preview"></div>
+            <div class="fila">
+              <button type="button" class="btn-pequeno" id="btn-div-pausar-revisar">⏸ Pausar este lado</button>
+              <button type="button" class="btn-pequeno" id="btn-div-abrir-revisar">Abrir este lado entero</button>
+            </div>
+            <h4>📟 Registro de este lado</h4>
+            <div class="div-reg" id="div-reg-revisar"></div>
+          </div>
+        </div>
+      </section>
 
       <!-- ============ PANTALLA: LIBRO ============ -->
       <section id="scr-libro" class="oculto">
@@ -1533,6 +1601,11 @@
         <div class="wake-estado" id="bp-despierto" style="font-size:13px;color:var(--dorado-claro);min-width:120px">Modo despierto: desactivado</div>
         <div class="guardian-estado" style="font-size:13px;color:var(--dorado-claro);min-width:120px">Guardián anti-pausa: apagado</div>
         <button class="btn-pequeno estrecho" id="bp-parar">Parar</button>
+        <button class="btn-pequeno estrecho" id="bp-min">— Minimizar</button>
+      </div>
+      <div class="dentro bp-mini oculto" id="bp-mini">
+        <div class="estado" id="bp-mini-texto">Trabajando</div>
+        <button class="btn-pequeno estrecho" id="bp-max">＋ Mostrar la barra</button>
       </div>
     </div>
 
@@ -3360,10 +3433,10 @@ function libroActual(){
 }
 
 /* ================= Navegación: una cosa por pantalla ================= */
-var PANTALLAS = ["inicio", "motor", "crear-tipo", "crear", "guia", "saga-crear", "saga-ver", "cola", "libro", "paso", "capitulos", "capitulo", "revision", "voz", "subir", "terminados", "pegar", "vivo"];
+var PANTALLAS = ["inicio", "motor", "crear-tipo", "crear", "guia", "saga-crear", "saga-ver", "cola", "dividida", "libro", "paso", "capitulos", "capitulo", "revision", "voz", "subir", "terminados", "pegar", "vivo"];
 /* Pantallas de trabajo: en ellas se ve el panel lateral del motor
    (docked en pantalla ancha; con botón «📊 Motor» en estrecha). */
-var PANTALLAS_TRABAJO = ["paso", "capitulos", "capitulo", "revision", "cola", "saga-ver", "libro"];
+var PANTALLAS_TRABAJO = ["paso", "capitulos", "capitulo", "revision", "cola", "dividida", "saga-ver", "libro"];
 function ir(pantalla){
   PANTALLAS.forEach(function(p){ $("scr-" + p).classList.toggle("oculto", p !== pantalla); });
   document.body.classList.toggle("en-trabajo", PANTALLAS_TRABAJO.indexOf(pantalla) >= 0);
@@ -3374,6 +3447,7 @@ function ir(pantalla){
   if (pantalla === "libro") dibujarLibro();
   if (pantalla === "saga-ver") dibujarSaga();
   if (pantalla === "cola") dibujarCola();
+  if (pantalla === "dividida"){ pintarDividida(); registroPintarYa(); }
   if (pantalla === "capitulos") dibujarCapitulos();
 }
 document.querySelectorAll("[data-volver]").forEach(function(b){
@@ -3883,12 +3957,12 @@ document.addEventListener("click", function(e){
   var b = e.target && e.target.closest ? e.target.closest(".registro-descargar") : null;
   if (b) registroDescargarTodo();
 });
-function registroAnadir(texto){
+function registroAnadir(texto, carril){
   var hoyClave = diaClave(new Date());
   if (estado.registroDia && estado.registroDia !== hoyClave) registroArchivar();
   estado.registroDia = hoyClave;
   if (!Array.isArray(estado.registro)) estado.registro = [];
-  estado.registro.push({ hora: horaRegistro(), texto: String(texto || "") });
+  estado.registro.push({ hora: horaRegistro(), texto: String(texto || ""), carril: carril || registroCarrilEnCurso || null });
   ultimaActividadCola = Date.now();
   if (estado.registro.length > 5000) estado.registro = estado.registro.slice(-5000);
   registroPintar();
@@ -3911,6 +3985,17 @@ function registroPintarYa(){
       return '<div class="registro-linea"><span class="registro-hora">' + esc(l.hora || "") + '</span><span class="registro-texto">' + esc(l.texto || "") + "</span></div>";
     }).join("");
     zona.scrollTop = zona.scrollHeight;
+  });
+  /* Vista dividida (v96): cada lado enseña SU registro
+     (las líneas sin carril, en los dos). */
+  [["div-reg-crear", "crear"], ["div-reg-revisar", "revisar"]].forEach(function(par){
+    var z = $(par[0]);
+    if (!z) return;
+    var ls = lineas.filter(function(l){ return !l.carril || l.carril === par[1]; });
+    z.innerHTML = ls.length ? ls.map(function(l){
+      return '<div class="registro-linea"><span class="registro-hora">' + esc(l.hora || "") + '</span><span class="registro-texto">' + esc(l.texto || "") + "</span></div>";
+    }).join("") : '<p class="registro-vacio">Todavía sin registro de este lado.</p>';
+    z.scrollTop = z.scrollHeight;
   });
 }
 function registroBorrar(){
@@ -4009,8 +4094,8 @@ function registroVivoTerminar(){
    verdad llegaron. Alimenta el resumen de «📋 ¿Cómo va?». */
 var sesionRitmo = { palabras: 0, piezas: 0, escritura: 0, revision: 0 };
 var pedirActual = "";
-var motorVivo = { activo: false, modelo: "", inicioPeticion: 0, inicioGen: 0, tokens: 0, marcas: [], palabras: 0, ultimo: null, intervalo: null };
-var motorVivoRev = { activo: false, modelo: "", inicioPeticion: 0, inicioGen: 0, tokens: 0, marcas: [], palabras: 0, ultimo: null };
+var motorVivo = { activo: false, modelo: "", inicioPeticion: 0, inicioGen: 0, tokens: 0, marcas: [], palabras: 0, ultimo: null, intervalo: null, textoBuf: "" };
+var motorVivoRev = { activo: false, modelo: "", inicioPeticion: 0, inicioGen: 0, tokens: 0, marcas: [], palabras: 0, ultimo: null, textoBuf: "" };
 function motorVivoIniciar(modelo, rev){
   var mv = rev ? motorVivoRev : motorVivo;
   mv.activo = true;
@@ -4080,7 +4165,7 @@ function motorVivoPintarRev(){
     eTg.textContent = fmt((segsGen > 0.2 && mv.tokens) ? mv.tokens / segsGen : null);
     ePal.textContent = mv.palabras.toLocaleString("es-ES");
     eSeg.textContent = Math.floor((Date.now() - mv.inicioPeticion) / 1000) + " s";
-    eNota.textContent = "Revisando ahora con su propio motor: cada fragmento cuenta.";
+    eNota.textContent = "";
     return;
   }
   if (mv.ultimo){
@@ -4126,7 +4211,7 @@ function motorVivoPintar(){
     eTg3.textContent = fmt(tg3);
     ePal.textContent = motorVivo.palabras.toLocaleString("es-ES");
     eSeg.textContent = segs + " s";
-    eNota.textContent = "Generando ahora: cada fragmento que llega cuenta como un token; si Bionic manda el total real al final, el conteo se corrige solo.";
+    eNota.textContent = "";
     return;
   }
   var estadoTxt = (typeof modeloEstado !== "undefined" && modeloEstado === "cargando") ? "cargando"
@@ -4159,7 +4244,35 @@ function fijarPanelMotor(abierto, guardar){
   if (btn) btn.classList.toggle("oculto", !!abierto || !document.body.classList.contains("en-trabajo"));
   if (guardar){ try { localStorage.setItem("maquina-iris-the80s-panel-motor", abierto ? "abierto" : "cerrado"); } catch (e) {} }
 }
+function fijarBarraMin(min, guardar){
+  var barra = $("barra-progreso"), mini = $("bp-mini");
+  if (barra) barra.classList.toggle("minimizada", !!min);
+  if (mini) mini.classList.toggle("oculto", !min);
+  if (guardar){ try { localStorage.setItem("maquina-iris-the80s-barra", min ? "min" : "normal"); } catch (e) {} }
+}
+function pintarDividida(){
+  var scr = $("scr-dividida");
+  if (!scr || scr.classList.contains("oculto")) return;
+  var copiar = function(de, a){ var x = $(de), y = $(a); if (x && y && y.textContent !== x.textContent) y.textContent = x.textContent; };
+  copiar("pm-modelo", "div-modelo"); copiar("pm-estado", "div-estado"); copiar("pm-generando", "div-generando");
+  copiar("pm-tokens", "div-tokens"); copiar("pm-tg", "div-tg"); copiar("pm-palabras", "div-palabras"); copiar("pm-segs", "div-segs");
+  copiar("pm2-modelo", "div2-modelo"); copiar("pm2-estado", "div2-estado"); copiar("pm2-generando", "div2-generando");
+  copiar("pm2-tokens", "div2-tokens"); copiar("pm2-tg", "div2-tg"); copiar("pm2-palabras", "div2-palabras"); copiar("pm2-segs", "div2-segs");
+  var pv = $("div-preview");
+  if (pv){ var t1 = (motorVivo.textoBuf || "").slice(-1500); if (pv.textContent !== t1){ pv.textContent = t1; pv.scrollTop = pv.scrollHeight; } }
+  var pv2 = $("div2-preview");
+  if (pv2){ var t2 = (motorVivoRev.textoBuf || "").slice(-1500); if (pv2.textContent !== t2){ pv2.textContent = t2; pv2.scrollTop = pv2.scrollHeight; } }
+  var bc = $("btn-div-pausar-crear"), br = $("btn-div-pausar-revisar");
+  if (bc) bc.textContent = (corriendoCarril.crear && !window.__pararCrear) ? "⏸ Pausar este lado" : "▶ Seguir este lado";
+  if (br) br.textContent = (corriendoCarril.revisar && !window.__pararRevisar) ? "⏸ Pausar este lado" : "▶ Seguir este lado";
+}
 function crearPanelMotorLateral(){
+  var bMin = $("bp-min"), bMax = $("bp-max");
+  if (bMin) bMin.addEventListener("click", function(){ fijarBarraMin(true, true); });
+  if (bMax) bMax.addEventListener("click", function(){ fijarBarraMin(false, true); });
+  var prefBarra = null;
+  try { prefBarra = localStorage.getItem("maquina-iris-the80s-barra"); } catch (e) {}
+  fijarBarraMin(prefBarra === "min", false);
   var btn = $("btn-motor-lat");
   if (btn) btn.addEventListener("click", function(){ fijarPanelMotor(true, true); });
   var cerrar = $("pm-cerrar");
@@ -4167,7 +4280,22 @@ function crearPanelMotorLateral(){
   var prefPanel = null;
   try { prefPanel = localStorage.getItem("maquina-iris-the80s-panel-motor"); } catch (e) {}
   fijarPanelMotor(prefPanel !== "cerrado", false);
-  if (!motorVivo.intervalo) motorVivo.intervalo = setInterval(function(){ motorVivoPintar(); motorVivoPintarRev(); }, 500);
+  if (!motorVivo.intervalo) motorVivo.intervalo = setInterval(function(){ motorVivoPintar(); motorVivoPintarRev(); pintarDividida(); }, 500);
+  var bdc = $("btn-div-pausar-crear"), bdr = $("btn-div-pausar-revisar");
+  if (bdc) bdc.addEventListener("click", function(){
+    if (corriendoCarril.crear && !window.__pararCrear){ window.__pararCrear = true; registroAnadir("Vista dividida: has pausado el lado de escribir; se para al acabar la pieza en curso.", "crear"); }
+    else ejecutarCola("crear");
+    pintarDividida();
+  });
+  if (bdr) bdr.addEventListener("click", function(){
+    if (corriendoCarril.revisar && !window.__pararRevisar){ window.__pararRevisar = true; registroAnadir("Vista dividida: has pausado el lado del Revisor; se para al acabar la pieza en curso.", "revisar"); }
+    else ejecutarCola("revisar");
+    pintarDividida();
+  });
+  var bac = $("btn-div-abrir-crear"), bar2 = $("btn-div-abrir-revisar"), bid = $("btn-ir-dividida");
+  if (bac) bac.addEventListener("click", function(){ guardarPestana("escribir"); aplicarPestana(); ir("inicio"); });
+  if (bar2) bar2.addEventListener("click", function(){ guardarPestana("revisar"); aplicarPestana(); ir("inicio"); });
+  if (bid) bid.addEventListener("click", function(){ ir("dividida"); });
   motorVivoPintar();
   motorVivoPintarRev();
 }
@@ -4484,6 +4612,7 @@ async function leerRespuestaStreaming(resp, inicioMs, rev){
     var datosJ = await resp.json();
     var textoJ = datosJ && datosJ.choices && datosJ.choices[0] && datosJ.choices[0].message ? datosJ.choices[0].message.content : "";
     if (textoJ) registroVivoActualizar(String(textoJ));
+    if (textoJ) (rev ? motorVivoRev : motorVivo).textoBuf = String(textoJ).slice(-2000);
     if (datosJ && datosJ.usage && typeof datosJ.usage.completion_tokens === "number") motorVivoUsage(datosJ.usage.completion_tokens, rev);
     if (textoJ && motorVivo.activo) motorVivo.palabras = palabras(String(textoJ));
     return String(textoJ || "");
@@ -4515,7 +4644,7 @@ async function leerRespuestaStreaming(resp, inicioMs, rev){
         else if (choice.message && typeof choice.message.content === "string") delta = choice.message.content;
         else if (typeof choice.text === "string") delta = choice.text;
       }
-      if (delta){ acumulado += delta; registroVivoActualizar(acumulado); motorVivoFragmento(acumulado, rev); }
+      if (delta){ acumulado += delta; registroVivoActualizar(acumulado); motorVivoFragmento(acumulado, rev); (rev ? motorVivoRev : motorVivo).textoBuf = acumulado.slice(-2000); }
     } catch (e) { /* línea parcial o de control: se ignora */ }
   }
   while (true){
@@ -4661,6 +4790,12 @@ async function peticionLM(base, modelo, mensajes, maxTokens, inicioMs, rev){
    carril pide siempre a su motor y ninguno hereda el del otro. */
 async function chatLMRev(mensajes, maxTokens, opciones){
   opciones = opciones || {};
+  if (rutaMotorEnCurso === "principal" && !opciones.motorForzado){
+    /* Interruptor en «los dos a revisar»: este carril
+       revisa con el motor principal, como manda David. */
+    return chatLM(mensajes, maxTokens, opciones);
+  }
+  opciones.__desdeRev = true;
   opciones.motorRev = true;
   try {
     return await chatLM(mensajes, maxTokens, opciones);
@@ -4689,6 +4824,17 @@ async function chatLM(mensajes, maxTokens, opciones){
       }
     } catch (eCache) { claveCacheV18 = null; }
   }
+  if (rutaMotorEnCurso === "rev" && !opciones.motorRev && !opciones.__desdeRev && !opciones.yaRespaldo && estado.motorRev && estado.motorRev.direccion){
+    /* Interruptor en «los dos a escribir»: este carril
+       escribe con el motor del Revisor, como manda
+       David. Se entra por chatLMRev para heredar su
+       respaldo: si ese motor falla, la pieza la rescata
+       el principal. */
+    var opF95 = {};
+    for (var kF95 in opciones) opF95[kF95] = opciones[kF95];
+    return chatLMRev(mensajes, maxTokens, opF95);
+  }
+  if (rutaMotorEnCurso === "principal") opciones.motorRev = false;
   var usarRev = !!(opciones.motorRev && estado.motorRev && estado.motorRev.direccion);
   var base = normalizarDireccion(usarRev ? estado.motorRev.direccion : (estado.motor.direccion || $("campo-direccion").value));
   if (!base) throw new Error("Falta la dirección de LM Studio. Ve a «Motor LM Studio» y comprueba la conexión.");
@@ -5161,6 +5307,25 @@ async function comprobarMotorRev(){
     aviso(zona, "mal", "<p>No he podido conectar con " + esc(dir) + ": " + esc(e.message || String(e)) + ". Comprueba que el segundo motor está abierto, con su API encendida y el CORS permitido (en Ollama, la variable OLLAMA_ORIGINS).</p>");
   }
 }
+function pintarModoMotores(){
+  var modo = modoMotoresActual();
+  [["btn-modo-reparto", "reparto"], ["btn-modo-escribir", "escribir"], ["btn-modo-revisar", "revisar"]].forEach(function(par){
+    var b = $(par[0]);
+    if (b) b.style.outline = par[1] === modo ? "3px solid var(--dorado)" : "";
+  });
+  var ay = $("modo-motores-ayuda");
+  if (ay) ay.textContent = modo === "escribir"
+    ? "Los dos a escribir: cada motor coge un libro distinto y lo escribe entero, fases incluidas. Ojo: los libros que escriba el motor del Revisor salen de un cerebro más pequeño; su prosa es más floja que la del motor principal. La revisión queda en espera."
+    : modo === "revisar"
+    ? "Los dos a revisar: cada motor coge un libro distinto y lo revisa entero (contexto, Lector 0, Corrector y revisión final). La escritura queda en espera."
+    : "Reparto de siempre: el motor principal escribe y el segundo revisa, cada uno a su libro y a su ritmo.";
+}
+function fijarModoMotores(modo){
+  estado.modoMotores = modo;
+  guardarEstado();
+  pintarModoMotores();
+  registroAnadir("Interruptor de motores: " + (modo === "escribir" ? "los dos a escribir" : modo === "revisar" ? "los dos a revisar" : "reparto de siempre") + ". Entra en el siguiente libro de cada carril.");
+}
 function guardarMotorRev(){
   var dir = normalizarDireccion($("campo-direccion-rev").value);
   var mod = $("campo-modelo-rev").value.trim();
@@ -5199,6 +5364,11 @@ function montarPestanas(){
   var bcRev = $("btn-comprobar-rev"), bgRev = $("btn-guardar-rev");
   if (bcRev) bcRev.addEventListener("click", comprobarMotorRev);
   if (bgRev) bgRev.addEventListener("click", guardarMotorRev);
+  ["reparto", "escribir", "revisar"].forEach(function(m95){
+    var bm95 = $("btn-modo-" + m95);
+    if (bm95) bm95.addEventListener("click", function(){ fijarModoMotores(m95); });
+  });
+  pintarModoMotores();
   te.addEventListener("click", function(){ guardarPestana("escribir"); aplicarPestana(); if (typeof ir === "function") ir("inicio"); });
   tr.addEventListener("click", function(){ guardarPestana("revisar"); aplicarPestana(); if (typeof ir === "function") ir("inicio"); });
   var bt = $("bloque-terminados-inicio");
@@ -11389,9 +11559,14 @@ function etaSegundosCarril(L){
   if (m.nC) conocidas.push(m.corrector);
   if (!conocidas.length) return null;
   var mediaGeneral = conocidas.reduce(function(a, b){ return a + b; }, 0) / conocidas.length;
-  if (L === "crear") return r.escribir * (m.nE ? m.escribir : mediaGeneral);
-  return r.revision * (m.nR ? m.revision : mediaGeneral) +
-         r.corrector * (m.nC ? m.corrector : mediaGeneral);
+  var modoEta95 = modoMotoresActual();
+  var effEta95 = modoEta95 === "escribir" ? "crear" : modoEta95 === "revisar" ? "revisar" : L;
+  var baseEta95 = effEta95 === "crear" ? r.escribir * (m.nE ? m.escribir : mediaGeneral)
+    : r.revision * (m.nR ? m.revision : mediaGeneral) + r.corrector * (m.nC ? m.corrector : mediaGeneral);
+  /* En los modos dobles, el mismo trabajo lo hacen dos
+     carriles a la vez: el tiempo se reparte. */
+  if (modoEta95 !== "reparto" && typeof corriendoCarril !== "undefined" && corriendoCarril.crear && corriendoCarril.revisar) baseEta95 = baseEta95 / 2;
+  return baseEta95;
 }
 function pintarEta(){
   var resto = piezasRestantesCola();
@@ -11433,17 +11608,20 @@ function progresoCola(){
 function progresoColaCarril(L){
   var cola = estado.colaContinuar;
   if (!cola || !cola.librosIds.length) return { pct: 0, actual: 0, total: 0, terminada: true };
+  /* Interruptor (v95): en los modos dobles, las dos
+     barras miden el trabajo del modo elegido. */
+  var effL95 = modoMotoresActual() === "escribir" ? "crear" : modoMotoresActual() === "revisar" ? "revisar" : L;
   var suma = 0, actual = cola.librosIds.length, terminada = true;
   cola.librosIds.forEach(function(id, i){
     var l = estado.libros.find(function(x){ return x.id === id; });
     var f = 1;
     if (l){
-      var hechoL = L === "crear" ? crearHecho(l) : revisarHecho(l);
+      var hechoL = effL95 === "crear" ? crearHecho(l) : revisarHecho(l);
       if (!hechoL){
         terminada = false;
         if (i + 1 < actual) actual = i + 1;
         if (!l.capitulos.length) f = 0;
-        else if (L === "crear") f = l.capitulos.filter(function(c){ return palabras(c.texto) > 0; }).length / l.capitulos.length;
+        else if (effL95 === "crear") f = l.capitulos.filter(function(c){ return palabras(c.texto) > 0; }).length / l.capitulos.length;
         else f = (l.capitulos.filter(function(c){ return typeof c.nota === "number"; }).length +
                   l.capitulos.filter(function(c){ return correctorLimpio(c); }).length) / (2 * l.capitulos.length);
       }
@@ -11466,6 +11644,8 @@ function pintarBarrasCola(etiqueta, L){
   if (ep2) ep2.textContent = pr.pct + "%";
   if (eb2) eb2.style.width = pr.pct + "%";
   if (ee2) ee2.textContent = (L === "revisar" && etiqueta) ? etiqueta : textoCarril("revisar");
+  var emt = $("bp-mini-texto");
+  if (emt) emt.textContent = "✒ Escribir " + pc.pct + "% · 🔍 Revisar " + pr.pct + "%";
   wakeLockIniciar();
 }
 function tituloLibroCola(n){
@@ -11814,6 +11994,29 @@ setInterval(vigiaCola, 30000);
    y escritura) y «revisar» (contexto, Lector 0, Corrector, pack).
    Cada carril tiene su marcha, su pausa y su generación. */
 var corriendoCarril = { crear: false, revisar: false };
+/* Interruptor de motores (v95): la ruta que la cola
+   impone a la pieza en curso («rev» o «principal»);
+   fuera de la cola, null y cada llamada va a su motor
+   de siempre. */
+var rutaMotorEnCurso = null;
+var registroCarrilEnCurso = null;
+async function piezaConRuta(ruta, fn, carril){
+  if (ruta) rutaMotorEnCurso = ruta;
+  if (carril) registroCarrilEnCurso = carril;
+  try { return await fn(); }
+  finally {
+    /* Se suelta solo si sigue puesto lo que puso esta
+       pieza: con dos carriles a la vez, restaurar el
+       valor anterior dejaría colgada la ruta o el
+       carril de la otra pieza. Las piezas no se anidan
+       nunca (solo la cola llama a piezaConRuta). */
+    if (ruta && rutaMotorEnCurso === ruta) rutaMotorEnCurso = null;
+    if (carril && registroCarrilEnCurso === carril) registroCarrilEnCurso = null;
+  }
+}
+function modoMotoresActual(){
+  return (typeof estado !== "undefined" && (estado.modoMotores === "escribir" || estado.modoMotores === "revisar")) ? estado.modoMotores : "reparto";
+}
 var genCarril = { crear: 0, revisar: 0 };
 function actualizarColaCorriendo(){ colaCorriendo = corriendoCarril.crear || corriendoCarril.revisar; }
 function crearHecho(l){
@@ -11856,7 +12059,20 @@ async function ejecutarCola(carril){
     if (miParar()) break;
     var libro = estado.libros.find(function(l){ return l.id === cola.librosIds[bi]; });
     if (!libro) continue;
-    if (carril === "crear" ? crearHecho(libro) : revisarHecho(libro)){ if (libroColaHecho(libro)) saltadosYaHechos.push(libro.titulo || "Sin título"); continue; }
+    var modoM = modoMotoresActual();
+    var hechoEnModo = modoM === "escribir" ? crearHecho(libro) : modoM === "revisar" ? revisarHecho(libro) : (carril === "crear" ? crearHecho(libro) : revisarHecho(libro));
+    if (hechoEnModo){ if (libroColaHecho(libro)) saltadosYaHechos.push(libro.titulo || "Sin título"); continue; }
+    /* Interruptor (v95): en los modos dobles, cada libro
+       lo coge UN carril; si el otro lo tiene y sigue en
+       marcha, este pasa al siguiente. Sin pisarse. */
+    if (modoM !== "reparto"){
+      if (!cola.reclamados || typeof cola.reclamados !== "object") cola.reclamados = {};
+      var otroCarril95 = carril === "crear" ? "revisar" : "crear";
+      if (cola.reclamados[libro.id] === otroCarril95 && corriendoCarril[otroCarril95]) continue;
+      cola.reclamados[libro.id] = carril;
+    }
+    var rutaEscM = (modoM === "escribir" && carril === "revisar") ? "rev" : null;
+    var rutaRevM = (modoM === "revisar" && carril === "crear") ? "principal" : null;
     /* Fases dentro de la cola (orden de David 2026-12-21): si a este
        libro le falta personajes, biblia o escaleta Y todavía tiene
        capítulos por escribir, la cola CREA lo que falte con LM Studio,
@@ -11869,9 +12085,9 @@ async function ejecutarCola(carril){
        le faltan: revisar sin contexto es no saber por dónde
        cogerlo. Ver el paso 1.5.) */
     var tieneSinTexto = libro.capitulos.some(function(c){ return palabras(c.texto) === 0; });
-    if (carril === "crear" && tieneSinTexto && (faseQueFaltaCandado(libro) || !String(libro.dialogo || "").trim() || !String(libro.estilo || "").trim())){
+    if ((carril === "crear" || modoM === "escribir") && tieneSinTexto && (faseQueFaltaCandado(libro) || !String(libro.dialogo || "").trim() || !String(libro.estilo || "").trim())){
       try {
-        var fasesOk = await crearFasesQueFaltan(libro);
+        var fasesOk = await piezaConRuta(rutaEscM, function(){ return crearFasesQueFaltan(libro); }, carril);
         if (!fasesOk && !miParar()) throw new Error(fraseFaltaCandado(libro));
       } catch (eF) {
         if (eF && eF.timeoutAgotado){ falloGlobal = "\u00ab" + (libro.titulo || "Sin título") + "\u00bb: " + eF.message; falloTimeout = eF.message; break; }
@@ -11882,13 +12098,14 @@ async function ejecutarCola(carril){
         guardarEstado();
         $(idCap).textContent = msgSalto;
         $(idEst).textContent = "Libro " + (bi + 1) + " de " + cola.librosIds.length + " saltado. La cola sigue con el siguiente libro.";
+        if (modoM !== "reparto" && cola.reclamados && cola.reclamados[libro.id] === carril) delete cola.reclamados[libro.id];
         continue;
       }
       if (miParar()) break;
     }
     var falloLibro = "";
     var candadoReintentos = 0;
-    if (carril === "crear"){
+    if (carril === "crear" || modoM === "escribir"){
     /* 0 · Si el libro está a medias (su plan marca más
        capítulos de los que trae), se crean primero en blanco */
     crearCapitulosQueFaltan(libro);
@@ -11906,7 +12123,7 @@ async function ejecutarCola(carril){
       $(idEst).textContent = "Libro " + (bi + 1) + " de " + cola.librosIds.length + " · quedan " + (pendientes.length - k) + " capítulo(s) por escribir de este libro.";
       var t0Esc = Date.now();
       try {
-        await escribirCapitulo(libro, idx);
+        await piezaConRuta(rutaEscM, function(){ return escribirCapitulo(libro, idx); }, carril);
         registrarTiempoPieza("escribir", (Date.now() - t0Esc) / 1000);
         pintarEta();
       } catch (e) {
@@ -11919,7 +12136,7 @@ async function ejecutarCola(carril){
           if (candadoReintentos < 3){
             candadoReintentos++;
             try {
-              if (await crearFasesQueFaltan(libro)){ k--; reintentado = true; }
+              if (await piezaConRuta(rutaEscM, function(){ return crearFasesQueFaltan(libro); }, carril)){ k--; reintentado = true; }
             } catch (e3) {
               if (e3 && e3.timeoutAgotado){ falloLibro = e3.message; falloTimeout = e3.message; break; }
             }
@@ -11938,11 +12155,11 @@ async function ejecutarCola(carril){
         /* Ritmo «Capítulo a capítulo»: se para aquí, se enseña el
            capítulo escrito y se espera a que David toque «Seguir». */
         capituloParaMostrar = { libroId: libro.id, idx: idx };
-        window.__pararCrear = true;
+        if (carril === "crear") window.__pararCrear = true; else window.__pararRevisar = true;
         break;
       }
     }
-    if (falloLibro === "__saltado__"){ window.__parar = false; window.__pararCrear = false; window.__pararRevisar = false; dibujarCola(); continue; }
+    if (falloLibro === "__saltado__"){ window.__parar = false; window.__pararCrear = false; window.__pararRevisar = false; if (modoM !== "reparto" && cola.reclamados && cola.reclamados[libro.id] === carril) delete cola.reclamados[libro.id]; dibujarCola(); continue; }
     if (falloLibro){ falloGlobal = "«" + (libro.titulo || "Sin título") + "»: " + falloLibro; break; }
     }
     /* 1.5 · Contexto para la revisión (v72): si el libro
@@ -11955,11 +12172,11 @@ async function ejecutarCola(carril){
        revisión sigue como antes. Y un libro sin
        capítulos, ni texto, ni idea se dice una vez y se
        deja: no hay nada que hacer con él. */
-    if (carril === "revisar" && !miParar()){
+    if (((carril === "revisar" && modoM !== "escribir") || (carril === "crear" && modoM === "revisar")) && !miParar()){
       var conTextoLibro = libro.capitulos.some(function(c){ return palabras(c.texto) > 0; });
       if (conTextoLibro && contextoQueFalta(libro).length && !contextoIntentadoSesion[libro.id]){
         contextoIntentadoSesion[libro.id] = true;
-        try { await reconstruirContextoDesdeCapitulos(libro); }
+        try { await piezaConRuta(rutaRevM, function(){ return reconstruirContextoDesdeCapitulos(libro); }, carril); }
         catch (eCtx) { registroAnadir("«" + (libro.titulo || "Sin título") + "»: no he podido reconstruir su contexto (" + (eCtx && eCtx.message ? eCtx.message : "error") + "); la revisión sigue sin él."); }
       }
       if (!conTextoLibro && !libro.capitulos.length && !(libro.idea || "").trim() && !contextoIntentadoSesion[libro.id]){
@@ -11968,7 +12185,7 @@ async function ejecutarCola(carril){
       }
     }
     /* 2 · Revisión de los capítulos aún sin medir */
-    if (!miParar()){
+    if (!miParar() && modoM !== "escribir"){
       var sinMedir = [];
       libro.capitulos.forEach(function(c, i){ if (palabras(c.texto) > 0 && typeof c.nota !== "number") sinMedir.push(i); });
       var fallosRev = 0;
@@ -11982,7 +12199,7 @@ async function ejecutarCola(carril){
         $(idCap).textContent = "Revisando «" + (libro.titulo || "Sin título") + "» · capítulo " + (ri + 1) + " de " + libro.capitulos.length;
         $(idEst).textContent = "Libro " + (bi + 1) + " de " + cola.librosIds.length + " · revisión Lector 0 + anti IA: quedan " + (sinMedir.length - r) + " capítulo(s) por medir de este libro.";
         var t0Rev = Date.now();
-        try { await pasadaRevision(libro, ri, !!libro.estricto); registrarTiempoPieza("revision", (Date.now() - t0Rev) / 1000); pintarEta(); }
+        try { await piezaConRuta(rutaRevM, function(){ return pasadaRevision(libro, ri, !!libro.estricto); }, carril); registrarTiempoPieza("revision", (Date.now() - t0Rev) / 1000); pintarEta(); }
         catch (e2) {
           if (e2 && e2.timeoutAgotado){ falloTimeout = e2.message; falloGlobal = "«" + (libro.titulo || "Sin título") + "»: " + e2.message; break; }
           fallosRev++;
@@ -12009,7 +12226,7 @@ async function ejecutarCola(carril){
           $(idCap).textContent = "Corrector \u00ab" + (libro.titulo || "Sin título") + "\u00bb \u00b7 capítulo " + (qi + 1) + " de " + libro.capitulos.length;
           $(idEst).textContent = "Libro " + (bi + 1) + " de " + cola.librosIds.length + " \u00b7 Corrector profesional: quedan " + (sinCorregir.length - q) + " capítulo(s) por limpiar de este libro.";
           var t0Cor = Date.now();
-          try { await pasadaCorrector(libro, qi); registrarTiempoPieza("corrector", (Date.now() - t0Cor) / 1000); pintarEta(); }
+          try { await piezaConRuta(rutaRevM, function(){ return pasadaCorrector(libro, qi); }, carril); registrarTiempoPieza("corrector", (Date.now() - t0Cor) / 1000); pintarEta(); }
           catch (e4) {
             if (e4 && e4.timeoutAgotado){ falloTimeout = e4.message; falloGlobal = "\u00ab" + (libro.titulo || "Sin título") + "\u00bb: " + e4.message; break; }
             fallosCorr++;
@@ -12024,7 +12241,7 @@ async function ejecutarCola(carril){
       /* Revisión final del conjunto, si el libro la lleva marcada */
       if (!miParar() && libro.revisionFinal && !libro.veredictoFinal && libro.capitulos.length && libro.capitulos.every(function(c){ return typeof c.nota === "number"; })){
         $(idCap).textContent = "Revisión final de «" + (libro.titulo || "Sin título") + "» entera…";
-        try { libro.veredictoFinal = await pedirVeredictoFinal(libro); guardarAlTerminar("revisión final lista"); } catch (e3) { /* opcional: el libro queda hecho igualmente */ }
+        try { libro.veredictoFinal = await piezaConRuta(rutaRevM, function(){ return pedirVeredictoFinal(libro); }, carril); guardarAlTerminar("revisión final lista"); } catch (e3) { /* opcional: el libro queda hecho igualmente */ }
       }
       /* 4 · Pack de carátula + sinopsis (local, 0 tokens): solo si falta */
       if (!miParar() && libroColaHecho(libro)){
@@ -12034,6 +12251,7 @@ async function ejecutarCola(carril){
       }
     }
     if (falloGlobal) break;
+    if (modoM !== "reparto" && cola.reclamados && cola.reclamados[libro.id] === carril) delete cola.reclamados[libro.id];
     dibujarCola();
   }
   if (saltadosYaHechos.length) registroAnadir("Ya cerrados del todo, saltados en esta pasada: " + saltadosYaHechos.join(", ") + ".");

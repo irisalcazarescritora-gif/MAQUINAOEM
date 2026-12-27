@@ -1,24 +1,46 @@
-MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v94 (v94-2026-12-27-the80s)
+MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v96 (v96-2026-12-27-the80s)
 Señal de la nueva: la cabecera dice «Máquina de escribir
-de los 80 · v94 · 27-12-2026» y el icono lleva el sello
-«v94». Sube a la raíz del repo el index, el
-manifest.json, el sw.js y los iconos. ESTA v94 LO TRAE
-TODO: sube solo esta.
+de los 80 · v96 · 27-12-2026» y el icono lleva el sello
+«v96». Sube a la raíz del repo el index, el
+manifest.json, el sw.js y los iconos. ESTA v96 LO TRAE
+TODO (interruptor, pantalla dividida, panel escondible
+y las dos barras): sube solo esta.
 
-EL PANEL DEL MOTOR EN VIVO, ESCONDIBLE:
-Tenías razón: no se podía esconder. En pantalla ancha,
-mientras la Máquina trabaja, el panel estaba forzado
-abierto por una regla vieja, y hasta el botón «Cerrar»
-quedaba escondido. El panel mandaba más que tú.
+1 · EL INTERRUPTOR DE LOS DOS MOTORES (lo elegiste tú)
+En «Motor LM Studio», debajo del motor del Revisor,
+hay un panel nuevo: «⚙ Interruptor de los dos
+motores», con tres botones:
+- «✒🔍 Reparto de siempre»: el Gemma escribe y el
+  Qwen revisa. Como hasta ahora.
+- «✒✒ Los dos a escribir»: cada motor coge un libro
+  distinto y lo escribe entero. La revisión espera.
+  Ojo, lo dice la propia pantalla: los libros del
+  Qwen salen de un cerebro más pequeño.
+- «🔍🔍 Los dos a revisar»: cada motor coge un libro
+  distinto y lo revisa entero. La escritura espera.
+El cambio entra en el siguiente libro de cada carril,
+sin parar nada, y ningún libro lo tocan los dos a la
+vez. Las barras y el «Quedan» se adaptan al modo.
 
-Desde esta versión mandas tú:
-- «Cerrar», arriba en el panel, lo esconde siempre,
-  también trabajando y en pantalla ancha. Al
-  esconderlo, la página recupera todo el ancho.
-- El botón «📊 Motor» lo trae de vuelta cuando
-  quieras.
-- Y se acuerda de tu gusto: si lo cierras, la próxima
-  vez amanece cerrado; si lo dejas abierto, abierto.
+2 · LA PANTALLA DIVIDIDA EN DOS
+En la pantalla de la cola, el botón nuevo «🖥
+Pantalla dividida en dos» abre el monitor partido en
+dos dentro de la misma pantalla: a la izquierda, todo
+lo de la Máquina de escribir; a la derecha, todo lo
+del Revisor. Cada lado enseña su motor en vivo, el
+texto que va llegando, SU registro (solo sus líneas)
+y sus botones: pausar o seguir SOLO ese lado, y
+abrir ese lado a pantalla completa.
 
-Nada más cambia: los dos motores, las dos pestañas y
-las dos barras de abajo siguen como en la v93.
+3 · LA BARRA DE ABAJO, FINA Y MINIMIZABLE
+Fuera las barras gráficas largas: manda el tanto por
+ciento, con su libro y su «Quedan». Y con el botón
+«— Minimizar» la barra se recoge a una tirita con los
+dos porcentajes y un «＋ Mostrar la barra». Se acuerda
+de tu gusto, como el panel del motor (que desde la
+v94 ya se esconde con su «Cerrar» cuando quieres).
+
+4 · LAS NOTAS DEL PANEL, FUERA
+Ya no salen los textos de «Generando ahora: cada
+fragmento…» ni «Revisando ahora con su propio
+motor…». Los números quedan; la explicación, no.
