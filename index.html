@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icono-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="icono-180.png" />
     <meta name="theme-color" content="#0d1b2e" />
-    <meta name="maquina-version" content="v88-2026-12-27-the80s" />
+    <meta name="maquina-version" content="v90-2026-12-27-the80s" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>Máquina de escribir de los 80</title>
@@ -4586,10 +4586,23 @@ async function peticionLM(base, modelo, mensajes, maxTokens, inicioMs){
 /* El chat del carril del Revisor: mismo chatLM con la opción
    motorRev. Las funciones de revisión llaman a ESTE, así cada
    carril pide siempre a su motor y ninguno hereda el del otro. */
-function chatLMRev(mensajes, maxTokens, opciones){
+async function chatLMRev(mensajes, maxTokens, opciones){
   opciones = opciones || {};
   opciones.motorRev = true;
-  return chatLM(mensajes, maxTokens, opciones);
+  try {
+    return await chatLM(mensajes, maxTokens, opciones);
+  } catch (e) {
+    /* Respaldo (orden de David): si el motor del Revisor falla,
+       manda el de la Máquina de escribir. La misma pieza se pide
+       a Bionic y el registro lo cuenta: la revisión no se queda
+       tirada porque el segundo motor esté apagado o colgado. */
+    registroAnadir("El motor del Revisor no ha respondido (" + (e && e.message ? e.message : String(e)) + "): esta pieza la hace el motor de la Máquina de escribir, como manda David.");
+    var op2 = {};
+    for (var k in opciones) op2[k] = opciones[k];
+    delete op2.motorRev;
+    op2.yaRespaldo = true;
+    return chatLM(mensajes, maxTokens, op2);
+  }
 }
 async function chatLM(mensajes, maxTokens, opciones){
   opciones = opciones || {};
@@ -4681,6 +4694,17 @@ async function chatLM(mensajes, maxTokens, opciones){
     }
   }
   wakeLockSoltarProgramado();
+  if (!usarRev && !opciones.yaRespaldo && estado.motorRev && estado.motorRev.direccion && String(estado.motorRev.modelo || "").trim()){
+    /* Se complementan (orden de David): si el motor de escribir
+       ha fallado del todo, la pieza la hace el del Revisor,
+       aunque sea menos potente, para que nada se pare. */
+    registroAnadir("El motor de la Máquina de escribir no ha respondido: esta pieza la hace el motor del Revisor, aunque sea menos potente, para que nada se pare. Se complementan, como manda David.");
+    var opR = {};
+    for (var kR in opciones) opR[kR] = opciones[kR];
+    opR.motorRev = true;
+    opR.yaRespaldo = true;
+    return chatLM(mensajes, maxTokens, opR);
+  }
   if (ultimoError && ultimoError.timeoutAgotado) throw ultimoError;
   throw new Error("Ningún modelo respondió. Último error: " + (ultimoError ? ultimoError.message : "desconocido"));
 }
