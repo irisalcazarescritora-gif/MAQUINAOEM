@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icono-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="icono-180.png" />
     <meta name="theme-color" content="#0d1b2e" />
-    <meta name="maquina-version" content="v86-2026-12-26-the80s" />
+    <meta name="maquina-version" content="v87-2026-12-27-the80s" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>Máquina de escribir de los 80</title>
@@ -570,6 +570,13 @@
         font-size:18px; line-height:1.65; border-color:#c9b98f;
       }
 
+
+/* Dos pestañas (v87): Escribir / Revisor, siempre a la vista. */
+#pestanas{ position:sticky; top:0; z-index:40; display:flex; gap:10px; padding:10px 2px; }
+.pestana{ flex:1 1 0; min-height:62px; font-size:19px; font-weight:700; border-radius:12px; border:2px solid #31527a; background:#14304f; color:#dceaff; cursor:pointer; padding:8px 6px; }
+.pestana.activa{ background:linear-gradient(180deg,#ffe082,#e6b93d); color:#2a1e05; border-color:#a87f1f; box-shadow:0 0 0 3px rgba(255,215,106,.35); }
+.pestana-estado{ display:block; font-size:13.5px; font-weight:400; opacity:.88; margin-top:3px; }
+#titulo-revisor{ font-size:24px; margin:18px 0 6px; }
 </style>
   </head>
   <body>
@@ -584,6 +591,10 @@
       </div>
     </div>
     <main id="app">
+      <div id="pestanas">
+        <button class="pestana activa" id="tab-escribir">✒ Máquina de escribir<span class="pestana-estado" id="tab-estado-escribir"></span></button>
+        <button class="pestana" id="tab-revisar">🔍 Revisor<span class="pestana-estado" id="tab-estado-revisar"></span></button>
+      </div>
 
       <!-- ============ PANTALLA: INICIO / MIS LIBROS ============ -->
       <section id="scr-inicio">
@@ -1054,6 +1065,12 @@
             </div>
             
                   </div>
+        <div class="panel" id="panel-revisor">
+          <h3 style="margin-top:0">🔍 Carril del Revisor (trabaja en paralelo con la escritura)</h3>
+          <p id="rev-capitulo" style="font-size:17px"></p>
+          <p id="rev-estado"></p>
+          <div id="rev-tareas"></div>
+        </div>
         <div class="panel">
           <h3 style="margin-top:0">📋 Tareas de la cola: qué hay que hacer y qué se está haciendo</h3>
           <p id="cola-tareas-motor" style="font-weight:700;font-size:16px">Motor en vivo: sin comprobar</p>
@@ -4988,8 +5005,170 @@ function avanceLibro(l){
 }
 
 /* ================= Pantalla de inicio ================= */
+/* ============ Las dos pestañas y la zona del Revisor (v87) ============ */
+function pestanaActual(){
+  try { return localStorage.getItem("maquina-iris-the80s-pestana") === "revisar" ? "revisar" : "escribir"; }
+  catch (e) { return "escribir"; }
+}
+function guardarPestana(p){
+  try { localStorage.setItem("maquina-iris-the80s-pestana", p); } catch (e) {}
+}
+var pestanasMontadas = false;
+function montarPestanas(){
+  if (pestanasMontadas) return;
+  var te = $("tab-escribir"), tr = $("tab-revisar");
+  if (!te || !tr) return;
+  pestanasMontadas = true;
+  te.addEventListener("click", function(){ guardarPestana("escribir"); aplicarPestana(); });
+  tr.addEventListener("click", function(){ guardarPestana("revisar"); aplicarPestana(); });
+  var bt = $("bloque-terminados-inicio");
+  if (bt && !$("zona-revisor")){
+    var z = document.createElement("div");
+    z.id = "zona-revisor";
+    z.innerHTML = '<h3 id="titulo-revisor">🔍 Revisor · los libros ya escritos enteros</h3>' +
+      '<p class="ayuda">Aquí viven los libros que ya están escritos enteros: su revisión Lector 0 + anti IA, el Corrector y los arreglos corren por este carril, EN PARALELO con la escritura. Lo que la Máquina termine de escribir aparecerá aquí solo.</p>' +
+      '<div class="fila"><button class="btn-dorado" id="btn-revisar-todo">🔁 Revisar todo lo pendiente</button>' +
+      '<button class="btn-pequeno" id="btn-ir-terminados-2">★ Ver libros terminados (exportados)</button></div>' +
+      '<div id="lista-revisor"></div>';
+    bt.parentNode.insertBefore(z, bt.nextSibling);
+    ["btn-huecos", "btn-duplicados", "btn-auditar", "btn-titulos"].forEach(function(id){
+      var b = $(id);
+      if (b) z.appendChild(b);
+    });
+    $("btn-revisar-todo").addEventListener("click", revisarTodoPendiente);
+    $("btn-ir-terminados-2").addEventListener("click", function(){ ir("terminados"); });
+  }
+}
+function aplicarPestana(){
+  var p = pestanaActual();
+  var te = $("tab-escribir"), tr = $("tab-revisar");
+  if (te) te.classList.toggle("activa", p === "escribir");
+  if (tr) tr.classList.toggle("activa", p === "revisar");
+  var esRev = p === "revisar";
+  ["zona-cola", "btn-ir-cola", "btn-ir-crear", "titulo-en-curso", "bloque-en-curso"].forEach(function(id){
+    var e = $(id);
+    if (e && !e.classList.contains("oculto")) e.style.display = esRev ? "none" : "";
+  });
+  var zr = $("zona-revisor");
+  if (zr) zr.style.display = esRev ? "" : "none";
+  pintarPestanas();
+}
+function textoCarril(L){
+  var cola = estado.colaContinuar;
+  if (!cola || !cola.librosIds.length) return "sin cola todavía";
+  var Cap = L === "crear" ? "Crear" : "Revisar";
+  if (corriendoCarril[L]){
+    var idx = typeof cola["libroActual" + Cap] === "number" ? cola["libroActual" + Cap] : 0;
+    var l = estado.libros.find(function(x){ return x.id === cola.librosIds[idx]; });
+    var t = estado.trabajoEnMarcha;
+    var fase = t && t.carril === L && t.fase ? t.fase.replace("Cola: ", "") : "trabajando";
+    return fase + ": «" + (l ? (l.titulo || "Sin título") : "…") + "»";
+  }
+  if (cola["pausada" + Cap]) return "en pausa";
+  var hecho = L === "crear" ? crearHecho : revisarHecho;
+  var queda = cola.librosIds.some(function(id){
+    var l = estado.libros.find(function(x){ return x.id === id; });
+    return l && !hecho(l);
+  });
+  return queda ? "con trabajo pendiente" : "al día ✓";
+}
+function pintarPestanas(){
+  var a = $("tab-estado-escribir"), b = $("tab-estado-revisar");
+  if (a) a.textContent = textoCarril("crear");
+  if (b) b.textContent = textoCarril("revisar");
+  dibujarTareasRevisor();
+}
+function dibujarTareasRevisor(){
+  var zona = $("rev-tareas");
+  if (!zona) return;
+  var cola = estado.colaContinuar;
+  if (!cola || !cola.librosIds.length){ zona.innerHTML = ""; return; }
+  var html = "";
+  cola.librosIds.forEach(function(id, n){
+    var l = estado.libros.find(function(x){ return x.id === id; });
+    if (!l || revisarHecho(l)) return;
+    var tareas = [];
+    if (l.capitulos.some(function(c){ return palabras(c.texto) > 0; }) && contextoQueFalta(l).length) tareas.push("reconstruir su contexto (biblia, personajes, escaleta) desde sus capítulos");
+    var sinMedir = l.capitulos.filter(function(c){ return palabras(c.texto) > 0 && typeof c.nota !== "number"; }).length;
+    if (sinMedir) tareas.push("medir con el Lector 0: " + sinMedir + " capítulo(s)");
+    var sinCorregir = l.capitulos.filter(function(c){ return palabras(c.texto) > 0 && !correctorLimpio(c); }).length;
+    if (sinCorregir) tareas.push("Corrector: " + sinCorregir + " capítulo(s)");
+    if (!tareas.length) return;
+    var ahora = corriendoCarril.revisar && cola.libroActualRevisar === n;
+    html += '<div class="tarjeta"><b>' + (ahora ? "▶ AHORA · " : "") + esc(l.titulo || "Sin título") + '</b><br>' + tareas.join(" · ") + '</div>';
+  });
+  if (zona.dataset.html !== html){ zona.dataset.html = html; zona.innerHTML = html; }
+}
+function asegurarCola(){
+  if (!estado.colaContinuar){
+    estado.colaContinuar = { librosIds: [], pausada: false, enMarcha: false, motivoPausa: "", libroActual: 0, capituloActual: 0, ritmo: "todos", orden: "adelantado", creada: hoy() };
+  }
+  return estado.colaContinuar;
+}
+function encolarYRevisar(id){
+  var cola = asegurarCola();
+  if (cola.librosIds.indexOf(id) < 0) cola.librosIds.push(id);
+  guardarEstado();
+  ir("cola");
+  ejecutarCola("revisar");
+}
+function revisarTodoPendiente(){
+  var cola = asegurarCola();
+  estado.libros.forEach(function(l){
+    if (l.traduccionDe) return;
+    if (l.capitulos.some(function(c){ return palabras(c.texto) > 0; }) && !revisarHecho(l) && cola.librosIds.indexOf(l.id) < 0)
+      cola.librosIds.push(l.id);
+  });
+  guardarEstado();
+  ir("cola");
+  lanzarCarriles();
+}
+function dibujarRevisor(){
+  var lista = $("lista-revisor");
+  if (!lista) return;
+  var libros = estado.libros.filter(function(l){ return !l.traduccionDe && crearHecho(l); });
+  if (!libros.length){
+    lista.innerHTML = '<p class="ayuda">Todavía no hay ningún libro escrito entero. Cuando la Máquina termine de escribir uno, aparecerá aquí solo, listo para su revisión.</p>';
+    return;
+  }
+  lista.innerHTML = "";
+  libros.forEach(function(l){
+    var conNota = l.capitulos.filter(function(c){ return typeof c.nota === "number"; });
+    var limpios = l.capitulos.filter(function(c){ return correctorLimpio(c); }).length;
+    var notaM = conNota.length ? Math.round(conNota.reduce(function(a, c){ return a + c.nota; }, 0) / conNota.length * 100) / 100 : null;
+    var hecho = revisarHecho(l);
+    var card = document.createElement("div");
+    card.className = "tarjeta";
+    card.innerHTML = "<h4>" + esc(l.titulo || "Sin título") + "</h4>" +
+      "<p>" + l.capitulos.length + " capítulos · medidos " + conNota.length + "/" + l.capitulos.length +
+      (notaM !== null ? " · nota media " + String(notaM).replace(".", ",") + "/5" : " · sin medir") +
+      " · Corrector limpio " + limpios + "/" + l.capitulos.length + "</p>" +
+      (l.capitulos[0] && l.capitulos[0].apertura ? "<p>Apertura del capítulo 1: " + esc(l.capitulos[0].apertura) + "</p>" : "") +
+      "<p><b>" + (hecho ? "✓ Revisado y limpio" : "Pendiente de revisión") + "</b></p>";
+    var fila = document.createElement("div");
+    fila.className = "fila";
+    var bA = document.createElement("button");
+    bA.className = "btn-pequeno";
+    bA.textContent = "Abrir el libro";
+    bA.addEventListener("click", function(){ window.__libroId = l.id; ir("libro"); dibujarLibro(); });
+    fila.appendChild(bA);
+    if (!hecho){
+      var bR = document.createElement("button");
+      bR.className = "btn-pequeno";
+      bR.textContent = "🔁 Revisar ahora";
+      bR.addEventListener("click", function(){ encolarYRevisar(l.id); });
+      fila.appendChild(bR);
+    }
+    card.appendChild(fila);
+    lista.appendChild(card);
+  });
+}
+
 function dibujarInicio(){
   dibujarEstadoMotor();
+  montarPestanas();
+  dibujarRevisor();
+  aplicarPestana();
   if (typeof pintarEstadoModelo === "function") pintarEstadoModelo();
   /* El botón principal dice lo que va a pasar: si hay una cola a
      medias, «Continuar donde iba»; si no, «Continuar todo lo
@@ -6046,8 +6225,8 @@ function parsearDiezIdeas(texto){
 async function pedirDiezNovelas(){
   var d = guia.datos;
   if (colaCorriendo && !guia.pausadaPorIdeas){
-    window.__pararCola = true;
-    if (estado.colaContinuar){ estado.colaContinuar.pausada = true; estado.colaContinuar.enMarcha = false; estado.colaContinuar.motivoPausa = ""; guardarEstado(); }
+    window.__pararCola = true; window.__pararCrear = true; window.__pararRevisar = true;
+    if (estado.colaContinuar){ estado.colaContinuar.pausada = true; estado.colaContinuar.pausadaCrear = true; estado.colaContinuar.pausadaRevisar = true; estado.colaContinuar.enMarcha = false; estado.colaContinuar.enMarchaCrear = false; estado.colaContinuar.enMarchaRevisar = false; estado.colaContinuar.motivoPausa = ""; guardarEstado(); }
     limpiarTrabajoEnMarcha("cola");
     guia.pausadaPorIdeas = true;
     registroAnadir("He pausado todo lo que estaba en marcha para pedir las 10 propuestas: el motor es uno solo y así no se pisan. Cuando elijas, la Máquina te preguntará si seguimos por donde íbamos o vamos con la novela nueva.");
@@ -6082,7 +6261,7 @@ function cerrarIdeas10(){
   var ultimoId = window.__libroId;
   guia = null;
   if (!creadas){
-    if (pausada){ registroAnadir("Sin crear ninguna: la cola sigue por donde iba."); ejecutarCola(); ir("cola"); }
+    if (pausada){ registroAnadir("Sin crear ninguna: la cola sigue por donde iba."); lanzarCarriles(); ir("cola"); }
     else ir("inicio");
     return;
   }
@@ -6090,7 +6269,7 @@ function cerrarIdeas10(){
     mostrarModal("¿Por dónde seguimos?",
       "<p>Has creado " + creadas + " novela(s) nueva(s) y la cola quedó pausada por las propuestas. ¿Seguimos por donde íbamos o vamos con la novela nueva?</p>",
       [
-        { texto: "Seguir por donde íbamos", clase: "btn-dorado", accion: function(){ registroAnadir("Seguimos por donde íbamos: la cola se reanuda tal cual estaba, con las novelas nuevas en su sitio."); ejecutarCola(); ir("cola"); } },
+        { texto: "Seguir por donde íbamos", clase: "btn-dorado", accion: function(){ registroAnadir("Seguimos por donde íbamos: la cola se reanuda tal cual estaba, con las novelas nuevas en su sitio."); lanzarCarriles(); ir("cola"); } },
         { texto: "Ir con la novela nueva", clase: "btn-granate", accion: function(){
           var cola = estado.colaContinuar;
           if (cola && ultimoId && cola.librosIds.indexOf(ultimoId) >= 0){
@@ -6099,7 +6278,7 @@ function cerrarIdeas10(){
             guardarEstado();
           }
           registroAnadir("Vamos con la novela nueva: queda la primera de la cola (orden manual; lo puedes cambiar en la pantalla de la cola) y la cola arranca con ella.");
-          ejecutarCola(); ir("cola");
+          lanzarCarriles(); ir("cola");
         } }
       ]);
     return;
@@ -6111,7 +6290,7 @@ function cerrarIdeas10(){
     guardarEstado();
   }
   registroAnadir("La cola arranca con la novela nueva delante.");
-  ejecutarCola();
+  lanzarCarriles();
   ir("cola");
 }
 function crearLibroDeIdea10(idx){
@@ -6536,7 +6715,7 @@ $("btn-crear-libro").addEventListener("click", function(){
      siendo su botón «⏸ Pausar» de la cola. */
   encolarLibroNuevo(libro);
   registroAnadir("Libro creado: «" + (libro.titulo || "Sin título") + "». Entra en la cola y la Máquina se pone a crear lo que falte (personajes, biblia, escaleta…) sin esperar a que toques nada.");
-  if (!window.__crearSinArrancar){ ejecutarCola(); ir("cola"); }
+  if (!window.__crearSinArrancar){ lanzarCarriles(); ir("cola"); }
 });
 /* Parte un texto en capítulos por las líneas «Capítulo N…» (si no
    hay marcas, todo el texto es el capítulo 1). */
@@ -11069,7 +11248,7 @@ $("btn-ir-cola").addEventListener("click", function(){
     anadirLibrosACola(colaViva, pendientes);
     guardarEstado();
     ir("cola");
-    ejecutarCola();
+    lanzarCarriles();
     return;
   }
   if (!pendientes.length){
@@ -11082,7 +11261,7 @@ $("btn-ir-cola").addEventListener("click", function(){
   guardarEstado();
   registroAnadir("Cola de todo lo pendiente creada con " + pendientes.length + " libro(s), orden «" + NOMBRES_ORDEN_COLA[estado.colaContinuar.orden] + "»: " + fraseOrdenCola(estado.colaContinuar));
   ir("cola");
-  ejecutarCola();
+  lanzarCarriles();
 });
 function dibujarCola(){
   var cola = estado.colaContinuar;
@@ -11230,10 +11409,10 @@ document.querySelectorAll('input[name="ritmo-cola"]').forEach(function(r){
     dibujarCola();
   });
 });
-$("btn-cola-seguir").addEventListener("click", function(){ ejecutarCola(); });
+$("btn-cola-seguir").addEventListener("click", function(){ lanzarCarriles(); });
 $("btn-cola-pausar").addEventListener("click", function(){
-  window.__pararCola = true;
-  if (estado.colaContinuar){ estado.colaContinuar.pausada = true; estado.colaContinuar.enMarcha = false; estado.colaContinuar.motivoPausa = ""; guardarEstado(); }
+  window.__pararCola = true; window.__pararCrear = true; window.__pararRevisar = true;
+  if (estado.colaContinuar){ estado.colaContinuar.pausada = true; estado.colaContinuar.pausadaCrear = true; estado.colaContinuar.pausadaRevisar = true; estado.colaContinuar.enMarcha = false; estado.colaContinuar.enMarchaCrear = false; estado.colaContinuar.enMarchaRevisar = false; estado.colaContinuar.motivoPausa = ""; guardarEstado(); }
   limpiarTrabajoEnMarcha("cola");
   if (colaCorriendo) $("cola-estado").textContent = "Pausando… la cola se para al terminar el capítulo en curso.";
 });
@@ -11316,10 +11495,9 @@ async function crearFasesQueFaltan(libro){
    PARADA de verdad, con el motivo en pantalla, en vez de un
    «En marcha» en falso. */
 function vigiaCola(){
-  /* Modo despierto continuo (v53): si la cola o un trabajo
-     están en marcha y el cerrojo de pantalla se ha soltado
-     (su gracia de 15 s entre piezas o el cambio de pestaña),
-     se vuelve a pedir. */
+  /* Modo despierto continuo (v53): si algún carril o un trabajo
+     están en marcha y el cerrojo de pantalla se ha soltado, se
+     vuelve a pedir. */
   if ((colaCorriendo || (estado.trabajoEnMarcha && estado.trabajoEnMarcha.tipo)) && document.visibilityState === "visible" && !wakeLockObj) wakeLockIniciar();
   if (typeof versionPendienteAplicar !== "undefined" && versionPendienteAplicar && !colaCorriendo && !(estado.trabajoEnMarcha && estado.trabajoEnMarcha.tipo)){
     var vP = versionPendienteAplicar;
@@ -11329,27 +11507,32 @@ function vigiaCola(){
     return;
   }
   var cola = estado.colaContinuar;
-  if (!cola || !cola.enMarcha || cola.pausada || !colaCorriendo || window.__pararCola) return;
+  if (!cola || !cola.enMarcha) return;
   if (motorVivo.activo){ ultimaActividadCola = Date.now(); return; }
   if (typeof modeloEstado !== "undefined" && modeloEstado === "cargando"){ ultimaActividadCola = Date.now(); return; }
   var quietoMs = Date.now() - ultimaActividadCola;
   if (quietoMs < 240000) return;
-  vigiaColaRelances++;
-  registroAnadir("⚠ Vigía de la cola: llevaba " + Math.round(quietoMs / 60000) + " min sin actividad ni generación y el medidor seguía en «En marcha»: el bucle se había quedado colgado.");
-  colaGeneracion++;
-  colaCorriendo = false;
-  if (vigiaColaRelances <= 4){
-    registroAnadir("Reinicio la cola sola desde el punto guardado (relance " + vigiaColaRelances + " de 4).");
-    ultimaActividadCola = Date.now();
-    ejecutarCola();
-  } else {
-    cola.enMarcha = false;
-    cola.pausada = true;
-    cola.motivoPausa = "El bucle se colgó cuatro veces seguidas sin actividad: la cola está parada de verdad. Toca «Empezar / Seguir» para intentarlo otra vez.";
-    guardarEstado();
-    dibujarCola();
-    registroAnadir("La cola queda PARADA de verdad, nada de «En marcha» en falso: " + cola.motivoPausa);
-  }
+  ["crear", "revisar"].forEach(function(L){
+    var CapL = L === "crear" ? "Crear" : "Revisar";
+    if (!cola["enMarcha" + CapL] || cola["pausada" + CapL]) return;
+    if (L === "crear" ? window.__pararCrear : window.__pararRevisar) return;
+    vigiaColaRelances++;
+    registroAnadir("⚠ Vigía: el carril " + (L === "crear" ? "de creación" : "del Revisor") + " llevaba " + Math.round(quietoMs / 60000) + " min sin actividad ni generación y seguía «en marcha»: el bucle se había quedado colgado.");
+    genCarril[L]++;
+    corriendoCarril[L] = false; actualizarColaCorriendo();
+    if (vigiaColaRelances <= 4){
+      registroAnadir("Reinicio ese carril solo desde el punto guardado (relance " + vigiaColaRelances + " de 4).");
+      ultimaActividadCola = Date.now();
+      ejecutarCola(L);
+    } else {
+      cola["enMarcha" + CapL] = false;
+      cola["pausada" + CapL] = true;
+      cola["motivoPausa" + CapL] = "El bucle se colgó cuatro veces seguidas sin actividad: este carril está parado de verdad. Toca «Seguir» para intentarlo otra vez.";
+      guardarEstado();
+      dibujarCola();
+      registroAnadir("El carril queda PARADO de verdad, nada de «en marcha» en falso: " + cola["motivoPausa" + CapL]);
+    }
+  });
 }
 /* Red global de fallos (v53): cualquier error que escape a
    los try/catch —una promesa sin gestionar, un fallo en un
@@ -11370,6 +11553,7 @@ window.addEventListener("error", function(ev){
 });
 setInterval(vigiaCola, 30000);
   setInterval(dibujarTareasCola, 5000);
+  setInterval(pintarPestanas, 5000);
   /* Copias de seguridad: como mucho tarde, una hora entre
      copia y copia (v73). Al guardar ya cae una de cuando
      en cuando; este reloj fuerza la de la hora si la app
@@ -11379,17 +11563,41 @@ setInterval(vigiaCola, 30000);
       if (typeof ultimaCopiaCarpetaMs === "number" && Date.now() - ultimaCopiaCarpetaMs >= 55 * 60 * 1000) copiaSeguridadEnCarpeta(false);
     } catch (eCopia) {}
   }, 10 * 60 * 1000);
-async function ejecutarCola(){
-  if (colaCorriendo) return;
+/* ============ Dos carriles sobre la misma cola (v87) ============
+   La lista de libros es una (estado.colaContinuar, con su orden),
+   pero el trabajo corre por dos carriles a la vez: «crear» (fases
+   y escritura) y «revisar» (contexto, Lector 0, Corrector, pack).
+   Cada carril tiene su marcha, su pausa y su generación. */
+var corriendoCarril = { crear: false, revisar: false };
+var genCarril = { crear: 0, revisar: 0 };
+function actualizarColaCorriendo(){ colaCorriendo = corriendoCarril.crear || corriendoCarril.revisar; }
+function crearHecho(l){
+  return !!l && l.capitulos.length > 0 && objetivoCapitulosDe(l) <= l.capitulos.length &&
+    l.capitulos.every(function(c){ return palabras(c.texto) > 0 && !c.parcial; });
+}
+function revisarHecho(l){
+  return !!l && l.capitulos.length > 0 &&
+    l.capitulos.every(function(c){ return palabras(c.texto) === 0 || (typeof c.nota === "number" && correctorLimpio(c)); });
+}
+function lanzarCarriles(){ ejecutarCola("crear"); ejecutarCola("revisar"); }
+
+async function ejecutarCola(carril){
+  carril = carril === "revisar" ? "revisar" : "crear";
+  if (corriendoCarril[carril]) return;
   var cola = estado.colaContinuar;
   if (!cola || !cola.librosIds.length) return;
-  colaCorriendo = true;
-  var miGenCola = ++colaGeneracion;
-  window.__pararCola = false;
-  cola.pausada = false;
+  corriendoCarril[carril] = true; actualizarColaCorriendo();
+  var miGenCola = ++genCarril[carril];
+  var Cap = carril === "crear" ? "Crear" : "Revisar";
+  var idCap = carril === "revisar" ? "rev-capitulo" : "cola-capitulo";
+  var idEst = carril === "revisar" ? "rev-estado" : "cola-estado";
+  var miParar = function(){ return carril === "crear" ? !!window.__pararCrear : !!window.__pararRevisar; };
+  if (carril === "crear") window.__pararCrear = false; else window.__pararRevisar = false;
+  cola["pausada" + Cap] = false;
+  cola["enMarcha" + Cap] = true;
   cola.enMarcha = true;
-  cola.motivoPausa = "";
-  marcarTrabajoEnMarcha({ tipo: "cola", libroId: null, capitulo: (typeof cola.capituloActual === "number" ? cola.capituloActual : 0), fase: "Cola: continuar todo lo pendiente" });
+  cola["motivoPausa" + Cap] = "";
+  marcarTrabajoEnMarcha({ tipo: "cola", carril: carril, libroId: null, capitulo: (typeof cola.capituloActual === "number" ? cola.capituloActual : 0), fase: "Cola: continuar todo lo pendiente" });
   wakeLockIniciar();
   $("mensaje-cola").innerHTML = htmlOrdenCola(cola);
   dibujarCola();
@@ -11399,11 +11607,11 @@ async function ejecutarCola(){
   var saltadosYaHechos = [];
   try {
   for (var bi = 0; bi < cola.librosIds.length; bi++){
-    if (miGenCola !== colaGeneracion) return;
-    if (window.__pararCola) break;
+    if (miGenCola !== genCarril[carril]) return;
+    if (miParar()) break;
     var libro = estado.libros.find(function(l){ return l.id === cola.librosIds[bi]; });
     if (!libro) continue;
-    if (libroColaHecho(libro)){ saltadosYaHechos.push(libro.titulo || "Sin título"); continue; }
+    if (carril === "crear" ? crearHecho(libro) : revisarHecho(libro)){ if (libroColaHecho(libro)) saltadosYaHechos.push(libro.titulo || "Sin título"); continue; }
     /* Fases dentro de la cola (orden de David 2026-12-21): si a este
        libro le falta personajes, biblia o escaleta Y todavía tiene
        capítulos por escribir, la cola CREA lo que falte con LM Studio,
@@ -11416,10 +11624,10 @@ async function ejecutarCola(){
        le faltan: revisar sin contexto es no saber por dónde
        cogerlo. Ver el paso 1.5.) */
     var tieneSinTexto = libro.capitulos.some(function(c){ return palabras(c.texto) === 0; });
-    if (tieneSinTexto && (faseQueFaltaCandado(libro) || !String(libro.dialogo || "").trim() || !String(libro.estilo || "").trim())){
+    if (carril === "crear" && tieneSinTexto && (faseQueFaltaCandado(libro) || !String(libro.dialogo || "").trim() || !String(libro.estilo || "").trim())){
       try {
         var fasesOk = await crearFasesQueFaltan(libro);
-        if (!fasesOk && !window.__pararCola) throw new Error(fraseFaltaCandado(libro));
+        if (!fasesOk && !miParar()) throw new Error(fraseFaltaCandado(libro));
       } catch (eF) {
         if (eF && eF.timeoutAgotado){ falloGlobal = "\u00ab" + (libro.titulo || "Sin título") + "\u00bb: " + eF.message; falloTimeout = eF.message; break; }
         var msgSalto = "Saltado \u00ab" + (libro.titulo || "Sin título") + "\u00bb: no se ha podido crear lo que faltaba (" + (eF && eF.message ? eF.message : "error") + ")";
@@ -11427,14 +11635,15 @@ async function ejecutarCola(){
         if (!Array.isArray(cola.saltados)) cola.saltados = [];
         if (cola.saltados.indexOf(libro.id) < 0) cola.saltados.push(libro.id);
         guardarEstado();
-        $("cola-capitulo").textContent = msgSalto;
-        $("cola-estado").textContent = "Libro " + (bi + 1) + " de " + cola.librosIds.length + " saltado. La cola sigue con el siguiente libro.";
+        $(idCap).textContent = msgSalto;
+        $(idEst).textContent = "Libro " + (bi + 1) + " de " + cola.librosIds.length + " saltado. La cola sigue con el siguiente libro.";
         continue;
       }
-      if (window.__pararCola) break;
+      if (miParar()) break;
     }
     var falloLibro = "";
     var candadoReintentos = 0;
+    if (carril === "crear"){
     /* 0 · Si el libro está a medias (su plan marca más
        capítulos de los que trae), se crean primero en blanco */
     crearCapitulosQueFaltan(libro);
@@ -11442,14 +11651,14 @@ async function ejecutarCola(){
     var pendientes = [];
     libro.capitulos.forEach(function(c, i){ if (palabras(c.texto) === 0 || c.parcial) pendientes.push(i); });
     for (var k = 0; k < pendientes.length; k++){
-      if (window.__pararCola) break;
+      if (miParar()) break;
       var idx = pendientes[k];
-      cola.libroActual = bi;
-      cola.capituloActual = idx;
-      marcarTrabajoEnMarcha({ tipo: "cola", libroId: libro.id, capitulo: idx, fase: "Cola: escribir" });
+      cola.libroActual = bi; cola["libroActual" + Cap] = bi;
+      cola.capituloActual = idx; cola["capituloActual" + Cap] = idx;
+      marcarTrabajoEnMarcha({ tipo: "cola", carril: carril, libroId: libro.id, capitulo: idx, fase: "Cola: escribir" });
       progreso(progresoCola().pct, "Libro " + (bi + 1) + " de " + cola.librosIds.length);
-      $("cola-capitulo").textContent = "Escribiendo «" + (libro.titulo || "Sin título") + "» · capítulo " + (idx + 1) + " de " + libro.capitulos.length;
-      $("cola-estado").textContent = "Libro " + (bi + 1) + " de " + cola.librosIds.length + " · quedan " + (pendientes.length - k) + " capítulo(s) por escribir de este libro.";
+      $(idCap).textContent = "Escribiendo «" + (libro.titulo || "Sin título") + "» · capítulo " + (idx + 1) + " de " + libro.capitulos.length;
+      $(idEst).textContent = "Libro " + (bi + 1) + " de " + cola.librosIds.length + " · quedan " + (pendientes.length - k) + " capítulo(s) por escribir de este libro.";
       var t0Esc = Date.now();
       try {
         await escribirCapitulo(libro, idx);
@@ -11484,12 +11693,13 @@ async function ejecutarCola(){
         /* Ritmo «Capítulo a capítulo»: se para aquí, se enseña el
            capítulo escrito y se espera a que David toque «Seguir». */
         capituloParaMostrar = { libroId: libro.id, idx: idx };
-        window.__pararCola = true;
+        window.__pararCrear = true;
         break;
       }
     }
-    if (falloLibro === "__saltado__"){ window.__parar = false; window.__pararCola = false; dibujarCola(); continue; }
+    if (falloLibro === "__saltado__"){ window.__parar = false; window.__pararCrear = false; window.__pararRevisar = false; dibujarCola(); continue; }
     if (falloLibro){ falloGlobal = "«" + (libro.titulo || "Sin título") + "»: " + falloLibro; break; }
+    }
     /* 1.5 · Contexto para la revisión (v72): si el libro
        ya tiene capítulos con texto pero le falta biblia,
        personajes o escaleta —el caso de los libros subidos
@@ -11500,7 +11710,7 @@ async function ejecutarCola(){
        revisión sigue como antes. Y un libro sin
        capítulos, ni texto, ni idea se dice una vez y se
        deja: no hay nada que hacer con él. */
-    if (!window.__pararCola){
+    if (carril === "revisar" && !miParar()){
       var conTextoLibro = libro.capitulos.some(function(c){ return palabras(c.texto) > 0; });
       if (conTextoLibro && contextoQueFalta(libro).length && !contextoIntentadoSesion[libro.id]){
         contextoIntentadoSesion[libro.id] = true;
@@ -11513,19 +11723,19 @@ async function ejecutarCola(){
       }
     }
     /* 2 · Revisión de los capítulos aún sin medir */
-    if (!window.__pararCola){
+    if (!miParar()){
       var sinMedir = [];
       libro.capitulos.forEach(function(c, i){ if (palabras(c.texto) > 0 && typeof c.nota !== "number") sinMedir.push(i); });
       var fallosRev = 0;
       for (var r = 0; r < sinMedir.length; r++){
-        if (window.__pararCola) break;
+        if (miParar()) break;
         var ri = sinMedir[r];
-        cola.libroActual = bi;
-        cola.capituloActual = ri;
-        marcarTrabajoEnMarcha({ tipo: "cola", libroId: libro.id, capitulo: ri, fase: "Cola: revisión" });
+        cola.libroActual = bi; cola["libroActual" + Cap] = bi;
+        cola.capituloActual = ri; cola["capituloActual" + Cap] = ri;
+        marcarTrabajoEnMarcha({ tipo: "cola", carril: carril, libroId: libro.id, capitulo: ri, fase: "Cola: revisión" });
         progreso(progresoCola().pct, "Revisando libro " + (bi + 1) + " de " + cola.librosIds.length);
-        $("cola-capitulo").textContent = "Revisando «" + (libro.titulo || "Sin título") + "» · capítulo " + (ri + 1) + " de " + libro.capitulos.length;
-        $("cola-estado").textContent = "Libro " + (bi + 1) + " de " + cola.librosIds.length + " · revisión Lector 0 + anti IA: quedan " + (sinMedir.length - r) + " capítulo(s) por medir de este libro.";
+        $(idCap).textContent = "Revisando «" + (libro.titulo || "Sin título") + "» · capítulo " + (ri + 1) + " de " + libro.capitulos.length;
+        $(idEst).textContent = "Libro " + (bi + 1) + " de " + cola.librosIds.length + " · revisión Lector 0 + anti IA: quedan " + (sinMedir.length - r) + " capítulo(s) por medir de este libro.";
         var t0Rev = Date.now();
         try { await pasadaRevision(libro, ri, !!libro.estricto); registrarTiempoPieza("revision", (Date.now() - t0Rev) / 1000); pintarEta(); }
         catch (e2) {
@@ -11534,25 +11744,25 @@ async function ejecutarCola(){
         }
         actualizarMedidoresCola();
       }
-      if (fallosRev && !window.__pararCola){
+      if (fallosRev && !miParar()){
         aviso($("mensaje-cola"), "info", "<p>«" + esc(libro.titulo || "Sin título") + "»: " + fallosRev + " capítulo(s) no se han podido medir en esta pasada. La cola sigue con el siguiente libro; al tocar «Seguir» otro día, esos capítulos se reintentan (los ya medidos no se rehacen).</p>");
       }
       /* 3 · Corrector profesional: corrige los capítulos que aún no
          están limpios (sin notaC o por debajo de 4,5). Sin Corrector
          limpio el libro no cuenta como hecho ni listo para KDP. */
-      if (!window.__pararCola){
+      if (!miParar()){
         var sinCorregir = [];
         libro.capitulos.forEach(function(c, i){ if (palabras(c.texto) > 0 && !correctorLimpio(c)) sinCorregir.push(i); });
         var fallosCorr = 0;
         for (var q = 0; q < sinCorregir.length; q++){
-          if (window.__pararCola) break;
+          if (miParar()) break;
           var qi = sinCorregir[q];
-          cola.libroActual = bi;
-          cola.capituloActual = qi;
-          marcarTrabajoEnMarcha({ tipo: "cola", libroId: libro.id, capitulo: qi, fase: "Cola: corrector" });
+          cola.libroActual = bi; cola["libroActual" + Cap] = bi;
+          cola.capituloActual = qi; cola["capituloActual" + Cap] = qi;
+          marcarTrabajoEnMarcha({ tipo: "cola", carril: carril, libroId: libro.id, capitulo: qi, fase: "Cola: corrector" });
           progreso(progresoCola().pct, "Corrector: libro " + (bi + 1) + " de " + cola.librosIds.length);
-          $("cola-capitulo").textContent = "Corrector \u00ab" + (libro.titulo || "Sin título") + "\u00bb \u00b7 capítulo " + (qi + 1) + " de " + libro.capitulos.length;
-          $("cola-estado").textContent = "Libro " + (bi + 1) + " de " + cola.librosIds.length + " \u00b7 Corrector profesional: quedan " + (sinCorregir.length - q) + " capítulo(s) por limpiar de este libro.";
+          $(idCap).textContent = "Corrector \u00ab" + (libro.titulo || "Sin título") + "\u00bb \u00b7 capítulo " + (qi + 1) + " de " + libro.capitulos.length;
+          $(idEst).textContent = "Libro " + (bi + 1) + " de " + cola.librosIds.length + " \u00b7 Corrector profesional: quedan " + (sinCorregir.length - q) + " capítulo(s) por limpiar de este libro.";
           var t0Cor = Date.now();
           try { await pasadaCorrector(libro, qi); registrarTiempoPieza("corrector", (Date.now() - t0Cor) / 1000); pintarEta(); }
           catch (e4) {
@@ -11562,17 +11772,17 @@ async function ejecutarCola(){
           actualizarMedidoresCola();
         }
         if (falloGlobal) break;
-        if (fallosCorr && !window.__pararCola){
+        if (fallosCorr && !miParar()){
           aviso($("mensaje-cola"), "info", "<p>\u00ab" + esc(libro.titulo || "Sin título") + "\u00bb: " + fallosCorr + " capítulo(s) no se han podido corregir en esta pasada. La cola sigue con el siguiente libro; al tocar \u00abSeguir\u00bb otro día, esos capítulos se reintentan.</p>");
         }
       }
       /* Revisión final del conjunto, si el libro la lleva marcada */
-      if (!window.__pararCola && libro.revisionFinal && !libro.veredictoFinal && libro.capitulos.length && libro.capitulos.every(function(c){ return typeof c.nota === "number"; })){
-        $("cola-capitulo").textContent = "Revisión final de «" + (libro.titulo || "Sin título") + "» entera…";
+      if (!miParar() && libro.revisionFinal && !libro.veredictoFinal && libro.capitulos.length && libro.capitulos.every(function(c){ return typeof c.nota === "number"; })){
+        $(idCap).textContent = "Revisión final de «" + (libro.titulo || "Sin título") + "» entera…";
         try { libro.veredictoFinal = await pedirVeredictoFinal(libro); guardarAlTerminar("revisión final lista"); } catch (e3) { /* opcional: el libro queda hecho igualmente */ }
       }
       /* 4 · Pack de carátula + sinopsis (local, 0 tokens): solo si falta */
-      if (!window.__pararCola && libroColaHecho(libro)){
+      if (!miParar() && libroColaHecho(libro)){
         if (!libro.coverPrompt) libro.coverPrompt = promptDeLibro(libro);
         if (!libro.sinopsis) libro.sinopsis = sinopsisDeLibro(libro);
         guardarEstado();
@@ -11586,28 +11796,30 @@ async function ejecutarCola(){
     registroAnadir("La cola se ha parado por un fallo inesperado: " + (eCola && eCola.message ? eCola.message : eCola) + ". Todo lo hecho queda guardado; toca «Empezar / Seguir» para continuar por el mismo sitio.");
     falloGlobal = "Fallo inesperado: " + (eCola && eCola.message ? eCola.message : String(eCola));
   }
-  if (miGenCola !== colaGeneracion) return;
-  progresoFin();
-  colaCorriendo = false;
+  if (miGenCola !== genCarril[carril]) return;
+  if (!corriendoCarril.crear && !corriendoCarril.revisar) progresoFin();
+  corriendoCarril[carril] = false; actualizarColaCorriendo();
   if (estado.colaContinuar){
-    estado.colaContinuar.enMarcha = false;
+    var colaF = estado.colaContinuar;
+    colaF["enMarcha" + Cap] = false;
+    colaF.enMarcha = !!(colaF.enMarchaCrear || colaF.enMarchaRevisar || corriendoCarril.crear || corriendoCarril.revisar);
     if (falloTimeout){
       /* Sin respuesta tras los reintentos: la cola se PAUSA sola,
          con el motivo escrito en pantalla y en el registro. Nunca
          se queda «trabajando» en falso. */
-      estado.colaContinuar.pausada = true;
-      estado.colaContinuar.motivoPausa = falloTimeout;
-      registroAnadir("Cola en pausa: " + falloTimeout);
-    } else if (window.__pararCola){
-      estado.colaContinuar.pausada = true;
+      colaF["pausada" + Cap] = true;
+      colaF["motivoPausa" + Cap] = falloTimeout;
+      registroAnadir("Carril " + (carril === "crear" ? "de creación" : "del Revisor") + " en pausa: " + falloTimeout);
+    } else if (miParar()){
+      colaF["pausada" + Cap] = true;
     } else if (progresoCola().terminada){
-      estado.colaContinuar.pausada = false;
-      estado.colaContinuar.motivoPausa = "";
+      colaF["pausada" + Cap] = false;
+      colaF["motivoPausa" + Cap] = "";
     }
     guardarEstado();
   }
-  limpiarTrabajoEnMarcha("cola");
-  wakeLockSoltarProgramado();
+  if (estado.trabajoEnMarcha && estado.trabajoEnMarcha.carril === carril) limpiarTrabajoEnMarcha("cola");
+  if (!corriendoCarril.crear && !corriendoCarril.revisar) wakeLockSoltarProgramado();
   dibujarCola();
   if (capituloParaMostrar){
     aviso($("mensaje-cola"), "info", "<p><b>Ritmo «Capítulo a capítulo»:</b> capítulo escrito y guardado; te lo enseño. Léelo y, cuando quieras el siguiente, vuelve a la cola y toca «Seguir». El ritmo se puede cambiar en cualquier momento, sin perder nada.</p>");
@@ -11617,7 +11829,7 @@ async function ejecutarCola(){
     aviso($("mensaje-cola"), "mal", "<p><b>" + (falloTimeout ? "La cola se ha puesto en pausa sola" : "La cola se ha parado") + ":</b> " + esc(falloGlobal) + "</p><p>Lo escrito y lo revisado queda guardado. Comprueba tu LM Studio y toca «Seguir»: la cola continuará por el mismo sitio, sin rehacer ningún capítulo que ya tenga texto.</p>");
   } else if (progresoCola().terminada){
     aviso($("mensaje-cola"), "ok", "<p><b>Cola terminada:</b> todos los libros están escritos enteros, revisados y con su pack de carátula + sinopsis preparado en su ficha.</p>");
-  } else if (window.__pararCola){
+  } else if (miParar()){
     aviso($("mensaje-cola"), "info", "<p>Cola en pausa. Todo lo hecho queda guardado en tu archivo de trabajo: toca «Seguir» cuando quieras y continuará por el mismo libro y el mismo capítulo.</p>");
   }
 }
@@ -11966,7 +12178,7 @@ function comprobarReanudacionAutomatica(){
     registroAnadir("La página se recargó: retomo la cola donde iba (libro " + libroNum + ", capítulo " + capNum + ")");
     ir("cola");
     aviso($("mensaje-cola"), "info", "<p><b>Reanudación automática:</b> la página se había recargado con la cola en marcha. Retomo sola donde iba: libro " + libroNum + ", capítulo " + capNum + ", sin rehacer ningún capítulo que ya tenga texto ni ninguna pasada ya medida.</p>");
-    ejecutarCola();
+    lanzarCarriles();
     return;
   }
   if (!trabajo) return;

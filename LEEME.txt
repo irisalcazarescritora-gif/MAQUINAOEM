@@ -1,38 +1,59 @@
-MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v86 (v86-2026-12-26-the80s)
+MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v87 (v87-2026-12-27-the80s)
 Señal de la nueva: la cabecera dice «Máquina de escribir
-de los 80 · v86 · 26-12-2026» y el icono lleva el sello
-«v86» abajo a la derecha. Sube a la raíz del repo el
-index, el manifest.json, el sw.js y los iconos. ESTA v86
-LO TRAE TODO (v54–v85 dentro): sube solo esta.
+de los 80 · v87 · 27-12-2026», el icono lleva el sello
+«v87» y ARRIBA DEL TODO hay dos pestañas grandes.
+Sube a la raíz del repo el index, el manifest.json, el
+sw.js y los iconos. ESTA v87 LO TRAE TODO: sube solo esta.
 
-LAS CINCO MANERAS DE ABRIR UNA NOVELA, DENTRO.
-Aprobaste en el chat principal pasar a la Máquina la
-esencia del reel de Sergio García (@escribeconsergio):
-los cinco ganchos de apertura —una pregunta intrigante
-que no se responde todavía, conflicto desde el
-principio, una anomalía que rompe la normalidad, una
-voz narrativa con personalidad, empezar en mitad de la
-tensión— y su principio: enganchar no es sorprender sin
-parar, es darle al lector un motivo para seguir
-leyendo. Entran los recursos, no sus frases; y entran
-dentro de los flujos de siempre, sin pantalla nueva:
+DOS PESTAÑAS, DOS CARRILES, TRABAJO EN PARALELO.
+Tu pedido: una parte para crear novelas y otra para
+revisar, y que trabajen a la vez en vez de compartir
+una sola cola donde todo espera a todo.
 
-- AL ESCRIBIR EL CAPÍTULO 1, el encargo lleva la orden:
-  abrir con UNO de los cinco ganchos, el que case con
-  el género y el tono del libro, en los primeros
-  párrafos, sin calentar motores durante páginas. Solo
-  el capítulo 1; los demás capítulos no se tocan.
-- AL REVISAR EL CAPÍTULO 1, el Lector 0 hace el
-  CHEQUEO DE APERTURA: comprueba si en los primeros
-  párrafos aparece al menos uno de los cinco y lo
-  NOMBRA. Si no aparece ninguno, lo dice así de claro
-  —«sin gancho»— en vez de un genérico «engancha poco»,
-  y su reescritura abre con uno sin cambiar la historia.
-- EL VEREDICTO SE QUEDA: se guarda con el capítulo, el
-  registro lo cuenta («Apertura del capítulo 1: …») y
-  la pantalla del capítulo lo enseña junto a sus
-  señales, al lado de la nota y el olor.
+ARRIBA, SIEMPRE A LA VISTA, LAS DOS PESTAÑAS:
+- «✒ Máquina de escribir»: el inicio de siempre —
+  crear, la cola, tus libros en curso—.
+- «🔍 Revisor»: los libros que ya están escritos
+  enteros, con sus medidos, su nota media, su Corrector
+  y la apertura de su capítulo 1, cada uno con su botón
+  de «🔁 Revisar ahora»; el botón de «Revisar todo lo
+  pendiente»; el acceso a los terminados exportados; y
+  las herramientas de siempre (libros huecos,
+  duplicados, auditoría, títulos), que se han mudado a
+  esta pestaña. Lo que la Máquina termine de escribir
+  aparecerá aquí solo, sin que muevas nada.
+Cada pestaña lleva debajo su estado en vivo: qué está
+haciendo ese carril ahora mismo («escribir: «tal
+libro»», «revisión: «tal otro»»), si está en pausa o
+si está al día. La pestaña que dejes puesta se
+recuerda en ese aparato.
 
-Probado: el lector de la revisión recoge la línea de
-apertura cuando viene y no se rompe cuando no viene
-(los demás capítulos siguen como siempre).
+EL TRABAJO CORRE POR DOS CARRILES A LA VEZ:
+- Carril de CREACIÓN: fases, capítulos que faltan y
+  escritura.
+- Carril del REVISOR: contexto reconstruido, revisión
+  Lector 0 + anti IA, Corrector, revisión final y pack.
+La lista de libros y su orden siguen siendo los
+mismos, pero cada carril coge lo suyo y avanza sin
+esperar al otro. La pantalla de la cola enseña los dos
+paneles, cada uno con su capítulo actual y sus tareas.
+Al abrir la app, el arranque automático lanza LOS DOS
+carriles. «Seguir» arranca los dos; «Pausar» los pausa
+los dos; el vigía vigila cada carril por separado y
+relanza solo el que se cuelgue.
+
+EL LÍMITE HONESTO: tu motor es uno solo. Los dos
+carriles le piden trabajo a la vez y se reparten su
+fuerza, así que cada pieza puede tardar más que yendo
+sola —lo que tú dijiste: un poco más lento, pero los
+dos andando—. Si tu Bionic encola las peticiones en
+serie y alguna llega al tiempo de espera, se pausa ESE
+carril con el motivo escrito y el otro sigue; el
+pausado se retoma con «Seguir», sin rehacer nada.
+
+Probado aquí: la sintaxis entera, los dos «hecho» por
+carril con libros de ejemplo (escrito sin revisar, a
+medias y cerrado caen cada uno en su sitio) y que
+dentro del bucle no queda ni una referencia a la
+parada antigua: cada carril para, pausa y se vigila
+por su cuenta.
