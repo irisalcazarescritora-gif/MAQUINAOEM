@@ -1,33 +1,24 @@
-MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v93 (v93-2026-12-27-the80s)
+MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v94 (v94-2026-12-27-the80s)
 Señal de la nueva: la cabecera dice «Máquina de escribir
-de los 80 · v93 · 27-12-2026» y el icono lleva el sello
-«v93». Sube a la raíz del repo el index, el
-manifest.json, el sw.js y los iconos. ESTA v93 LO TRAE
+de los 80 · v94 · 27-12-2026» y el icono lleva el sello
+«v94». Sube a la raíz del repo el index, el
+manifest.json, el sw.js y los iconos. ESTA v94 LO TRAE
 TODO: sube solo esta.
 
-LA BARRA DE ABAJO, PARTIDA EN DOS (tu pedido):
-La barra de progreso de abajo ya no mezcla las dos
-colas en un solo número. Ahora lleva DOS filas, cada
-una con su nombre, su porcentaje, su barra, lo que
-está haciendo y su propio «Quedan»:
+EL PANEL DEL MOTOR EN VIVO, ESCONDIBLE:
+Tenías razón: no se podía esconder. En pantalla ancha,
+mientras la Máquina trabaja, el panel estaba forzado
+abierto por una regla vieja, y hasta el botón «Cerrar»
+quedaba escondido. El panel mandaba más que tú.
 
-- «✒ Escribir»: su avance cuenta solo los capítulos
-  escritos, y su tiempo es solo el de escribir.
-- «🔍 Revisar»: su avance cuenta los capítulos
-  medidos y corregidos, y su tiempo es el de revisar
-  y corregir.
+Desde esta versión mandas tú:
+- «Cerrar», arriba en el panel, lo esconde siempre,
+  también trabajando y en pantalla ancha. Al
+  esconderlo, la página recupera todo el ancho.
+- El botón «📊 Motor» lo trae de vuelta cuando
+  quieras.
+- Y se acuerda de tu gusto: si lo cierras, la próxima
+  vez amanece cerrado; si lo dejas abierto, abierto.
 
-Abajo queda una fila fina compartida con el modo
-despierto, el guardián y el botón Parar.
-
-Así ves de un vistazo cuánto le queda a CADA máquina
-por separado: a Bionic por su lado y a Ollama por el
-suyo, sin totales mezclados. Cuando un carril termina
-y el otro sigue, la barra se queda enseñando al que
-sigue; y los trabajos sueltos de un solo libro (un
-capítulo, una traducción) siguen usando la barra de
-siempre, con la fila del Revisor escondida para no
-enseñar datos viejos.
-
-La pantalla de la cola también enseña ahora el tiempo
-en dos partes: «escribir ≈ … · revisar ≈ …».
+Nada más cambia: los dos motores, las dos pestañas y
+las dos barras de abajo siguen como en la v93.

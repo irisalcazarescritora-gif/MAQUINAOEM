@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icono-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="icono-180.png" />
     <meta name="theme-color" content="#0d1b2e" />
-    <meta name="maquina-version" content="v93-2026-12-27-the80s" />
+    <meta name="maquina-version" content="v94-2026-12-27-the80s" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>Máquina de escribir de los 80</title>
@@ -486,10 +486,7 @@
         background:#0a1c33; box-shadow:0 4px 16px rgba(0,0,0,.6); padding:10px 16px;
       }
       @media (min-width:1240px){
-        body.en-trabajo #panel-motor-lat{ transform:none; }
-        body.en-trabajo #pm-cerrar{ display:none; }
-        body.en-trabajo #btn-motor-lat{ display:none; }
-        body.en-trabajo{ padding-right:302px; }
+        body.en-trabajo.tiene-panel-motor{ padding-right:302px; }
       }
 
       /* Pack KDP: campos de la ficha, uno a uno con su Copiar */
@@ -3370,8 +3367,8 @@ var PANTALLAS_TRABAJO = ["paso", "capitulos", "capitulo", "revision", "cola", "s
 function ir(pantalla){
   PANTALLAS.forEach(function(p){ $("scr-" + p).classList.toggle("oculto", p !== pantalla); });
   document.body.classList.toggle("en-trabajo", PANTALLAS_TRABAJO.indexOf(pantalla) >= 0);
-  var bml = $("btn-motor-lat");
-  if (bml) bml.classList.toggle("oculto", PANTALLAS_TRABAJO.indexOf(pantalla) < 0);
+  var bml = $("btn-motor-lat"), pmlIr = $("panel-motor-lat");
+  if (bml) bml.classList.toggle("oculto", PANTALLAS_TRABAJO.indexOf(pantalla) < 0 || (pmlIr && pmlIr.classList.contains("abierto")));
   window.scrollTo(0, 0);
   if (pantalla === "inicio") dibujarInicio();
   if (pantalla === "libro") dibujarLibro();
@@ -4155,17 +4152,21 @@ function motorVivoPintar(){
     eNota.textContent = "Sin generación en curso: aquí se verá el resumen de la última pieza.";
   }
 }
+function fijarPanelMotor(abierto, guardar){
+  var p = $("panel-motor-lat"), btn = $("btn-motor-lat");
+  if (p) p.classList.toggle("abierto", !!abierto);
+  document.body.classList.toggle("tiene-panel-motor", !!abierto);
+  if (btn) btn.classList.toggle("oculto", !!abierto || !document.body.classList.contains("en-trabajo"));
+  if (guardar){ try { localStorage.setItem("maquina-iris-the80s-panel-motor", abierto ? "abierto" : "cerrado"); } catch (e) {} }
+}
 function crearPanelMotorLateral(){
   var btn = $("btn-motor-lat");
-  if (btn) btn.addEventListener("click", function(){
-    var p = $("panel-motor-lat");
-    if (p) p.classList.toggle("abierto");
-  });
+  if (btn) btn.addEventListener("click", function(){ fijarPanelMotor(true, true); });
   var cerrar = $("pm-cerrar");
-  if (cerrar) cerrar.addEventListener("click", function(){
-    var p = $("panel-motor-lat");
-    if (p) p.classList.remove("abierto");
-  });
+  if (cerrar) cerrar.addEventListener("click", function(){ fijarPanelMotor(false, true); });
+  var prefPanel = null;
+  try { prefPanel = localStorage.getItem("maquina-iris-the80s-panel-motor"); } catch (e) {}
+  fijarPanelMotor(prefPanel !== "cerrado", false);
   if (!motorVivo.intervalo) motorVivo.intervalo = setInterval(function(){ motorVivoPintar(); motorVivoPintarRev(); }, 500);
   motorVivoPintar();
   motorVivoPintarRev();
