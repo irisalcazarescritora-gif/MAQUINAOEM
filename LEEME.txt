@@ -1,29 +1,35 @@
-MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v90 (v90-2026-12-27-the80s)
+MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v91 (v91-2026-12-27-the80s)
 Señal de la nueva: la cabecera dice «Máquina de escribir
-de los 80 · v90 · 27-12-2026» y el icono lleva el sello
-«v90». Sube a la raíz del repo el index, el
-manifest.json, el sw.js y los iconos. ESTA v90 LO TRAE
+de los 80 · v91 · 27-12-2026» y el icono lleva el sello
+«v91». Sube a la raíz del repo el index, el
+manifest.json, el sw.js y los iconos. ESTA v91 LO TRAE
 TODO: sube solo esta.
 
-QUE SE COMPLEMENTEN. Tu orden de hoy:
-- El potente, Bionic, tira siempre para ESCRIBIR.
-- El liviano, Ollama, tira para REVISAR.
-- Si falla el de revisar, le ayuda el de escribir
-  (esto ya venía de la v89).
-- Y LO NUEVO: si falla el de ESCRIBIR, le ayuda el de
-  revisar, aunque sea menos potente.
+DOS APLICACIONES EN DOS PESTAÑAS, como pediste:
+- Al tocar la pestaña «Máquina de escribir» vas a SU
+  pantalla: el botón de crear, la cola y los libros
+  que se están escribiendo. Nada del Revisor.
+- Al tocar la pestaña «Revisor» vas a SU pantalla: los
+  libros ya escritos enteros, su lista de tareas y su
+  línea viva «Ahora mismo, el Revisor: …». Nada de la
+  escritura: ni crear, ni la cola de escribir, ni los
+  libros en curso.
+Antes las dos pestañas enseñaban la misma pantalla
+abierta (por eso veías lo mismo); ahora cada una abre
+la suya.
 
-En sencillo: los dos cocineros se cubren el uno al
-otro. Si el cocinero grande no viene, el pequeño hace
-también su comida —más despacio y más sencilla, pero
-la hace—. Y si no viene el pequeño, el grande revisa
-también. Una pieza solo se queda sin hacer si fallan
-LOS DOS a la vez.
+EL MOTOR EN VIVO, CON SUS DOS FILAS:
+El panel «📊 Motor» queda compartido, pero partido en
+dos bloques con su nombre:
+- «✒ Motor máquina de escribir»: su modelo (tu Gemma
+  de Bionic), lo que está generando (fase y libro),
+  sus tokens, su velocidad y sus palabras.
+- «🔍 Motor revisor»: su modelo (el qwen de Ollama, si
+  lo configuraste), lo que está generando, sus tokens
+  y su velocidad.
+Cada motor cuenta lo suyo por separado: ya no se
+mezclan los tokens de los dos en un solo número.
 
-Cada vez que uno cubre al otro, el registro lo cuenta
-con su frase, para que sepas qué motor ha hecho cada
-cosa: «esta pieza la hace el motor del Revisor…
-Se complementan, como manda David».
-
-Sin Ollama configurado no cambia nada: todo sigue con
+Si el Revisor aún no tiene Ollama, su fila lo dice
+(«sin segundo motor») y la revisión la sigue haciendo
 Bionic, como siempre.

@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icono-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="icono-180.png" />
     <meta name="theme-color" content="#0d1b2e" />
-    <meta name="maquina-version" content="v90-2026-12-27-the80s" />
+    <meta name="maquina-version" content="v91-2026-12-27-the80s" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>Máquina de escribir de los 80</title>
@@ -1490,14 +1490,25 @@
         <button type="button" class="btn-pequeno" id="pm-cerrar">Cerrar</button>
       </div>
       <p class="pm-ayuda">Como los registros DEBUG de Bionic, pero en un lateral: sale del streaming que ya llega. Sin llamadas extra: 0 tokens.</p>
+      <h4 style="margin:10px 0 4px;color:var(--dorado-claro)">✒ Motor máquina de escribir</h4>
       <div class="pm-fila"><span>Modelo</span><b id="pm-modelo">—</b></div>
       <div class="pm-fila"><span>Estado</span><b id="pm-estado">sin comprobar</b></div>
+      <div class="pm-fila"><span>Generando</span><b id="pm-generando">—</b></div>
       <div class="pm-fila"><span>Tokens · n_gen</span><b id="pm-tokens">0</b></div>
       <div class="pm-fila"><span>Velocidad · tg</span><b id="pm-tg">—</b></div>
       <div class="pm-fila"><span>Últimos 3 s · tg_3s</span><b id="pm-tg3">—</b></div>
       <div class="pm-fila"><span>Palabras</span><b id="pm-palabras">0</b></div>
       <div class="pm-fila"><span>Segundos en la pieza</span><b id="pm-segs">0 s</b></div>
       <p class="pm-nota" id="pm-nota">Sin generación en curso: aquí se verá el resumen de la última pieza.</p>
+      <h4 style="margin:14px 0 4px;color:var(--dorado-claro)">🔍 Motor revisor</h4>
+      <div class="pm-fila"><span>Modelo</span><b id="pm2-modelo">—</b></div>
+      <div class="pm-fila"><span>Estado</span><b id="pm2-estado">sin segundo motor</b></div>
+      <div class="pm-fila"><span>Generando</span><b id="pm2-generando">—</b></div>
+      <div class="pm-fila"><span>Tokens · n_gen</span><b id="pm2-tokens">0</b></div>
+      <div class="pm-fila"><span>Velocidad · tg</span><b id="pm2-tg">—</b></div>
+      <div class="pm-fila"><span>Palabras</span><b id="pm2-palabras">0</b></div>
+      <div class="pm-fila"><span>Segundos en la pieza</span><b id="pm2-segs">0 s</b></div>
+      <p class="pm-nota" id="pm2-nota">Sin Ollama configurado: la revisión la hace el motor de escribir, y se ayudan.</p>
     </aside>
     <button type="button" id="btn-motor-lat" class="oculto">📊 Motor</button>
 
@@ -3751,6 +3762,7 @@ function siestaAjusteMs(desde, hasta){
 }
 function hayTrabajoEnCurso(){
   if (typeof motorVivo !== "undefined" && motorVivo && motorVivo.activo) return true;
+  if (typeof motorVivoRev !== "undefined" && motorVivoRev && motorVivoRev.activo) return true;
   if (typeof registroVivo !== "undefined" && registroVivo && registroVivo.activo) return true;
   if (typeof estado !== "undefined" && estado){
     if (estado.trabajoEnMarcha) return true;
@@ -3986,50 +3998,94 @@ function registroVivoTerminar(){
 var sesionRitmo = { palabras: 0, piezas: 0, escritura: 0, revision: 0 };
 var pedirActual = "";
 var motorVivo = { activo: false, modelo: "", inicioPeticion: 0, inicioGen: 0, tokens: 0, marcas: [], palabras: 0, ultimo: null, intervalo: null };
-function motorVivoIniciar(modelo){
-  motorVivo.activo = true;
-  motorVivo.modelo = modelo || "";
-  motorVivo.inicioPeticion = Date.now();
-  motorVivo.inicioGen = 0;
-  motorVivo.tokens = 0;
-  motorVivo.marcas = [];
-  motorVivo.palabras = 0;
+var motorVivoRev = { activo: false, modelo: "", inicioPeticion: 0, inicioGen: 0, tokens: 0, marcas: [], palabras: 0, ultimo: null };
+function motorVivoIniciar(modelo, rev){
+  var mv = rev ? motorVivoRev : motorVivo;
+  mv.activo = true;
+  mv.modelo = modelo || "";
+  mv.inicioPeticion = Date.now();
+  mv.inicioGen = 0;
+  mv.tokens = 0;
+  mv.marcas = [];
+  mv.palabras = 0;
   motorVivoPintar();
+  motorVivoPintarRev();
 }
-function motorVivoFragmento(acumulado){
-  if (!motorVivo.activo) return;
+function motorVivoFragmento(acumulado, rev){
+  var mv = rev ? motorVivoRev : motorVivo;
+  if (!mv.activo) return;
   var ahora = Date.now();
-  if (!motorVivo.inicioGen) motorVivo.inicioGen = ahora;
-  motorVivo.tokens++;
-  motorVivo.marcas.push(ahora);
-  if (motorVivo.marcas.length > 6000) motorVivo.marcas.splice(0, motorVivo.marcas.length - 6000);
-  if (typeof acumulado === "string") motorVivo.palabras = palabras(acumulado);
+  if (!mv.inicioGen) mv.inicioGen = ahora;
+  mv.tokens++;
+  mv.marcas.push(ahora);
+  if (mv.marcas.length > 6000) mv.marcas.splice(0, mv.marcas.length - 6000);
+  if (typeof acumulado === "string") mv.palabras = palabras(acumulado);
 }
-function motorVivoUsage(n){
+function motorVivoUsage(n, rev){
   /* El total real que manda el servidor al final manda sobre el
      conteo de fragmentos. */
-  if (typeof n === "number" && n > 0) motorVivo.tokens = n;
+  if (typeof n === "number" && n > 0) (rev ? motorVivoRev : motorVivo).tokens = n;
 }
-function motorVivoTerminar(){
-  if (!motorVivo.activo) return;
-  motorVivo.activo = false;
-  var segsGen = motorVivo.inicioGen ? (Date.now() - motorVivo.inicioGen) / 1000 : 0;
-  motorVivo.ultimo = {
-    modelo: motorVivo.modelo,
-    tokens: motorVivo.tokens,
-    palabras: motorVivo.palabras,
-    segs: Math.max(0, Math.round((Date.now() - motorVivo.inicioPeticion) / 1000)),
-    tg: (segsGen > 0 && motorVivo.tokens) ? motorVivo.tokens / segsGen : null
+function motorVivoTerminar(rev){
+  var mv = rev ? motorVivoRev : motorVivo;
+  if (!mv.activo) return;
+  mv.activo = false;
+  var segsGen = mv.inicioGen ? (Date.now() - mv.inicioGen) / 1000 : 0;
+  mv.ultimo = {
+    modelo: mv.modelo,
+    tokens: mv.tokens,
+    palabras: mv.palabras,
+    segs: Math.max(0, Math.round((Date.now() - mv.inicioPeticion) / 1000)),
+    tg: (segsGen > 0 && mv.tokens) ? mv.tokens / segsGen : null
   };
-  if (motorVivo.ultimo.palabras > 0){
-    sesionRitmo.palabras += motorVivo.ultimo.palabras; sesionRitmo.piezas++;
+  if (mv.ultimo.palabras > 0){
+    sesionRitmo.palabras += mv.ultimo.palabras; sesionRitmo.piezas++;
     if (!estado.registroDiario) estado.registroDiario = {};
     var dHoy74 = new Date();
     var claveHoy74 = dHoy74.getFullYear() + "-" + String(dHoy74.getMonth() + 1).padStart(2, "0") + "-" + String(dHoy74.getDate()).padStart(2, "0");
-    estado.registroDiario[claveHoy74] = (estado.registroDiario[claveHoy74] || 0) + motorVivo.ultimo.palabras;
+    estado.registroDiario[claveHoy74] = (estado.registroDiario[claveHoy74] || 0) + mv.ultimo.palabras;
     if (/revis|correcci|anti ?IA|Lector|veredicto/i.test(pedirActual)) sesionRitmo.revision++; else sesionRitmo.escritura++;
   }
   motorVivoPintar();
+  motorVivoPintarRev();
+}
+function motorVivoPintarRev(){
+  var eModelo = document.getElementById("pm2-modelo");
+  if (!eModelo) return;
+  var mv = motorVivoRev;
+  var eEstado = document.getElementById("pm2-estado");
+  var eTok = document.getElementById("pm2-tokens");
+  var eTg = document.getElementById("pm2-tg");
+  var ePal = document.getElementById("pm2-palabras");
+  var eSeg = document.getElementById("pm2-segs");
+  var eNota = document.getElementById("pm2-nota");
+  var fmt = function(x){ return (x === null || typeof x === "undefined") ? "—" : (Math.round(x * 100) / 100).toString().replace(".", ",") + " t/s"; };
+  if (mv.activo){
+    var segsGen = mv.inicioGen ? (Date.now() - mv.inicioGen) / 1000 : 0;
+    eModelo.textContent = mv.modelo || "—";
+    eEstado.textContent = "generando";
+    eTok.textContent = mv.tokens.toLocaleString("es-ES");
+    eTg.textContent = fmt((segsGen > 0.2 && mv.tokens) ? mv.tokens / segsGen : null);
+    ePal.textContent = mv.palabras.toLocaleString("es-ES");
+    eSeg.textContent = Math.floor((Date.now() - mv.inicioPeticion) / 1000) + " s";
+    eNota.textContent = "Revisando ahora con su propio motor: cada fragmento cuenta.";
+    return;
+  }
+  if (mv.ultimo){
+    eModelo.textContent = mv.ultimo.modelo || "—";
+    eEstado.textContent = "en espera";
+    eTok.textContent = mv.ultimo.tokens.toLocaleString("es-ES");
+    eTg.textContent = fmt(mv.ultimo.tg);
+    ePal.textContent = mv.ultimo.palabras.toLocaleString("es-ES");
+    eSeg.textContent = mv.ultimo.segs + " s";
+    eNota.textContent = "Última pieza del Revisor: " + mv.ultimo.tokens.toLocaleString("es-ES") + " tokens en " + mv.ultimo.segs + " s.";
+    return;
+  }
+  var cfg = (typeof estado !== "undefined" && estado.motorRev && estado.motorRev.direccion) ? estado.motorRev : null;
+  eModelo.textContent = cfg ? (cfg.modelo || "—") : "—";
+  eEstado.textContent = cfg ? "en espera" : "sin segundo motor";
+  eTok.textContent = "0"; eTg.textContent = "—"; ePal.textContent = "0"; eSeg.textContent = "0 s";
+  eNota.textContent = cfg ? "El Revisor trabaja con este motor: aquí se verá en vivo cuando revise." : "Sin Ollama configurado: la revisión la hace el motor de escribir, y se ayudan.";
 }
 function motorVivoPintar(){
   var eModelo = document.getElementById("pm-modelo");
@@ -4095,8 +4151,9 @@ function crearPanelMotorLateral(){
     var p = $("panel-motor-lat");
     if (p) p.classList.remove("abierto");
   });
-  if (!motorVivo.intervalo) motorVivo.intervalo = setInterval(motorVivoPintar, 500);
+  if (!motorVivo.intervalo) motorVivo.intervalo = setInterval(function(){ motorVivoPintar(); motorVivoPintarRev(); }, 500);
   motorVivoPintar();
+  motorVivoPintarRev();
 }
 
 /* Crea un panel de registro en cada pantalla de trabajo. Todos los
@@ -4405,13 +4462,13 @@ function errorTimeoutLM(tipo, segs){
    normal (sin streaming), también lo aprovecha. Vigila los silencios:
    600 s sin el primer fragmento o 300 s sin datos tras empezar
    abortan la lectura con un error de tiempo límite. */
-async function leerRespuestaStreaming(resp, inicioMs){
+async function leerRespuestaStreaming(resp, inicioMs, rev){
   var lim = limitesLM();
   if (!resp.body || typeof resp.body.getReader !== "function"){
     var datosJ = await resp.json();
     var textoJ = datosJ && datosJ.choices && datosJ.choices[0] && datosJ.choices[0].message ? datosJ.choices[0].message.content : "";
     if (textoJ) registroVivoActualizar(String(textoJ));
-    if (datosJ && datosJ.usage && typeof datosJ.usage.completion_tokens === "number") motorVivoUsage(datosJ.usage.completion_tokens);
+    if (datosJ && datosJ.usage && typeof datosJ.usage.completion_tokens === "number") motorVivoUsage(datosJ.usage.completion_tokens, rev);
     if (textoJ && motorVivo.activo) motorVivo.palabras = palabras(String(textoJ));
     return String(textoJ || "");
   }
@@ -4434,7 +4491,7 @@ async function leerRespuestaStreaming(resp, inicioMs){
     if (!datosTxt || datosTxt === "[DONE]") return;
     try {
       var j = JSON.parse(datosTxt);
-      if (j && j.usage && typeof j.usage.completion_tokens === "number") motorVivoUsage(j.usage.completion_tokens);
+      if (j && j.usage && typeof j.usage.completion_tokens === "number") motorVivoUsage(j.usage.completion_tokens, rev);
       var choice = j && j.choices && j.choices[0] ? j.choices[0] : null;
       var delta = "";
       if (choice){
@@ -4442,7 +4499,7 @@ async function leerRespuestaStreaming(resp, inicioMs){
         else if (choice.message && typeof choice.message.content === "string") delta = choice.message.content;
         else if (typeof choice.text === "string") delta = choice.text;
       }
-      if (delta){ acumulado += delta; registroVivoActualizar(acumulado); motorVivoFragmento(acumulado); }
+      if (delta){ acumulado += delta; registroVivoActualizar(acumulado); motorVivoFragmento(acumulado, rev); }
     } catch (e) { /* línea parcial o de control: se ignora */ }
   }
   while (true){
@@ -4508,7 +4565,7 @@ async function leerRespuestaStreaming(resp, inicioMs){
 /* Una petición completa a un modelo, con su límite para las
    cabeceras: si en 600 s no llega ni la respuesta inicial, el
    AbortController la corta y sale un error de tiempo límite. */
-async function peticionLMReal(base, modelo, mensajes, maxTokens, inicioMs){
+async function peticionLMReal(base, modelo, mensajes, maxTokens, inicioMs, rev){
   var lim = limitesLM();
   var ctrl = new AbortController();
   var yaLlego = false;
@@ -4564,13 +4621,13 @@ async function peticionLMReal(base, modelo, mensajes, maxTokens, inicioMs){
   /* El silencio del streaming se mide desde AHORA (cabeceras ya
      recibidas: el modelo está generando o en ello), no desde que
      se hizo la petición: la espera de carga queda fuera del corte. */
-  return await leerRespuestaStreaming(resp, Date.now());
+  return await leerRespuestaStreaming(resp, Date.now(), rev);
 }
 /* Envoltorio de la petición: alimenta el panel lateral del motor
    (tokens, velocidad, palabras) con el streaming que ya llega, y
    guarda el resumen de la pieza al terminar, salga bien o mal. */
-async function peticionLM(base, modelo, mensajes, maxTokens, inicioMs){
-  motorVivoIniciar(modelo);
+async function peticionLM(base, modelo, mensajes, maxTokens, inicioMs, rev){
+  motorVivoIniciar(modelo, rev);
   var t0P = Date.now();
   var ultimoAvisoP = 0;
   var avisoP = setInterval(function(){
@@ -4580,8 +4637,8 @@ async function peticionLM(base, modelo, mensajes, maxTokens, inicioMs){
       registroAnadir("La pieza lleva " + Math.round(s / 60) + " min en el motor: si Bionic está generando, es una pieza larga y va bien; si Bionic no se mueve, el corte de silencio la cortará y se reintentará sola.");
     }
   }, 5000);
-  try { return await peticionLMReal(base, modelo, mensajes, maxTokens, inicioMs); }
-  finally { clearInterval(avisoP); motorVivoTerminar(); }
+  try { return await peticionLMReal(base, modelo, mensajes, maxTokens, inicioMs, rev); }
+  finally { clearInterval(avisoP); motorVivoTerminar(rev); }
 }
 /* El chat del carril del Revisor: mismo chatLM con la opción
    motorRev. Las funciones de revisión llaman a ESTE, así cada
@@ -4641,7 +4698,7 @@ async function chatLM(mensajes, maxTokens, opciones){
          anota justo después: así ni el pintado del registro ni el
          guardado del estado (que serializa la biblioteca entera)
          retrasan la salida de la primera petición. */
-      var promPeticion = peticionLM(base, orden[i], mensajes, maxTokens, inicioIntento);
+      var promPeticion = peticionLM(base, orden[i], mensajes, maxTokens, inicioIntento, usarRev);
       pedirActual = String(opciones.pedir || "");
       registroAnadir("Pidiendo " + (opciones.pedir || "una respuesta") + " a " + orden[i] + (usarRev ? " [motor del Revisor]" : "") + "…");
       try {
@@ -5113,14 +5170,15 @@ function montarPestanas(){
   var bcRev = $("btn-comprobar-rev"), bgRev = $("btn-guardar-rev");
   if (bcRev) bcRev.addEventListener("click", comprobarMotorRev);
   if (bgRev) bgRev.addEventListener("click", guardarMotorRev);
-  te.addEventListener("click", function(){ guardarPestana("escribir"); aplicarPestana(); });
-  tr.addEventListener("click", function(){ guardarPestana("revisar"); aplicarPestana(); });
+  te.addEventListener("click", function(){ guardarPestana("escribir"); aplicarPestana(); if (typeof ir === "function") ir("inicio"); });
+  tr.addEventListener("click", function(){ guardarPestana("revisar"); aplicarPestana(); if (typeof ir === "function") ir("inicio"); });
   var bt = $("bloque-terminados-inicio");
   if (bt && !$("zona-revisor")){
     var z = document.createElement("div");
     z.id = "zona-revisor";
     z.innerHTML = '<h3 id="titulo-revisor">🔍 Revisor · los libros ya escritos enteros</h3>' +
       '<p class="ayuda">Aquí viven los libros que ya están escritos enteros: su revisión Lector 0 + anti IA, el Corrector y los arreglos corren por este carril, EN PARALELO con la escritura. Lo que la Máquina termine de escribir aparecerá aquí solo.</p>' +
+      '<p class="ayuda" id="rev-vivo"></p>' +
       '<div class="fila"><button class="btn-dorado" id="btn-revisar-todo">🔁 Revisar todo lo pendiente</button>' +
       '<button class="btn-pequeno" id="btn-ir-terminados-2">★ Ver libros terminados (exportados)</button></div>' +
       '<div id="lista-revisor"></div>';
@@ -5145,6 +5203,8 @@ function aplicarPestana(){
   });
   var zr = $("zona-revisor");
   if (zr) zr.style.display = esRev ? "" : "none";
+  var bt2 = $("bloque-terminados-inicio");
+  if (bt2) bt2.style.display = esRev ? "" : "none";
   pintarPestanas();
 }
 function textoCarril(L){
@@ -5170,6 +5230,11 @@ function pintarPestanas(){
   var a = $("tab-estado-escribir"), b = $("tab-estado-revisar");
   if (a) a.textContent = textoCarril("crear");
   if (b) b.textContent = textoCarril("revisar");
+  var rv = $("rev-vivo");
+  if (rv) rv.textContent = "Ahora mismo, el Revisor: " + textoCarril("revisar") + ".";
+  var g1 = $("pm-generando"), g2 = $("pm2-generando");
+  if (g1) g1.textContent = textoCarril("crear");
+  if (g2) g2.textContent = textoCarril("revisar");
   dibujarTareasRevisor();
 }
 function dibujarTareasRevisor(){
