@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icono-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="icono-180.png" />
     <meta name="theme-color" content="#0d1b2e" />
-    <meta name="maquina-version" content="v92-2026-12-27-the80s" />
+    <meta name="maquina-version" content="v93-2026-12-27-the80s" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>Máquina de escribir de los 80</title>
@@ -573,6 +573,8 @@
 
 /* Dos pestañas (v87): Escribir / Revisor, siempre a la vista. */
 #pestanas{ position:sticky; top:0; z-index:40; display:flex; gap:10px; padding:10px 2px; }
+.bp-rotulo{ min-width:118px; font-weight:700; color:var(--dorado-claro); font-size:15px; }
+#barra-progreso.una-sola #bp-fila-revisar{ display:none; }
 .pestana{ flex:1 1 0; min-height:62px; font-size:19px; font-weight:700; border-radius:12px; border:2px solid #31527a; background:#14304f; color:#dceaff; cursor:pointer; padding:8px 6px; }
 .pestana.activa{ background:linear-gradient(180deg,#ffe082,#e6b93d); color:#2a1e05; border-color:#a87f1f; box-shadow:0 0 0 3px rgba(255,215,106,.35); }
 .pestana-estado{ display:block; font-size:13.5px; font-weight:400; opacity:.88; margin-top:3px; }
@@ -1517,13 +1519,22 @@
     <!-- Barra de progreso fija -->
     <div id="barra-progreso" class="oculto">
       <div class="dentro">
+        <div class="bp-rotulo">✒ Escribir</div>
         <div class="pct" id="bp-pct">0%</div>
         <div class="barra"><div id="bp-barra"></div></div>
         <div class="estado" id="bp-estado">Trabajando</div>
         <div class="eta" id="bp-eta" style="font-size:15px;color:var(--dorado-claro);min-width:110px"></div>
+      </div>
+      <div class="dentro" id="bp-fila-revisar">
+        <div class="bp-rotulo">🔍 Revisar</div>
+        <div class="pct" id="bp2-pct">0%</div>
+        <div class="barra"><div id="bp2-barra"></div></div>
+        <div class="estado" id="bp2-estado">Revisor</div>
+        <div class="eta" id="bp2-eta" style="font-size:15px;color:var(--dorado-claro);min-width:110px"></div>
+      </div>
+      <div class="dentro">
         <div class="wake-estado" id="bp-despierto" style="font-size:13px;color:var(--dorado-claro);min-width:120px">Modo despierto: desactivado</div>
         <div class="guardian-estado" style="font-size:13px;color:var(--dorado-claro);min-width:120px">Guardián anti-pausa: apagado</div>
-        
         <button class="btn-pequeno estrecho" id="bp-parar">Parar</button>
       </div>
     </div>
@@ -3394,12 +3405,14 @@ function mostrarModal(titulo, texto, botones){
 /* ================= Barra de progreso fija ================= */
 function progreso(pct, texto){
   $("barra-progreso").classList.remove("oculto");
+  $("barra-progreso").classList.add("una-sola");
   $("bp-pct").textContent = Math.round(pct) + "%";
   $("bp-barra").style.width = Math.max(0, Math.min(100, pct)) + "%";
   if (texto) $("bp-estado").textContent = texto;
   wakeLockIniciar();
 }
 function progresoFin(){
+  if (typeof corriendoCarril !== "undefined" && (corriendoCarril.crear || corriendoCarril.revisar)){ pintarBarrasCola(); return; }
   $("barra-progreso").classList.add("oculto");
   window.__parar = false;
   wakeLockSoltarProgramado();
@@ -11366,16 +11379,34 @@ function etaTexto(seg){
   var d = Math.floor(hh / 24), hd = hh % 24;
   return "≈ " + d + (d === 1 ? " día" : " días") + (hd ? " y " + hd + " h" : "") + " de trabajo seguido";
 }
+function etaSegundosCarril(L){
+  var r = piezasRestantesCola();
+  var m = mediasPiezas();
+  var conocidas = [];
+  if (m.nE) conocidas.push(m.escribir);
+  if (m.nR) conocidas.push(m.revision);
+  if (m.nC) conocidas.push(m.corrector);
+  if (!conocidas.length) return null;
+  var mediaGeneral = conocidas.reduce(function(a, b){ return a + b; }, 0) / conocidas.length;
+  if (L === "crear") return r.escribir * (m.nE ? m.escribir : mediaGeneral);
+  return r.revision * (m.nR ? m.revision : mediaGeneral) +
+         r.corrector * (m.nC ? m.corrector : mediaGeneral);
+}
 function pintarEta(){
   var resto = piezasRestantesCola();
   var hayCola = !!(estado.colaContinuar && estado.colaContinuar.librosIds.length) &&
     (resto.escribir + resto.revision + resto.corrector) > 0;
-  var t = hayCola ? etaTexto(etaColaSegundos()) : null;
+  var tC = hayCola ? etaTexto(etaSegundosCarril("crear")) : null;
+  var tR = hayCola ? etaTexto(etaSegundosCarril("revisar")) : null;
   var bp = $("bp-eta");
-  if (bp) bp.textContent = t ? ("Quedan " + t) : "";
+  if (bp) bp.textContent = !hayCola ? "" :
+    (resto.escribir ? (tC ? ("Quedan " + tC) : "Quedan: aún sin datos") : "Nada pendiente ✓");
+  var bp2 = $("bp2-eta");
+  if (bp2) bp2.textContent = !hayCola ? "" :
+    ((resto.revision + resto.corrector) ? (tR ? ("Quedan " + tR) : "Quedan: aún sin datos") : "Nada pendiente ✓");
   var ce = $("cola-eta");
   if (ce) ce.textContent = !hayCola ? "" :
-    (t ? ("⏳ Tiempo estimado para terminar la cola: " + t + " (si la velocidad se mantiene; es una estimación)")
+    ((tC || tR) ? ("⏳ Tiempo estimado: escribir " + (tC || "—") + " · revisar " + (tR || "—") + " (si la velocidad se mantiene; es una estimación)")
         : "⏳ Tiempo estimado: aún sin datos; se calcula con lo que tarden las primeras piezas.");
 }
 function progresoCola(){
@@ -11397,6 +11428,44 @@ function progresoCola(){
     if (f < 1){ terminada = false; if (i + 1 < actual) actual = i + 1; }
   });
   return { pct: Math.round(suma / cola.librosIds.length * 100), actual: actual, total: cola.librosIds.length, terminada: terminada };
+}
+function progresoColaCarril(L){
+  var cola = estado.colaContinuar;
+  if (!cola || !cola.librosIds.length) return { pct: 0, actual: 0, total: 0, terminada: true };
+  var suma = 0, actual = cola.librosIds.length, terminada = true;
+  cola.librosIds.forEach(function(id, i){
+    var l = estado.libros.find(function(x){ return x.id === id; });
+    var f = 1;
+    if (l){
+      var hechoL = L === "crear" ? crearHecho(l) : revisarHecho(l);
+      if (!hechoL){
+        terminada = false;
+        if (i + 1 < actual) actual = i + 1;
+        if (!l.capitulos.length) f = 0;
+        else if (L === "crear") f = l.capitulos.filter(function(c){ return palabras(c.texto) > 0; }).length / l.capitulos.length;
+        else f = (l.capitulos.filter(function(c){ return typeof c.nota === "number"; }).length +
+                  l.capitulos.filter(function(c){ return correctorLimpio(c); }).length) / (2 * l.capitulos.length);
+      }
+    }
+    suma += f;
+  });
+  return { pct: Math.round(suma / cola.librosIds.length * 100), actual: actual, total: cola.librosIds.length, terminada: terminada };
+}
+function pintarBarrasCola(etiqueta, L){
+  var barra = $("barra-progreso");
+  if (!barra) return;
+  barra.classList.remove("oculto");
+  barra.classList.remove("una-sola");
+  var pc = progresoColaCarril("crear"), pr = progresoColaCarril("revisar");
+  var ep = $("bp-pct"), eb = $("bp-barra"), ee = $("bp-estado");
+  if (ep) ep.textContent = pc.pct + "%";
+  if (eb) eb.style.width = pc.pct + "%";
+  if (ee) ee.textContent = (L === "crear" && etiqueta) ? etiqueta : textoCarril("crear");
+  var ep2 = $("bp2-pct"), eb2 = $("bp2-barra"), ee2 = $("bp2-estado");
+  if (ep2) ep2.textContent = pr.pct + "%";
+  if (eb2) eb2.style.width = pr.pct + "%";
+  if (ee2) ee2.textContent = (L === "revisar" && etiqueta) ? etiqueta : textoCarril("revisar");
+  wakeLockIniciar();
 }
 function tituloLibroCola(n){
   var cola = estado.colaContinuar; if (!cola) return "";
@@ -11633,7 +11702,7 @@ async function crearFasesQueFaltan(libro){
     var zc = $("cola-capitulo");
     var etiquetaFase = "Creando " + CANDADO_FASES[claveF].nombre + " de \u00ab" + (libro.titulo || "Sin título") + "\u00bb con LM Studio\u2026";
     if (zc) zc.textContent = etiquetaFase;
-    progreso(progresoCola().pct, etiquetaFase);
+    pintarBarrasCola(etiquetaFase, "crear");
     var zs = $("cola-estado"); if (zs) zs.textContent = "Fase de creación: " + CANDADO_FASES[claveF].nombre + ". Cuando termine, la cola sigue con los capítulos.";
     marcarTrabajoEnMarcha({ tipo: "cola", libroId: libro.id, capitulo: 0, fase: "Creando " + CANDADO_FASES[claveF].nombre });
     var textoF = "";
@@ -11831,7 +11900,7 @@ async function ejecutarCola(carril){
       cola.libroActual = bi; cola["libroActual" + Cap] = bi;
       cola.capituloActual = idx; cola["capituloActual" + Cap] = idx;
       marcarTrabajoEnMarcha({ tipo: "cola", carril: carril, libroId: libro.id, capitulo: idx, fase: "Cola: escribir" });
-      progreso(progresoCola().pct, "Libro " + (bi + 1) + " de " + cola.librosIds.length);
+      pintarBarrasCola("Libro " + (bi + 1) + " de " + cola.librosIds.length, "crear");
       $(idCap).textContent = "Escribiendo «" + (libro.titulo || "Sin título") + "» · capítulo " + (idx + 1) + " de " + libro.capitulos.length;
       $(idEst).textContent = "Libro " + (bi + 1) + " de " + cola.librosIds.length + " · quedan " + (pendientes.length - k) + " capítulo(s) por escribir de este libro.";
       var t0Esc = Date.now();
@@ -11908,7 +11977,7 @@ async function ejecutarCola(carril){
         cola.libroActual = bi; cola["libroActual" + Cap] = bi;
         cola.capituloActual = ri; cola["capituloActual" + Cap] = ri;
         marcarTrabajoEnMarcha({ tipo: "cola", carril: carril, libroId: libro.id, capitulo: ri, fase: "Cola: revisión" });
-        progreso(progresoCola().pct, "Revisando libro " + (bi + 1) + " de " + cola.librosIds.length);
+        pintarBarrasCola("Revisando libro " + (bi + 1) + " de " + cola.librosIds.length, "revisar");
         $(idCap).textContent = "Revisando «" + (libro.titulo || "Sin título") + "» · capítulo " + (ri + 1) + " de " + libro.capitulos.length;
         $(idEst).textContent = "Libro " + (bi + 1) + " de " + cola.librosIds.length + " · revisión Lector 0 + anti IA: quedan " + (sinMedir.length - r) + " capítulo(s) por medir de este libro.";
         var t0Rev = Date.now();
