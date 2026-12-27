@@ -1,59 +1,62 @@
-MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v87 (v87-2026-12-27-the80s)
+MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v88 (v88-2026-12-27-the80s)
 Señal de la nueva: la cabecera dice «Máquina de escribir
-de los 80 · v87 · 27-12-2026», el icono lleva el sello
-«v87» y ARRIBA DEL TODO hay dos pestañas grandes.
-Sube a la raíz del repo el index, el manifest.json, el
-sw.js y los iconos. ESTA v87 LO TRAE TODO: sube solo esta.
+de los 80 · v88 · 27-12-2026» y el icono lleva el sello
+«v88». Sube a la raíz del repo el index, el
+manifest.json, el sw.js y los iconos. ESTA v88 LO TRAE
+TODO (las dos pestañas y los dos carriles de la v87
+dentro): sube solo esta.
 
-DOS PESTAÑAS, DOS CARRILES, TRABAJO EN PARALELO.
-Tu pedido: una parte para crear novelas y otra para
-revisar, y que trabajen a la vez en vez de compartir
-una sola cola donde todo espera a todo.
+UN MOTOR PARA CADA CARRIL.
+Tu idea: que cada pestaña conecte con SU motor. Hecho.
+En «Motor LM Studio» hay un panel nuevo: «Motor del
+Revisor (opcional)».
 
-ARRIBA, SIEMPRE A LA VISTA, LAS DOS PESTAÑAS:
-- «✒ Máquina de escribir»: el inicio de siempre —
-  crear, la cola, tus libros en curso—.
-- «🔍 Revisor»: los libros que ya están escritos
-  enteros, con sus medidos, su nota media, su Corrector
-  y la apertura de su capítulo 1, cada uno con su botón
-  de «🔁 Revisar ahora»; el botón de «Revisar todo lo
-  pendiente»; el acceso a los terminados exportados; y
-  las herramientas de siempre (libros huecos,
-  duplicados, auditoría, títulos), que se han mudado a
-  esta pestaña. Lo que la Máquina termine de escribir
-  aparecerá aquí solo, sin que muevas nada.
-Cada pestaña lleva debajo su estado en vivo: qué está
-haciendo ese carril ahora mismo («escribir: «tal
-libro»», «revisión: «tal otro»»), si está en pausa o
-si está al día. La pestaña que dejes puesta se
-recuerda en ese aparato.
+- El carril de CREAR sigue con tu Bionic de siempre
+  (LM Studio, puerto 1234, tu Gemma).
+- Si rellenas el motor del Revisor, TODO lo de
+  revisar —contexto, Lector 0, rehacer, Corrector,
+  veredicto final, informe y arreglos— va a ese
+  segundo motor, y los dos trabajan a la vez de
+  verdad: ya no se reparten un solo motor, cada uno
+  tira del suyo. En el registro, las peticiones del
+  Revisor se firman «[motor del Revisor]».
+- Si lo dejas vacío, todo sigue como en la v87: un
+  solo motor para los dos carriles.
 
-EL TRABAJO CORRE POR DOS CARRILES A LA VEZ:
-- Carril de CREACIÓN: fases, capítulos que faltan y
-  escritura.
-- Carril del REVISOR: contexto reconstruido, revisión
-  Lector 0 + anti IA, Corrector, revisión final y pack.
-La lista de libros y su orden siguen siendo los
-mismos, pero cada carril coge lo suyo y avanza sin
-esperar al otro. La pantalla de la cola enseña los dos
-paneles, cada uno con su capítulo actual y sus tareas.
-Al abrir la app, el arranque automático lanza LOS DOS
-carriles. «Seguir» arranca los dos; «Pausar» los pausa
-los dos; el vigía vigila cada carril por separado y
-relanza solo el que se cuelgue.
+CÓMO PONER OLLAMA COMO SEGUNDO MOTOR (OMEN, una vez):
+1. Descarga Ollama de ollama.com e instálalo.
+2. Abre una ventana de comandos (cmd) y escribe:
+   ollama pull qwen2.5:7b
+   (es el modelo que ya conoces del ASUS; si quieres
+   otro, su etiqueta es lo que va en «Modelo del
+   Revisor»: llama3.1:8b también vale).
+3. Para que el navegador pueda llamarlo, Ollama tiene
+   que arrancar con una variable. En el buscador de
+   Windows escribe «Editar las variables de entorno
+   del sistema» → Variables de entorno → en «Variables
+   del usuario», Nueva: nombre OLLAMA_ORIGINS, valor *
+   → Aceptar todo, y reinicia Ollama (sal de su icono
+   junto al reloj y vuelve a abrirlo).
+4. En la Máquina: «Motor LM Studio» → panel «Motor
+   del Revisor» → Dirección: http://localhost:11434 →
+   «Comprobar el segundo motor» → toca el modelo en la
+   lista (o escríbelo) → «Guardar el motor del
+   Revisor». Listo: desde ese momento el Revisor pide
+   a Ollama y el creador a Bionic.
 
-EL LÍMITE HONESTO: tu motor es uno solo. Los dos
-carriles le piden trabajo a la vez y se reparten su
-fuerza, así que cada pieza puede tardar más que yendo
-sola —lo que tú dijiste: un poco más lento, pero los
-dos andando—. Si tu Bionic encola las peticiones en
-serie y alguna llega al tiempo de espera, se pausa ESE
-carril con el motivo escrito y el otro sigue; el
-pausado se retoma con «Seguir», sin rehacer nada.
+LA LETRA PEQUEÑA DEL HARDWARE: tu RTX 4080 tiene
+12 GB y el Gemma 12B de Bionic la llena entera, así
+que el segundo modelo no cabe en la tarjeta: vivirá
+en la RAM (tienes 32 GB) y correrá por el procesador.
+Por pieza irá más lento que Bionic, pero irá ANDANDO
+a la vez, no esperando a que Bionic acabe. Por eso
+para el Revisor basta un modelo de 7B: medir, corregir
+y rehacer no necesitan el cerebro grande; escribir sí,
+y ese se queda en Bionic. En el ASUS, que ya trabaja
+solo con procesador, los dos motores se reparten lo
+que hay: ponle también un modelo pequeño al Revisor.
 
-Probado aquí: la sintaxis entera, los dos «hecho» por
-carril con libros de ejemplo (escrito sin revisar, a
-medias y cerrado caen cada uno en su sitio) y que
-dentro del bucle no queda ni una referencia a la
-parada antigua: cada carril para, pausa y se vigila
-por su cuenta.
+Si un día quitas Ollama o lo apagas, el Revisor
+avisará de que no conecta (no se calla ni finge): o lo
+abres, o borras la dirección del panel y vuelve al
+motor de siempre.
