@@ -1,35 +1,24 @@
-MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v91 (v91-2026-12-27-the80s)
+MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v92 (v92-2026-12-27-the80s)
 Señal de la nueva: la cabecera dice «Máquina de escribir
-de los 80 · v91 · 27-12-2026» y el icono lleva el sello
-«v91». Sube a la raíz del repo el index, el
-manifest.json, el sw.js y los iconos. ESTA v91 LO TRAE
+de los 80 · v92 · 27-12-2026» y el icono lleva el sello
+«v92». Sube a la raíz del repo el index, el
+manifest.json, el sw.js y los iconos. ESTA v92 LO TRAE
 TODO: sube solo esta.
 
-DOS APLICACIONES EN DOS PESTAÑAS, como pediste:
-- Al tocar la pestaña «Máquina de escribir» vas a SU
-  pantalla: el botón de crear, la cola y los libros
-  que se están escribiendo. Nada del Revisor.
-- Al tocar la pestaña «Revisor» vas a SU pantalla: los
-  libros ya escritos enteros, su lista de tareas y su
-  línea viva «Ahora mismo, el Revisor: …». Nada de la
-  escritura: ni crear, ni la cola de escribir, ni los
-  libros en curso.
-Antes las dos pestañas enseñaban la misma pantalla
-abierta (por eso veías lo mismo); ahora cada una abre
-la suya.
+LOS DOS MOTORES, TAMBIÉN ARRIBA:
+La fila del motor de la cabecera ya no enseña solo el
+de escribir. Debajo de sus dos líneas van dos más:
+«🔍 Motor revisor: qwen2.5:7b en
+http://localhost:11434.» y «Revisor: generando» o
+«Revisor: en espera», según lo que esté haciendo en
+ese momento. Se actualiza sola cada pocos segundos.
 
-EL MOTOR EN VIVO, CON SUS DOS FILAS:
-El panel «📊 Motor» queda compartido, pero partido en
-dos bloques con su nombre:
-- «✒ Motor máquina de escribir»: su modelo (tu Gemma
-  de Bionic), lo que está generando (fase y libro),
-  sus tokens, su velocidad y sus palabras.
-- «🔍 Motor revisor»: su modelo (el qwen de Ollama, si
-  lo configuraste), lo que está generando, sus tokens
-  y su velocidad.
-Cada motor cuenta lo suyo por separado: ya no se
-mezclan los tokens de los dos en un solo número.
+Así, sin abrir ningún panel, ves de un vistazo los dos
+motores: el de escribir con su modelo y su estado, y
+el del Revisor con el suyo. El panel «📊 Motor» sigue
+dando el detalle entero de cada uno (tokens,
+velocidad, palabras).
 
-Si el Revisor aún no tiene Ollama, su fila lo dice
-(«sin segundo motor») y la revisión la sigue haciendo
-Bionic, como siempre.
+Si un día no hubiera segundo motor, la línea lo diría
+tal cual: «sin segundo motor · lo hace el motor de
+escribir».
