@@ -1,46 +1,325 @@
-MÁQUINA DE ESCRIBIR IRIS · VERSIÓN v96 (v96-2026-12-27-the80s)
-Señal de la nueva: la cabecera dice «Máquina de escribir
-de los 80 · v96 · 27-12-2026» y el icono lleva el sello
-«v96». Sube a la raíz del repo el index, el
-manifest.json, el sw.js y los iconos. ESTA v96 LO TRAE
-TODO (interruptor, pantalla dividida, panel escondible
-y las dos barras): sube solo esta.
+MÁQUINA DE ESCRIBIR THE 80s — v98-2026-12-28-the80s
+====================================================
 
-1 · EL INTERRUPTOR DE LOS DOS MOTORES (lo elegiste tú)
-En «Motor LM Studio», debajo del motor del Revisor,
-hay un panel nuevo: «⚙ Interruptor de los dos
-motores», con tres botones:
-- «✒🔍 Reparto de siempre»: el Gemma escribe y el
-  Qwen revisa. Como hasta ahora.
-- «✒✒ Los dos a escribir»: cada motor coge un libro
-  distinto y lo escribe entero. La revisión espera.
-  Ojo, lo dice la propia pantalla: los libros del
-  Qwen salen de un cerebro más pequeño.
-- «🔍🔍 Los dos a revisar»: cada motor coge un libro
-  distinto y lo revisa entero. La escritura espera.
-El cambio entra en el siguiente libro de cada carril,
-sin parar nada, y ningún libro lo tocan los dos a la
-vez. Las barras y el «Quedan» se adaptan al modo.
+NOVEDAD v98 (28-12-2026) — DOS PROGRAMAS INDEPENDIENTES
+(Esta v98 sustituye a la v97: sube solo esta.)
+- Las dos partes son ya dos programas independientes, cada uno
+  con su motor: a la izquierda la Máquina de escribir (Bionic /
+  Gemma) y a la derecha el Revisor (Ollama / Qwen). Solo
+  comparten motor o trabajo si tú lo pides con el interruptor.
+- DOS COLAS, una para cada motor. Al abrir la v98 por primera
+  vez, la cola única que tenías se parte sola en dos, con una
+  nota en el registro: los libros A MEDIAS van a la cola de
+  ESCRIBIR y los COMPLETOS a falta de revisar a la de REVISAR.
+  Las listas de cada lado enseñan solo sus libros.
+- Trabajando juntos TAMPOCO se pisan: con el interruptor en
+  «los dos a escribir» o «los dos a revisar», cada motor coge
+  un libro distinto y ese libro es suyo hasta que lo termina.
+  Y si solo hay UN libro por hacer entre los dos, lo coge el
+  motor más rápido y mejor (Bionic) y el otro se queda en
+  espera. Si un motor cae, el otro rescata su pieza, como
+  siempre, y el registro lo cuenta.
+- Cada pieza lleva atado el motor de su libro: se acabó que el
+  texto de un lado saliera en la ventana del otro o que un
+  motor hiciera el trabajo del otro por una bandera compartida.
+- El interruptor arranca en «Cada uno a lo suyo» al estrenar
+  la v98; lo cambias cuando quieras y entra en el siguiente
+  libro de cada carril.
+- Limpieza: fuera el código muerto que ya no llamaba nadie
+  (las tarjetas de sagas del inicio y cuatro funciones viejas).
+- Incluye todo lo de la v97: las dos columnas por defecto, el
+  «Retomar» arreglado y el arranque automático reparado.
 
-2 · LA PANTALLA DIVIDIDA EN DOS
-En la pantalla de la cola, el botón nuevo «🖥
-Pantalla dividida en dos» abre el monitor partido en
-dos dentro de la misma pantalla: a la izquierda, todo
-lo de la Máquina de escribir; a la derecha, todo lo
-del Revisor. Cada lado enseña su motor en vivo, el
-texto que va llegando, SU registro (solo sus líneas)
-y sus botones: pausar o seguir SOLO ese lado, y
-abrir ese lado a pantalla completa.
+NOVEDAD v97 (28-12-2026) — LAS DOS COLUMNAS, POR DEFECTO
+- Al abrir en pantalla ancha, la app sale ya partida en dos
+  columnas independientes: a la izquierda todo lo de la Máquina
+  de escribir y a la derecha todo lo del Revisor, cada columna
+  con su propio scroll y su propia navegación (abrir un libro a
+  la izquierda no mueve la derecha, y al revés). Ya no hay que
+  buscar ninguna pantalla dividida: es la cara de la app.
+- Los monitores en vivo de cada motor viven ahora en la casa de
+  su columna (abajo del todo de cada inicio), con su pausar y su
+  registro. La pantalla «dividida» antigua desaparece como tal.
+- En pantalla estrecha (móvil) se queda el modo de pestañas de
+  siempre. Si giras la tablet o estrechas la ventana, recarga.
+- Arreglado «Retomar donde hibernaste»: con algunos libros
+  importados el botón no hacía nada (su diccionario venía como
+  texto y rompía la ficha en silencio). Ahora ese dato se
+  arregla solo al cargar, y si algo fallara, el botón lo dice
+  en palabras llanas y ofrece seguir por la cola.
+- Arreglado el arranque automático al abrir: llamaba a una
+  pieza que no existía y ese camino moría en silencio.
+- La vista en vivo ya no enseña el texto de la pieza anterior
+  como si fuera la de ahora: cada pieza empieza con su ventana
+  limpia. Los libros nunca se mezclaron: cada carril guarda su
+  texto en su libro, y eso está probado con motores falsos.
 
-3 · LA BARRA DE ABAJO, FINA Y MINIMIZABLE
-Fuera las barras gráficas largas: manda el tanto por
-ciento, con su libro y su «Quedan». Y con el botón
-«— Minimizar» la barra se recoge a una tirita con los
-dos porcentajes y un «＋ Mostrar la barra». Se acuerda
-de tu gusto, como el panel del motor (que desde la
-v94 ya se esconde con su «Cerrar» cuando quieres).
+UNA SOLA VERSIÓN para los dos ordenadores (el grande y el pequeño).
+Este index.html es el único archivo que hay que subir y mantener:
+súbelo a tu Archive / GitHub Pages y ábrelo en cada ordenador.
+Los datos viven en cada ordenador (su archivo de trabajo y su
+carpeta), así que las dos máquinas nunca se pisan.
 
-4 · LAS NOTAS DEL PANEL, FUERA
-Ya no salen los textos de «Generando ahora: cada
-fragmento…» ni «Revisando ahora con su propio
-motor…». Los números quedan; la explicación, no.
+AL ESTRENARLA EN CADA ORDENADOR
+- Trae sola lo guardado por la copia anterior de ese ordenador
+  (primero busca la de casa, después la del portátil) y lo pasa a
+  sus claves nuevas «maquina-iris-the80s». Lo viejo NO se borra:
+  queda como respaldo. El registro de la app cuenta qué ha migrado
+  y de qué copia venía.
+- Te pide UNA sola carpeta: la «Carpeta de la Máquina». Dentro crea
+  dos subcarpetas:
+    · «Libros terminados» — una subcarpeta por libro terminado.
+    · «Copias de seguridad» — las copias automáticas, con fecha
+      en el nombre y un máximo de 10.
+  Si la saltas, la app funciona igual y te la pedirá al terminar
+  un libro; también está en «Más opciones → Carpeta de la Máquina».
+
+LOS LIBROS TERMINADOS YA NO VIVEN DENTRO
+Al marcar un libro «Listo para KDP» o «Publicado» en
+«8 · Versión final», la app lo exporta a tu carpeta (EPUB, portada,
+ficha.json y pack-kdp.json si está generado), lo verifica en el
+disco y SOLO entonces lo saca de la app: aquí queda una ficha
+ligera con el título, la nota y dónde está. Si la exportación
+falla o la cancelas, el libro queda intacto dentro. Los terminados
+que ya estuvieran dentro tienen su botón «Exportar y sacar de la
+app». Sin selector de carpeta (fuera de Chrome), los terminados se
+descargan a Descargas y el libro solo sale si tú confirmas que los
+has visto.
+
+ARCHIVO DE TRABAJO
+El archivo nuevo se sugiere como «maquina-the80s.json». Los
+archivos y respaldos viejos (maquina.json, maquina-casa.json,
+maquina-portatil.json y los respaldos de hibernación de las copias
+anteriores) se siguen leyendo igual: la importación va por
+contenido, no por nombre.
+
+MOTOR LOCAL (LM Studio)
+Esperas largas y seguras en las dos máquinas: 600 s sin el primer
+fragmento y 300 s de silencio después, con 3 reintentos; la cola
+trabaja de uno en uno. En un ordenador pequeño rinde más un modelo
+ligero (tipo Qwen2.5 7B Instruct) para escribir y reservar el
+grande para revisar; en uno potente, el grande puede con todo.
+El piloto del motor y el botón «Motor LM Studio» van juntos en el
+inicio.
+
+CREAR, TODO JUNTO
+Un solo botón «➕ Crear» en el inicio: dentro eliges libro suelto,
+trilogía o saga nueva, o continuación de un libro tuyo. El flujo de
+después no cambia: idea → personajes → biblia → escaleta.
+
+ESTÉTICA
+Los azules de siempre, con un guiño a la máquina de escribir:
+tipografía de máquina local en cabeceras y etiquetas, regla de
+carro bajo el título, teclas con borde en los botones principales
+y papel crema donde se lee y se escribe el capítulo. Sin imágenes
+ni fuentes descargadas: sigue ligera y offline (593.682 bytes).
+
+La base v22 (copia OEM) no se ha tocado: sigue en
+maquina-oem-mejorada/index.html por si hiciera falta volver.
+
+CAMBIOS POSTERIORES
+- 2026-12-25: retirado el botón «Qué no hace esta copia» y su
+  pantalla entera, por orden de David (con la versión única The 80s
+  ya no servía). Sin restos: ni botón, ni pantalla, ni referencias.
+  La versión sigue siendo v23-2026-12-25-the80s y el archivo queda
+  en 587.556 bytes.
+- 2026-12-25: retirada también la caja informativa del inicio
+  «Una sola Máquina para los dos ordenadores», por orden de David
+  (ya lo sabe y le estorbaba a la vista). Solo se quita el cartel:
+  la migración automática al estrenarla sigue funcionando igual y
+  la línea de versión del inicio no se ha tocado. El archivo queda
+  en 587.086 bytes.
+- 2026-12-25: la hibernación del inicio va ahora agrupada en un
+  solo cajón, por orden de David: dentro del mismo panel con borde
+  y fondo van el botón «❄ Hibernar», su explicación breve y, cuando
+  hay trabajo hibernado, su caja de estado con «Retomar donde
+  hibernaste». Sin trabajo hibernado, el cajón enseña solo el botón
+  y la explicación, sin caja vacía. El funcionamiento no cambia:
+  hibernar congela igual y retomar sigue donde iba. El archivo
+  queda en 587.350 bytes.
+- 2026-12-25: los terminados, redefinidos por David. En el INICIO,
+  la sección «★ Libros terminados» enseña SOLO los nombres de los
+  libros terminados (y si no hay ninguno, una sola línea breve):
+  ni fichas, ni descargas, ni botones por libro. El trabajo de
+  publicación vive en la pantalla «★ Libros terminados», donde
+  cada libro exportado trae su taller:
+    · «🎨 Prompt de la carátula»: lo compone la app con los datos
+      guardados del libro (título, autora Iris Alcázar, género,
+      subgénero, temática, tono, esencia de la Voz y huecos para
+      lo que la imagen debe y no debe llevar), listo para copiar
+      y para guardarse en su carpeta como prompt-caratula.txt.
+      La imagen la crea David fuera, como siempre.
+    · «📝 Sinopsis y presentación»: se genera con el motor desde
+      la ficha guardada (idea, canon, personajes), con las voces
+      de la casa: sinopsis corta, descripción para Amazon y 3
+      frases de presentación, todo editable; se guarda en la
+      carpeta como sinopsis-y-presentacion.txt y en la ficha. Si
+      a un libro le falta idea y canon en su ficha, la app lo dice
+      y pide pegar un texto base: no se inventa el libro.
+    · «📦 Preparar para Amazon»: monta en su carpeta la carpeta
+      pack-amazon/ con descripcion.txt (lista para pegar) y la
+      hoja medidas.txt de cada formato con las medidas reales de
+      KDP: Kindle (portada frontal 2560 × 1600 px), tapa blanda
+      (lienzo completo con sangrado de 3,2 mm, margen de
+      seguridad de 9,5 mm y lomo = páginas × 0,0572 mm en papel
+      blanco, 0,0635 mm en crema) y tapa dura (tablero = corte
+      + 5/+ 6 mm, lomo = páginas × grueso + 4,8 mm, vuelta de
+      15 mm y bisagra de 10 mm). Páginas y tamaño de corte salen
+      de la ficha del libro; si faltan, se estima desde las
+      palabras (unas 250 por página, corte por defecto
+      15,24 × 22,86 cm) y la hoja lo avisa en grande.
+  La exportación al terminar gana dos archivos: indice.md (la
+  lista numerada de capítulos, tal como va en el libro) y
+  prompt-caratula.txt si el prompt ya estaba generado. La ficha
+  ligera que queda en la app guarda además una foto de los datos
+  del libro (idea, canon compacto, personajes, títulos de
+  capítulo) para poder hacer todo esto sin que el libro entero
+  siga dentro. Lo demás no se ha tocado: claves y migración,
+  carpeta madre y copias, candado de fases, géneros, las dos
+  voces byte a byte, el profesor como prompt, la hibernación
+  agrupada, el motor pegado y la creación unida. La versión sigue
+  siendo v23-2026-12-25-the80s y el archivo queda en 620.727 bytes.
+- 2026-12-25: dos retiradas más en la pantalla del motor, por
+  orden de David. (1) Fuera el selector de ordenador: los botones
+  «Este mismo aparato» y «El ordenador grande (casa)» que cargaban
+  la dirección de LM Studio, y su lógica. La dirección queda como
+  campo libre y las esperas (600 s / 300 s) y la cola de uno en
+  uno quedan fijas y unificadas, sin depender de ninguna elección
+  de máquina. (2) Fuera los dos bloques de texto explicativo de
+  esa pantalla: el párrafo «Qué modelo en cada ordenador…» entero
+  y el bloque «Especialista en IA · qué motor para qué texto…»
+  entero. Se quitan los carteles, no el funcionamiento: la lista
+  de modelos sigue trayéndose sola, la copia sigue eligiendo el
+  mejor modelo de chat y descartando los que no sirven para
+  escribir, y el criterio de la Especialista sigue trabajando
+  dentro de los encargos sin verse. La versión sigue siendo
+  v23-2026-12-25-the80s y el archivo queda en 619.076 bytes.
+- 2026-12-25: la hibernación, en el mismo cajón en todas las
+  pantallas, por orden de David (repitió la captura del inicio con
+  el botón, la explicación y la caja de «Trabajo hibernado»
+  sueltos). Revisadas todas las apariciones de Hibernar/Retomar:
+  en el inicio el trío ya vivía dentro de su cajón, pero el cajón
+  se veía débil (fondo casi igual que la página y borde fino), así
+  que ahora lleva fondo más marcado y borde doble para que se lea
+  como una sola caja. Y quedaban tres botones de hibernar sueltos
+  con su explicación: el de la saga, el de la cola y el del libro.
+  Cada uno vive ya en su propio cajón con borde y fondo, junto a
+  su explicación, y su texto recuerda que el «Retomar» vive en el
+  cajón del inicio (no hay dos bloques completos duplicados: el
+  trío entero —Hibernar, explicación y Trabajo hibernado con
+  Retomar— sigue existiendo solo en el inicio). La versión sigue
+  siendo v23-2026-12-25-the80s y el archivo queda en 619.732 bytes.
+- 2026-12-25: las tarjetas de saga del inicio, como pidió David:
+  fuera la barra y el porcentaje de avance («0% de la saga») y
+  fuera las etiquetas de la tarjeta, porque qué libros están
+  terminados ya se ve en Libros terminados. Ahora cada tarjeta
+  enseña solo el nombre de la saga, una línea por libro con su
+  título y su posición («Libro 1 de 3», «Libro 2 de 3»…) —si el
+  libro aún no está creado, solo su posición— y el botón «Abrir
+  la saga». En la pantalla de la saga, la lista de libros ya
+  enseñaba título y posición, con el estado breve de cada libro
+  debajo, y así se queda. No se ha tocado ningún dato de sagas
+  ni de libros: es solo cómo se enseña. La versión sigue siendo
+  v23-2026-12-25-the80s y el archivo queda en 619.754 bytes.
+- 2026-12-25: la «Guía anti IA» ya NO se lee dentro de la app, por
+  orden de David (la misma que ya dio con los consejos del
+  profesor): fuera el botón «Guía anti IA» de Más opciones, fuera
+  su pantalla entera con la guía completa para leer, y fuera la
+  constante con el texto íntegro de la guía. Sin restos: ni botón,
+  ni pantalla, ni referencias (las dos frases que apuntaban a la
+  pantalla retirada, en Revisión y en Voz, se han adaptado). La
+  guía trabaja solo por dentro, aplicada en automático: al
+  escribir, sus reglas en positivo viajan en el sistema de cada
+  encargo de capítulo; al revisar, cada pasada cuenta las 17
+  señales (con las tres del añadido del 22-12-2026: antítesis «no
+  es X, es Y», circunloquios y discutir con nadie), aplica la
+  reescritura en 8 pasos en ese orden y la prueba de las 5
+  preguntas, y el resultado nombra las señales una a una. Al
+  completarla contra su texto canónico (guia-texto-sin-ia.txt)
+  faltaban dos cosas y se han metido solo como prompt interno:
+  la señal 14 en las reglas de escritura (nada de datos inventados
+  con buena cara) y la prohibición de fiarse de un detector
+  automático como prueba en la reescritura. El registro de trabajo
+  anota «Con la guía anti IA de David (aplicada)» en cada capítulo
+  y en cada revisión, como ya hace con el profesor. Verificado:
+  sintaxis correcta y sonda que construye un encargo de capítulo
+  y una pasada de revisión y encuentra dentro las reglas, los 8
+  pasos en orden, las 5 preguntas y las 17 señales. Las dos voces
+  quedan byte a byte como estaban. La versión sigue siendo
+  v23-2026-12-25-the80s y el archivo queda en 606.262 bytes.
+- 2026-12-25: «Subir libro y arreglar» ya lo hace TODO con todo lo
+  nuevo, por orden de David («si lo tiene que rehacer, que lo
+  rehaga»). Al subir un libro (archivo o texto pegado), la copia ya
+  no deja a David en la pantalla de revisión para que lo arranque a
+  mano: pregunta UNA vez el género si la ficha no lo trae (panel con
+  los selectores de siempre —checks de género, subgénero y temática
+  y radios de tono—, preseleccionando lo detectado en local en el
+  título y las primeras páginas, 0 tokens; lo elegido queda guardado
+  en la ficha con sus prompts por género), enseña UNA sola
+  confirmación con la estimación (capítulos × 2 llamadas base, hasta
+  8 por capítulo si entran los rehaceres) y, al tocar «Arreglarlo
+  todo», corre el arreglo entero con el motor elegido: por capítulo,
+  pasada completa de revisión (Lector 0 + guía anti IA aplicada:
+  reglas en positivo, reescritura en 8 pasos, prueba de las 5
+  preguntas y olor contado sobre las 17 señales + consejos del
+  profesor de revisión + Voz de Iris y Voz de David + prompts por
+  género) y pasada de Corrector profesional (profesor corrector).
+  Si el capítulo no llega al corte de la casa —el del análisis
+  estricto: nota 4,5/5 y olor 15/100—, se REHACE entero (misma
+  historia, mismos personajes y mismo orden de escenas; cambia toda
+  la escritura, con canon compacto, género, voces, guía en positivo
+  y consejos del profesor de capítulo) y se vuelve a medir: máximo
+  2 rehaceres por capítulo. El registro anota por capítulo
+  «revisado» o «rehecho (vuelta n)», y el informe final dice por
+  capítulo nota y olor antes → después, su nota del Corrector y qué
+  se aplicó; el capítulo que ni con 2 rehaceres llega queda señalado
+  con su nota honesta, sin maquillar. El archivo original no se toca
+  nunca (se trabaja sobre la copia guardada, como siempre), cada
+  capítulo terminado queda guardado y la cola se puede parar y
+  seguir. Bajo el botón, la línea nueva: «Lector 0 + anti IA +
+  profesor + voces + género: lo arregla todo, y rehace el capítulo
+  que no llegue». De propina, la sonda cazó un resto de la retirada
+  de la «Guía anti IA»: «guia» seguía en la lista de pantallas sin
+  existir ya su pantalla, y eso rompía la navegación a mitad de
+  lista (las pantallas posteriores —subir, terminados, pegar, vivo—
+  no se enseñaban bien); retirado el nombre de la lista.
+  Verificado: node --check correcto y sonda en jsdom con motor
+  simulado y libro de 2 capítulos —el que pasa se queda revisado
+  (4,6/5 · 9/100) y el que sale bajo (3,1/5 · 58/100) dispara el
+  rehacer (vuelta 1), se mide de nuevo y llega (4,7/5 · 8/100)—,
+  con la pregunta de género, la confirmación con estimación
+  («entre 4 y 16 llamadas») y el informe antes → después en verde.
+  La versión sigue siendo v23-2026-12-25-the80s y el archivo queda
+  en 629.782 bytes.
+- 2026-12-25: los respaldos que David pulsa a mano caen TAMBIÉN en
+  su Carpeta de la Máquina, como pidió él («que me lo haga también
+  en la carpeta que yo he creado, para que lo guarde todo ahí»).
+  Toda acción de respaldo o exportación a mano —«⬇ Exportar JSON»
+  del inicio (tanto si sale por «Guardar como» como por descarga),
+  «Exportar todo en ZIP», «Descargar respaldo completo», el
+  respaldo que descarga ❄ Hibernar y las exportaciones en JSON/ZIP
+  de un libro— deja ADEMÁS una copia idéntica en la subcarpeta
+  «Copias de seguridad», con la fecha y la hora (hasta los
+  segundos) en el nombre: maquina-the80s-todos-los-libros-AAAA-
+  MM-DD-HHMMSS.json, maquina-the80s-respaldo-AAAA-MM-DD-HHMMSS
+  .json, etc. La descarga de siempre no cambia. Ninguna copia pisa
+  a otra: el nombre se reserva en el acto (dos respaldos en el
+  mismo segundo salen con -2) y, si en la carpeta ya hay una con
+  ese nombre de otra sesión, se añade -2, -3… hasta dar con uno
+  libre. Si la Carpeta de la Máquina no está elegida, al pulsar el
+  respaldo la app ofrece elegirla en ese momento; si David lo
+  salta, se descarga como hasta ahora y el registro anota «sin
+  copia en tu carpeta: no está elegida». Sin selector de carpeta
+  en el navegador, queda la descarga y el aviso honesto de
+  siempre. Cada copia guardada en la carpeta queda anotada en el
+  registro con su nombre de archivo («Copia en tu carpeta
+  («Copias de seguridad»/…)»), para comprobarlo sin abrir la
+  carpeta. Las copias automáticas de los hitos de guardado no se
+  han tocado: siguen como estaban, sin duplicar trabajo.
+  Verificado: node --check correcto y sonda en jsdom con carpeta
+  simulada en verde entera —con carpeta elegida, el ZIP, el JSON
+  y dos respaldos seguidos caen fechados en «Copias de
+  seguridad» además de descargarse, sin pisarse; sin carpeta y
+  saltando la elección, el respaldo se descarga y el registro lo
+  anota—. La versión sigue siendo v23-2026-12-25-the80s y el
+  archivo queda en 634.276 bytes.
