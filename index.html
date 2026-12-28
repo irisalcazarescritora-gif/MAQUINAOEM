@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icono-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="icono-180.png" />
     <meta name="theme-color" content="#0d1b2e" />
-    <meta name="maquina-version" content="v99-2026-12-28-the80s" />
+    <meta name="maquina-version" content="v101-2026-12-28-the80s" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>Máquina de escribir de los 80</title>
@@ -623,6 +623,7 @@
       <section id="scr-inicio">
         <div class="carcasa-papel">
         <h1>Máquina de escribir de los 80 <span id="version-cabecera"></span></h1>
+        <div id="cartel-prioridad" class="oculto"></div>
         
 
         <div class="fila-motor">
@@ -657,6 +658,8 @@
         <button class="btn-granate tecla" id="btn-ir-cola" style="min-height:68px;font-size:20px">▶ Continuar todo lo pendiente</button>
         
         <div id="mensaje-continuar-todo"></div>
+        <button class="btn-granate" id="btn-pausar-todo" style="min-height:56px">⏸ Pausar todo</button>
+        <p class="ayuda">Para las dos colas en cuanto termine la pieza en curso, y nada se mueve hasta que toques «Reanudar todo» en el cartel de arriba. Para mandar un libro primero, ábrelo y usa sus botones «⏩ … primero».</p>
         
 
         <div class="hueco"></div>
@@ -676,6 +679,7 @@
           <button type="button" class="btn-pequeno" id="btn-titulos">🏷 Poner título a los libros sin título</button>
         </div>
         <div id="bloque-en-curso">
+          <p class="ayuda">El mapa de todo lo tuyo, en el orden de tu plan: primero la idea y su mundo, después los capítulos, después la revisión, y al final el libro terminado con su sinopsis y su carátula. Cada tarjeta dice por dónde va y su botón «Continuar donde iba» te lleva al paso exacto.</p>
           <div id="lista-libros"></div>
           <p class="suave pequeno" id="sin-libros">Todavía no hay libros en esta copia. Crea uno nuevo o importa los de la Máquina principal.</p>
         </div>
@@ -1236,14 +1240,39 @@
         </div>
 
         <div class="hueco"></div>
-        <button class="paso" id="paso-personajes"><span class="num">1</span><span class="txt"><b>Personajes</b><span>Van primero: fichas editables una a una, antes de escribir nada.</span></span></button>
-        <button class="paso" id="paso-idea"><span class="num">2</span><span class="txt"><b>Idea</b><span>Tu idea o tu manuscrito, tal cual lo escribiste.</span></span></button>
-        <button class="paso" id="paso-escaleta"><span class="num">3</span><span class="txt"><b>Estructura / escaleta</b><span>Un punto por capítulo, editable, subible y bajable.</span></span></button>
-        <button class="paso" id="paso-dialogo"><span class="num">4</span><span class="txt"><b>Diálogo</b><span>Cómo habla cada personaje: voces y subtexto.</span></span></button>
-        <button class="paso" id="paso-mundo"><span class="num">5</span><span class="txt"><b>Mundo / atmósfera</b><span>La biblia y el canon: reglas que no se pueden romper.</span></span></button>
-        <button class="paso" id="paso-estilo"><span class="num">6</span><span class="txt"><b>Estilo</b><span>Voz, punto de vista, tiempo verbal y tono del libro.</span></span></button>
-        <button class="paso" id="paso-capitulos"><span class="num">7</span><span class="txt"><b>Escribir capítulos</b><span>Todos de golpe o uno a uno, con tu LM Studio.</span></span></button>
-        <button class="paso" id="paso-revision"><span class="num">8</span><span class="txt"><b>Revisión Lector 0 + anti IA y versión final</b><span>Medición honesta por capítulo, revisión final de la novela entera y descargas.</span></span></button>
+        <button class="paso" id="paso-premisa"><span class="num">1</span><span class="txt"><b>Premisa y final definido</b><span>La pregunta que duele, el precio y cómo termina: antes que nada.</span></span></button>
+        <button class="paso" id="paso-personajes"><span class="num">2</span><span class="txt"><b>Personajes</b><span>Van primero: fichas editables una a una, antes de escribir nada.</span></span></button>
+        <button class="paso" id="paso-idea"><span class="num">✎</span><span class="txt"><b>Idea</b><span>Tu idea o tu manuscrito, tal cual lo escribiste.</span></span></button>
+        <button class="paso" id="paso-escaleta"><span class="num">5</span><span class="txt"><b>Estructura / escaleta</b><span>Un punto por capítulo, editable, subible y bajable.</span></span></button>
+        <button class="paso" id="paso-dialogo"><span class="num">6</span><span class="txt"><b>Diálogo</b><span>Cómo habla cada personaje: voces y subtexto.</span></span></button>
+        <button class="paso" id="paso-mundo"><span class="num">3</span><span class="txt"><b>Mundo / atmósfera</b><span>La biblia y el canon: reglas que no se pueden romper.</span></span></button>
+        <button class="paso" id="paso-investigacion"><span class="num">4</span><span class="txt"><b>Investigación</b><span>Los hechos reales que la novela necesita: oficios, lugares, leyes, lenguaje.</span></span></button>
+        <button class="paso" id="paso-estilo"><span class="num">7</span><span class="txt"><b>Estilo</b><span>Voz, punto de vista, tiempo verbal y tono del libro.</span></span></button>
+        <button class="paso" id="paso-prueba"><span class="num">8</span><span class="txt"><b>Páginas de prueba de tono</b><span>El arranque escrito y medido por el portero: la voz aprobada antes de los capítulos.</span></span></button>
+        <button class="paso" id="paso-capitulos"><span class="num">9</span><span class="txt"><b>Escribir capítulos</b><span>Todos de golpe o uno a uno, con tu LM Studio.</span></span></button>
+        <button class="paso" id="paso-revision"><span class="num">10</span><span class="txt"><b>Revisión Lector 0 + anti IA y versión final</b><span>Medición honesta por capítulo, revisión final de la novela entera y descargas.</span></span></button>
+        <div class="fila">
+          <button class="btn-dorado" id="btn-prio-escribir">⏩ Escribir este libro primero</button>
+          <button class="btn-dorado" id="btn-prio-revisar">⏩ Revisar este libro primero</button>
+        </div>
+        <p class="ayuda">Tu prioridad manda: se pausa todo lo demás y la Máquina se pone solo con este libro. Al terminar, todo sigue pausado hasta que toques «Reanudar todo».</p>
+
+        <div class="panel" id="panel-ritmo-topicos">
+          <h3 style="margin-top:0">🚫 Tópicos a evitar y ritmo de trabajo</h3>
+          <p class="ayuda">Los tópicos se rellenan solos desde el género cuando la cola pasa por el libro; lo que dejes aquí manda en cada encargo como prohibición expresa. El ritmo es tu plan, sin candado: palabras por sesión y fecha objetivo (salen en el «¿Cómo va?»).</p>
+          <label class="pequeno">Tópicos a evitar en este libro
+            <textarea id="libro-topicos" style="min-height:90px"></textarea>
+          </label>
+          <div class="fila">
+            <label class="pequeno">Palabras por sesión
+              <input type="number" id="libro-ritmo" min="0" step="100" style="width:130px">
+            </label>
+            <label class="pequeno">Fecha objetivo
+              <input type="date" id="libro-fecha-objetivo">
+            </label>
+          </div>
+          <p class="suave pequeno" id="mensaje-ritmo"></p>
+        </div>
 
         <div class="panel" id="panel-medidores">
           <h3 style="margin-top:0">Medidores del libro</h3>
@@ -4366,18 +4395,16 @@ function crearPanelesRegistro(){
     if (!sec || sec.querySelector(".registro-panel")) return;
     var panel = document.createElement("div");
     panel.className = "registro-panel";
-    /* v99 (orden de David): en la ficha del libro NO se muestra la
-       ventana de lo que se está generando (enseñaba la pieza de
-       otro libro y confundía). Su panel lleva solo las líneas del
-       registro; el texto en vivo se queda en el monitor de cada
-       columna y en el panel de motores. */
-    var esFichaLibro = d.scr === "scr-libro";
+    /* v99: la ficha sin la ventana. v100 (orden de David: «esto
+       no lo muestres»): la ventana con el texto que se está
+       generando no se muestra EN NINGUNA pantalla. Ningún panel
+       de registro lleva ya la ventana crema ni la línea de
+       «generando…»: quedan las líneas del registro, que es como
+       se comprueba el trabajo sin ver el texto a medio hacer. */
     panel.innerHTML = '<div class="registro-cab"><h3>📟 Registro en vivo</h3><button type="button" class="btn-pequeno registro-como-va">📋 ¿Cómo va?</button><button type="button" class="btn-pequeno registro-descargar">📥 Descargar registros por día</button><button type="button" class="btn-pequeno registro-borrar">Borrar vista</button></div>' +
       '<p class="ayuda">Lo que tu LM Studio va haciendo, segundo a segundo, estilo los registros de Bionic. Sin llamadas extra: solo enseña lo que ya está pasando.</p>' +
       '<p class="registro-despierto wake-estado">Modo despierto: desactivado</p>' +
       '<p class="modelo-estado" style="font-weight:700;margin:4px 0">Modelo: sin comprobar</p>' +
-      (esFichaLibro ? '' : '<div class="registro-vivo oculto" aria-live="polite"></div>' +
-      '<div class="vivo-preview oculto" aria-live="polite"></div>') +
       '<div class="registro-lineas"></div>';
     panel.querySelector(".registro-borrar").addEventListener("click", registroBorrar);
     panel.querySelector(".registro-como-va").addEventListener("click", abrirComoVa);
@@ -4446,6 +4473,14 @@ function datosComoVa(){
     frase = "Sin nada en marcha.";
   }
   var lineas = [frase];
+  if (estado.pausaTotal) lineas.push("⏸ TODO PAUSADO por tu orden: nada se mueve hasta que toques «Reanudar todo».");
+  if (estado.prioridad){
+    var lPri = (estado.libros || []).find(function(x){ return x.id === estado.prioridad.libroId; });
+    if (lPri) lineas.push("⏩ Haciendo primero: «" + (lPri.titulo || "Sin título") + "» (" + (estado.prioridad.tarea === "escribir" ? "escribirlo" : "revisarlo") + "); todo lo demás espera pausado.");
+  }
+  (estado.libros || []).filter(function(l){ return l.ritmoSesion || l.fechaObjetivo; }).forEach(function(l){
+    lineas.push("Ritmo de «" + (l.titulo || "Sin título") + "»: " + (l.ritmoSesion ? l.ritmoSesion + " palabras por sesión" : "sin palabras por sesión fijadas") + (l.fechaObjetivo ? " · fecha objetivo: " + l.fechaObjetivo : "") + ".");
+  });
   var pct = null;
   if (libroT){
     lineas.push("Libro: «" + (libroT.titulo || "Sin título") + "».");
@@ -5260,7 +5295,7 @@ function aplicarPlegados(){
   var ui = uiDe(estado);
   estado.ui = ui;
   var tituloCurso = $("titulo-en-curso");
-  if (tituloCurso) tituloCurso.textContent = "Mis libros en curso (" + librosEnCurso().length + ")";
+  if (tituloCurso) tituloCurso.textContent = "📚 Tu biblioteca (" + estado.libros.length + ")";
   /* v99 (orden de David): fuera los botones de minimizar y todo
      siempre a la vista. Los bloques ya no se pliegan nunca. */
   var bloqueCurso = $("bloque-en-curso");
@@ -5586,6 +5621,127 @@ function idsColasUnidas(){
   });
   return ids;
 }
+
+/* ================= v100: pausar todo y «haz primero esto» =================
+   Orden de David (2026-12-28): un mando para pararlo TODO y
+   otro para que la Máquina haga primero lo que él pida —
+   escribir un libro en concreto o revisar uno en concreto —
+   mientras el resto espera pausado. Al terminar la prioridad
+   nada se reanuda solo: decide él con «Reanudar todo». */
+function pintarCartelPrioridad(){
+  var c = $("cartel-prioridad");
+  if (!c) return;
+  var html = "";
+  if (estado.prioridad){
+    var l = (estado.libros || []).find(function(x){ return x.id === estado.prioridad.libroId; });
+    html = "<p><b>⏩ Haciendo primero:</b> «" + esc(l ? (l.titulo || "Sin título") : "…") + "» (" + (estado.prioridad.tarea === "escribir" ? "escribirlo" : "revisarlo") + "). Todo lo demás está pausado.</p>";
+  } else if (estado.prioridadTerminada){
+    html = "<p><b>⏩ Prioridad terminada:</b> «" + esc(estado.prioridadTerminada.titulo) + "» ya está " + (estado.prioridadTerminada.tarea === "escribir" ? "escrito" : "revisado") + " entero. Todo sigue pausado.</p>";
+  } else if (estado.pausaTotal){
+    html = "<p><b>⏸ Todo pausado</b> por tu orden. Nada se mueve hasta que reanudes.</p>";
+  }
+  if (!html){ c.classList.add("oculto"); c.innerHTML = ""; return; }
+  c.classList.remove("oculto");
+  c.innerHTML = html + '<button class="btn-dorado" id="btn-reanudar-todo">▶ Reanudar todo</button>';
+  $("btn-reanudar-todo").addEventListener("click", reanudarTodo);
+}
+function pausarTodo(){
+  pausarAmbasColas();
+  window.__pararCola = true; window.__pararCrear = true; window.__pararRevisar = true;
+  estado.pausaTotal = true;
+  guardarEstado();
+  registroAnadir("⏸ Todo pausado: las dos colas se paran en cuanto termine la pieza en curso. Nada se mueve hasta que toques «Reanudar todo».");
+  pintarCartelPrioridad();
+}
+function reanudarTodo(){
+  /* Las colas guardadas viajan con la prioridad y, al terminar
+     esta, con su cartel de terminada: se restauran desde donde
+     estén. */
+  var guardada = (estado.prioridad && estado.prioridad.colaGuardada) || (estado.prioridadTerminada && estado.prioridadTerminada.colaGuardada);
+  if (guardada){
+    if (estado.colaEscribir) estado.colaEscribir.librosIds = guardada.escribir || estado.colaEscribir.librosIds;
+    if (estado.colaRevisar) estado.colaRevisar.librosIds = guardada.revisar || estado.colaRevisar.librosIds;
+  }
+  estado.prioridad = null;
+  estado.prioridadTerminada = null;
+  estado.pausaTotal = false;
+  [estado.colaEscribir, estado.colaRevisar, estado.colaContinuar].forEach(function(c){
+    if (!c) return;
+    c.pausada = false; c.pausadaCrear = false; c.pausadaRevisar = false;
+  });
+  window.__pararCola = false; window.__pararCrear = false; window.__pararRevisar = false;
+  guardarEstado();
+  registroAnadir("▶ Todo reanudado: las colas siguen con su orden de siempre.");
+  pintarCartelPrioridad();
+  lanzarCarriles();
+}
+function hacerPrimero(libro, tarea){
+  if (!libro) return;
+  var hecho = tarea === "escribir" ? crearHecho(libro) : revisarHecho(libro);
+  if (hecho){
+    mostrarModal("Ese libro ya está " + (tarea === "escribir" ? "escrito" : "revisado") + " entero",
+      "«" + esc(libro.titulo || "Sin título") + "» no necesita esa prioridad: ya está " + (tarea === "escribir" ? "escrito" : "revisado") + " de arriba abajo.",
+      [{ texto: "Vale", clase: "btn-dorado" }]);
+    return;
+  }
+  var modoM = modoMotoresActual();
+  if ((modoM === "escribir" && tarea === "revisar") || (modoM === "revisar" && tarea === "escribir")){
+    mostrarModal("El interruptor de motores no deja",
+      "El interruptor de motores está en «los dos a " + (modoM === "escribir" ? "escribir" : "revisar") + "» y tu prioridad es de " + (tarea === "escribir" ? "escribir" : "revisar") + ". Ponlo en «Reparto» y vuelve a tocar el botón de prioridad.",
+      [{ texto: "Vale", clase: "btn-dorado" }]);
+    return;
+  }
+  pausarAmbasColas();
+  estado.pausaTotal = true;
+  estado.prioridadTerminada = null;
+  estado.prioridad = { libroId: libro.id, tarea: tarea, colaGuardada: {
+    escribir: (estado.colaEscribir && estado.colaEscribir.librosIds || []).slice(),
+    revisar: (estado.colaRevisar && estado.colaRevisar.librosIds || []).slice()
+  } };
+  var carril = tarea === "escribir" ? "crear" : "revisar";
+  var cola = asegurarCola(carril);
+  var Cap = tarea === "escribir" ? "Crear" : "Revisar";
+  cola.librosIds = [libro.id];
+  cola.libroActual = 0; cola["libroActual" + Cap] = 0;
+  cola.pausada = false; cola["pausada" + Cap] = false;
+  /* Los carriles en marcha se paran en su siguiente control;
+     el de la prioridad arranca ya si está libre, y si no, lo
+     arranca el vigía en cuanto quede libre. */
+  window.__pararCola = true; window.__pararCrear = true; window.__pararRevisar = true;
+  guardarEstado();
+  registroAnadir("⏩ Prioridad tuya: todo pausado y la Máquina se pone SOLO con «" + (libro.titulo || "Sin título") + "» para " + (tarea === "escribir" ? "escribirlo" : "revisarlo") + ". Cuando termine, todo seguirá pausado hasta que toques «Reanudar todo».");
+  pintarCartelPrioridad();
+  ejecutarCola(carril);
+  ir("cola");
+}
+function finalizarPrioridadSiHecha(){
+  var pr = estado.prioridad;
+  if (!pr) return;
+  var l = (estado.libros || []).find(function(x){ return x.id === pr.libroId; });
+  if (!l){ estado.prioridad = null; guardarEstado(); pintarCartelPrioridad(); return; }
+  var hecho = pr.tarea === "escribir" ? crearHecho(l) : revisarHecho(l);
+  if (!hecho) return;
+  estado.prioridad = null;
+  estado.prioridadTerminada = { titulo: l.titulo || "Sin título", tarea: pr.tarea, colaGuardada: pr.colaGuardada };
+  pausarAmbasColas();
+  guardarEstado();
+  registroAnadir("⏩ Prioridad terminada: «" + (l.titulo || "Sin título") + "» ya está " + (pr.tarea === "escribir" ? "escrito" : "revisado") + " entero. Todo sigue pausado: toca «Reanudar todo» para seguir con lo demás.");
+  pintarCartelPrioridad();
+}
+function pintarBotonesPrioridad(libro){
+  var bE = $("btn-prio-escribir"), bR = $("btn-prio-revisar");
+  if (!libro) return;
+  var esPrio = estado.prioridad && estado.prioridad.libroId === libro.id;
+  if (bE){
+    bE.disabled = crearHecho(libro);
+    bE.textContent = esPrio && estado.prioridad.tarea === "escribir" ? "⏩ Este libro se está escribiendo primero" : "⏩ Escribir este libro primero";
+  }
+  if (bR){
+    bR.disabled = revisarHecho(libro);
+    bR.textContent = esPrio && estado.prioridad.tarea === "revisar" ? "⏩ Este libro se está revisando primero" : "⏩ Revisar este libro primero";
+  }
+}
+
 function pausarAmbasColas(){
   [estado.colaEscribir, estado.colaRevisar, estado.colaContinuar].forEach(function(c){
     if (!c) return;
@@ -5726,30 +5882,23 @@ function ordenarUnaPantalla(){
   var bid = $("btn-ir-dividida");
   if (bid) bid.style.display = "none";
 }
-function dibujarInicio(){
-  dibujarEstadoMotor();
-  montarPestanas();
-  dibujarRevisor();
-  aplicarPestana();
-  independenciaV98();
-  montarColumnas();
-  ordenarUnaPantalla();
-  if (typeof pintarEstadoModelo === "function") pintarEstadoModelo();
-  /* El botón principal dice lo que va a pasar: si hay una cola a
-     medias, «Continuar donde iba»; si no, «Continuar todo lo
-     pendiente». El comportamiento es el mismo botón de siempre. */
-  var btnColaIni = $("btn-ir-cola");
-  if (btnColaIni) btnColaIni.textContent = (estado.colaContinuar && estado.colaContinuar.librosIds && estado.colaContinuar.librosIds.length && !progresoCola().terminada)
-    ? "▶ Continuar donde iba" : "▶ Continuar todo lo pendiente";
-  var zona = $("lista-libros");
-  zona.innerHTML = "";
-  $("sin-libros").style.display = estado.libros.length ? "none" : "block";
-  librosEnCurso().slice().sort(function(a, b){
-    var d = avanceLibro(b) - avanceLibro(a);
-    if (d) return d;
-    return (a.titulo || "").localeCompare(b.titulo || "", "es");
-  }).forEach(function(libro){
-    try {
+
+/* v101: el estante de cada libro, según el plan de David:
+   idea -> mundo -> capítulos -> revisión -> terminado. */
+function etapaLibro(l){
+  var caps = l.capitulos || [];
+  var conTexto = caps.filter(function(c){ return palabras(c.texto) > 0; }).length;
+  if (crearHecho(l) && revisarHecho(l)) return "terminados";
+  if (crearHecho(l)) return "por-revisar";
+  if (conTexto > 0) return "escribiendo";
+  var algunaFase = ["premisa", "personajes", "biblia", "investigacion", "escaleta", "dialogo", "estilo", "prueba"].some(function(f){ return String(l[f] || "").trim(); });
+  if (algunaFase || caps.length) return "planificando";
+  return "ideas";
+}
+/* La tarjeta de siempre del inicio, ahora como función para
+   poder pintarla dentro de su estante de la biblioteca. */
+function tarjetaLibroInicio(libro){
+  try {
     var totalPalabras = libro.capitulos.reduce(function(s, c){ return s + palabras(c.texto); }, 0);
     var conTexto = libro.capitulos.filter(function(c){ return palabras(c.texto) > 0; }).length;
     var notas = libro.capitulos.filter(function(c){ return typeof c.nota === "number"; });
@@ -5782,14 +5931,78 @@ function dibujarInicio(){
       ir("libro");
     });
     div.appendChild(botonEliminarLibro(libro, function(){ dibujarInicio(); }));
-    zona.appendChild(div);
-    } catch (e) {
-      registroAnadir("⚠ La tarjeta de «" + String(libro.titulo || "Sin título") + "» no se ha podido pintar: " + (e && e.message ? e.message : e));
-      var divFallo = document.createElement("div");
-      divFallo.className = "tarjeta";
-      divFallo.innerHTML = '<p class="titulo-libro">' + esc(String(libro.titulo || "Sin título")) + '</p><p class="de-que-va sin-resumen">⚠ Este libro trae un dato raro y su tarjeta no se pinta; el libro está a salvo en tu biblioteca.</p>';
-      zona.appendChild(divFallo);
+    return div;
+  } catch (e) {
+    registroAnadir("⚠ La tarjeta de «" + String(libro.titulo || "Sin título") + "» no se ha podido pintar: " + (e && e.message ? e.message : e));
+    var divFallo = document.createElement("div");
+    divFallo.className = "tarjeta";
+    divFallo.innerHTML = '<p class="titulo-libro">' + esc(String(libro.titulo || "Sin título")) + '</p><p class="de-que-va sin-resumen">⚠ Este libro trae un dato raro y su tarjeta no se pinta; el libro está a salvo en tu biblioteca.</p>';
+    return divFallo;
+  }
+}
+
+function dibujarInicio(){
+  dibujarEstadoMotor();
+  montarPestanas();
+  dibujarRevisor();
+  aplicarPestana();
+  independenciaV98();
+  montarColumnas();
+  ordenarUnaPantalla();
+  pintarCartelPrioridad();
+  if (typeof pintarEstadoModelo === "function") pintarEstadoModelo();
+  /* El botón principal dice lo que va a pasar: si hay una cola a
+     medias, «Continuar donde iba»; si no, «Continuar todo lo
+     pendiente». El comportamiento es el mismo botón de siempre. */
+  var btnColaIni = $("btn-ir-cola");
+  if (btnColaIni) btnColaIni.textContent = (estado.colaContinuar && estado.colaContinuar.librosIds && estado.colaContinuar.librosIds.length && !progresoCola().terminada)
+    ? "▶ Continuar donde iba" : "▶ Continuar todo lo pendiente";
+  var zona = $("lista-libros");
+  zona.innerHTML = "";
+  $("sin-libros").style.display = estado.libros.length ? "none" : "block";
+  /* v101: LA BIBLIOTECA. Cada libro en su estante, en el orden
+     del plan de David: idea -> mundo -> capítulos -> revisión
+     -> terminado. Los estantes sin libros no se pintan. */
+  var gruposBib = [
+    { id: "ideas", titulo: "💡 Ideas (sin empezar)" },
+    { id: "planificando", titulo: "🧭 En planificación (creando su mundo)" },
+    { id: "escribiendo", titulo: "✒ Escribiéndose" },
+    { id: "por-revisar", titulo: "🔍 Escritos: a falta de revisar" },
+    { id: "terminados", titulo: "✅ Terminados" }
+  ];
+  var porGrupo = { "ideas": [], "planificando": [], "escribiendo": [], "por-revisar": [], "terminados": [] };
+  estado.libros.forEach(function(l){ porGrupo[etapaLibro(l)].push(l); });
+  gruposBib.forEach(function(g){
+    var librosG = porGrupo[g.id];
+    if (!librosG.length) return;
+    var h = document.createElement("h4");
+    h.className = "titulo-estante";
+    h.textContent = g.titulo + " (" + librosG.length + ")";
+    zona.appendChild(h);
+    if (g.id === "terminados"){
+      librosG.slice().sort(function(a, b){ return (a.titulo || "").localeCompare(b.titulo || "", "es"); }).forEach(function(l){
+        var p = document.createElement("p");
+        p.className = "nombre-terminado-inicio";
+        p.textContent = "★ " + (l.titulo || "Sin título");
+        zona.appendChild(p);
+      });
+      (estado.terminadosExportados || []).forEach(function(rec){
+        var p2 = document.createElement("p");
+        p2.className = "nombre-terminado-inicio";
+        p2.textContent = "★ " + (rec.titulo || "Sin título");
+        zona.appendChild(p2);
+      });
+      var nota = document.createElement("p");
+      nota.className = "ayuda";
+      nota.textContent = "Su taller de publicación (verlos, corregir algo, anotar qué hay que corregir y las carátulas) está en «★ Libros terminados», aquí abajo.";
+      zona.appendChild(nota);
+      return;
     }
+    librosG.slice().sort(function(a, b){
+      var d = avanceLibro(b) - avanceLibro(a);
+      if (d) return d;
+      return (a.titulo || "").localeCompare(b.titulo || "", "es");
+    }).forEach(function(libro){ zona.appendChild(tarjetaLibroInicio(libro)); });
   });
   try { dibujarTerminadosInicio(); } catch (e) { registroAnadir("⚠ La lista de terminados no se ha podido pintar: " + (e && e.message ? e.message : e)); }
   try { aplicarPlegados(); } catch (e) {}
@@ -7335,12 +7548,15 @@ function fasesDelLibro(libro){
   var obraCompleta = libro.capitulos.length > 0 && m.conTexto >= libro.capitulos.length;
   var revisionHecha = obraCompleta && libro.capitulos.every(function(c){ return typeof c.nota === "number"; });
   return [
+    { nombre: "Premisa y final definido", hecha: !!libro.premisa, detalle: libro.premisa ? "La pregunta que duele, el precio y el final, definidos: la historia sabe hacia dónde va." : "Primero de todo: la premisa con el final definido, antes que los personajes." },
     { nombre: "Personajes", hecha: !!libro.personajes, detalle: libro.personajes ? "Primero los personajes: fichas con deseo, herida y voz propia." : "Primero decide cuántos personajes hay y quiénes son, antes que la idea." },
     { nombre: "Idea", hecha: !!libro.idea, detalle: libro.idea ? "Tu idea está guardada tal cual la escribiste." : "Con los personajes decididos, escribe tu idea o pega tu manuscrito." },
     { nombre: "Estructura y escaleta", hecha: libro.escaleta.split("\n").filter(function(l){ return l.trim(); }).length >= 3, detalle: "Una línea por capítulo: qué pasa, qué cambia y gancho de cierre." },
     { nombre: "Diálogo", hecha: obraCompleta && revisionHecha, detalle: "Voces que se distinguen sin acotación y subtexto: se fija en su paso y se mide en la revisión." },
     { nombre: "Mundo y atmósfera", hecha: !!libro.biblia, detalle: libro.biblia ? "Biblia y canon con las reglas del mundo que no se pueden romper." : "Reglas del mundo coherentes y atmósfera sentida en escena." },
+    { nombre: "Investigación", hecha: !!libro.investigacion, detalle: libro.investigacion ? "Los hechos reales del mundo del libro, listos para usar en escena." : "Oficios, lugares, leyes y lenguaje: lo que la novela necesita saber." },
     { nombre: "Estilo", hecha: !!libro.estilo, detalle: libro.estilo ? "Voz y ajustes de escritura fijados para este libro." : "Punto de vista, tiempo verbal y tono, en su paso." },
+    { nombre: "Páginas de prueba de tono", hecha: !!libro.prueba, detalle: libro.prueba ? "El arranque escrito y aprobado por el portero: la voz de referencia de los capítulos." : "Dos o tres páginas del arranque, medidas por el Lector 0, antes de escribir capítulos." },
     { nombre: "Revisión: Lector 0 + anti IA", hecha: revisionHecha, detalle: revisionHecha ? "Obra completa y todos los capítulos medidos." : "Análisis y arreglo capítulo a capítulo, guardando la mejor versión y el antes → después." },
     { nombre: "Versión final", hecha: libro.estadoLibro === "Listo para KDP" || libro.estadoLibro === "Publicado", detalle: "Descarga en EPUB o PDF con carátula e índice cuando la revisión cierre, y marca el estado en la ficha." }
   ];
@@ -7480,12 +7696,20 @@ function dibujarLibro(){
     "<p>Olor a IA medio: <b>" + fmtOlor(m.olorMedio) + "/100</b>" + (m.olorAntes !== null ? " (antes: " + fmtOlor(m.olorAntes) + "/100)" : "") + "</p>" +
     "<p>Palabras quitadas en la revisión: <b>" + m.quitadas.toLocaleString("es-ES") + "</b> · añadidas: <b>" + m.anadidas.toLocaleString("es-ES") + "</b></p>" +
     "<p>Último revisado: <b>" + (m.ultimo || "todavía ninguno") + "</b></p>";
+  sembrarTopicosSiFaltan(libro);
+  if (document.activeElement !== $("libro-topicos")) $("libro-topicos").value = libro.topicosEvitar || "";
+  if (document.activeElement !== $("libro-ritmo")) $("libro-ritmo").value = libro.ritmoSesion || "";
+  if (document.activeElement !== $("libro-fecha-objetivo")) $("libro-fecha-objetivo").value = libro.fechaObjetivo || "";
+  pintarBotonesPrioridad(libro);
+  $("paso-premisa").classList.toggle("hecho", !!libro.premisa);
   $("paso-personajes").classList.toggle("hecho", !!libro.personajes);
   $("paso-escaleta").classList.toggle("hecho", !!libro.escaleta);
   $("paso-idea").classList.toggle("hecho", !!libro.idea);
   $("paso-dialogo").classList.toggle("hecho", !!libro.dialogo);
   $("paso-mundo").classList.toggle("hecho", !!libro.biblia);
+  $("paso-investigacion").classList.toggle("hecho", !!libro.investigacion);
   $("paso-estilo").classList.toggle("hecho", !!libro.estilo);
+  $("paso-prueba").classList.toggle("hecho", !!libro.prueba);
   var conTexto = m.conTexto;
   $("paso-capitulos").querySelector(".txt span").textContent =
     conTexto + " de " + libro.capitulos.length + " " + f.unidad + " con texto.";
@@ -7674,6 +7898,9 @@ function fichaLibro(libro){
     "LA IDEA DEL AUTOR, TAL CUAL LA ESCRIBIÓ (úsala entera, no la resumas ni la corrijas):",
     libro.idea || ""
   ];
+  if (libro.premisa) lineas.push("", "PREMISA (con el final definido: la historia va hacia ahí, no la contradigas):", libro.premisa);
+  if (libro.investigacion) lineas.push("", "INVESTIGACIÓN (hechos reales de este mundo: úsalos y no los contradigas):", libro.investigacion);
+  if (libro.topicosEvitar) lineas.push("", "TÓPICOS A EVITAR EN ESTE LIBRO (prohibidos, ni de broma):", libro.topicosEvitar);
   if (libro.dialogo) lineas.push("", "DIÁLOGO (voces y subtexto fijados):", libro.dialogo);
   if (libro.estilo) lineas.push("", "ESTILO (voz, punto de vista, tiempo verbal y tono fijados):", libro.estilo);
   if (Array.isArray(libro.diccionario) && libro.diccionario.length) lineas.push("", "PALABRAS DE LA CASA (nombres propios y palabras inventadas de este libro: se escriben exactamente así; no las marques como error ni las cambies al corregir):", libro.diccionario.join(", "));
@@ -7820,6 +8047,41 @@ var PROFESOR_REVISION = "CONSEJOS DEL PROFESOR — REVISIÓN (revisión en pasad
 var PROFESOR_CORRECTOR = "CONSEJOS DEL PROFESOR — CORRECTOR (superficie y formato; la corrección es la última pasada, cuando el texto ya no cambia de estructura): ortografía, puntuación y formato uniformes; diálogos con raya y acotaciones según la norma del español, citas entre comillas latinas; busca nombres propios y términos clave y déjalos escritos igual en todo el texto; elimina espacios dobles y espacios antes de los signos; que no queden comentarios, notas ni marcas del proceso; no sobrescribas: conserva la versión anterior.";
 var SISTEMA_ESCRITORA = "Eres una escritora profesional en español de España. Escribes prosa natural, con voz propia, frases de longitud variada, diálogo vivo y nada de relleno. Escribes como una persona que estuvo allí: ritmo roto, detalles concretos y verdaderos, emociones enseñadas y cierres sin postal (guía anti IA de la casa), y nunca introduces faltas de ortografía ni errores a propósito para parecer humana. No expliques lo que vas a hacer: entrega directamente lo pedido, sin comentarios antes ni después.\n\n" + VOZ_IRIS + "\n\n" + VOZ_DAVID + "\n\n" + GUIA_POSITIVA;
 
+
+function encargoPremisa(libro){
+  try { registroAnadir("Con consejos del profesor (fase preparación)."); } catch (e) {}
+  return fichaLibro(libro) + "\n\nTAREA: Escribe la PREMISA de este libro, con el FINAL DEFINIDO. La premisa no es un resumen bonito: es la pregunta que duele responder, con un protagonista obligado a elegir y un precio claro.\n" +
+    "Entrega solo la premisa, con estos apartados exactos:\n" +
+    "PROTAGONISTA: quién es, en una o dos líneas.\n" +
+    "QUÉ QUIERE: su deseo concreto.\n" +
+    "QUÉ SE LO IMPIDE: el obstáculo principal (persona, mundo o él mismo).\n" +
+    "QUÉ PASA SI NO LO CONSIGUE: lo que pierde, sin rebajas.\n" +
+    "EL FINAL, DEFINIDO: cómo termina la novela, en concreto: qué ha cambiado, qué se ha perdido y qué queda en pie. Sin «ya se verá»: el final manda sobre todo lo que se escriba después.\n" +
+    "Sin introducción ni cierre.\n\n" + PROFESOR_PREPARACION;
+}
+function encargoInvestigacion(libro){
+  try { registroAnadir("Con consejos del profesor (fase preparación)."); } catch (e) {}
+  return fichaLibro(libro) + "\n\nPERSONAJES:\n" + (libro.personajes || "") +
+    "\n\nBIBLIA / CANON:\n" + (libro.biblia || "") +
+    "\n\nPREMISA:\n" + (libro.premisa || "") +
+    "\n\nTAREA: Escribe la INVESTIGACIÓN de este libro: los hechos reales que la novela necesita para no patinar. Solo lo que ESTA historia va a tocar, en apartados claros: oficios y cómo se trabaja de verdad, lugares y cómo son, leyes o normas que afecten a los personajes, lenguaje propio de los grupos que salen (jerga, fórmulas, modos de hablar), y detalles materiales (objetos, precios, tiempos, distancias) que la trama vaya a usar.\n" +
+    "Cada dato, concreto y usable en una escena; lo que no sepas con seguridad, márcalo como «a comprobar» en vez de inventarlo. Entrega solo la investigación, sin introducción ni cierre.\n\n" + PROFESOR_PREPARACION;
+}
+function encargoCronologia(libro){
+  return fichaLibro(libro) + "\n\nPERSONAJES:\n" + (libro.personajes || "") +
+    "\n\nBIBLIA / CANON:\n" + (libro.biblia || "") +
+    (libro.escaleta ? "\n\nESCALETA:\n" + libro.escaleta : "") +
+    "\n\nTAREA: Escribe la CRONOLOGÍA de este libro: la línea de tiempo de los hechos que importan, en orden, una línea por hecho («Cuándo — qué pasa — a quién le afecta»). Incluye el pasado que pesa (antes de que empiece la novela) y los hechos de la trama en su orden verdadero, aunque la novela los cuente desordenados. Entrega solo la lista, sin introducción ni cierre.";
+}
+function encargoPrueba(libro){
+  try { registroAnadir("Con consejos del profesor (fase preparación)."); } catch (e) {}
+  return fichaLibro(libro) + "\n\nPERSONAJES:\n" + (libro.personajes || "") +
+    "\n\nBIBLIA / CANON:\n" + (libro.biblia || "") +
+    "\n\nESCALETA:\n" + (libro.escaleta || "") +
+    "\n\nTAREA: Escribe las PÁGINAS DE PRUEBA de esta novela: su arranque, dos o tres páginas (entre 900 y 1.200 palabras), en la voz, el punto de vista y el tono fijados en el estilo. No es un resumen ni una sinopsis: es la novela empezando, con su primera escena y su gancho, como quedará en el libro. Sirven para fijar el tono antes de escribir los capítulos: escribe como si fuera el capítulo 1 definitivo.\n" +
+    "Entrega solo el texto de las páginas, sin título ni introducción.";
+}
+
 function encargoPersonajes(libro){
   try { registroAnadir("Con consejos del profesor (fase preparación)."); } catch (e) {}
   var n = libro.numPersonajes || 5;
@@ -7954,6 +8216,7 @@ function contextoCapituloTxt(libro, indice){
      después. */
   return "CONTEXTO:\n" + fichaLibro(libro) +
     (bloqueTaller(libro) ? "\n\n" + bloqueTaller(libro) : "") +
+    (libro.prueba ? "\n\nPÁGINAS DE PRUEBA DE TONO (la voz aprobada de este libro: escribe con este mismo tono, ritmo y manera de mirar):\n" + libro.prueba : "") +
     "\n\n" + PROFESOR_CAPITULO + (indice === 0 ? "\n\n" + PROFESOR_INICIO : "") +
     "\n\nCANON COMPACTO (resumen de trabajo del canon guardado; manda sobre cualquier ocurrencia):\n" + canonParaCapituloV18(libro, indice) +
     "\n\n" + resumenAnterior(libro, indice);
@@ -8067,12 +8330,15 @@ function encargoEstilo(libro){
     "Entrega solo la guía de estilo, sin introducción ni cierre.\n\n" + PROFESOR_PREPARACION;
 }
 var PASOS = {
-  personajes: { titulo: "1 · Personajes", ayuda: "Van primero: con ellos se hace todo lo demás. Genera las fichas con LM Studio o escríbelas tú, edítalas una a una aquí abajo o en el texto entero, y guarda: lo guardado es lo que manda al crear la escaleta y los capítulos. Nadie inventa personajes por el camino.", encargo: encargoPersonajes, maxTokens: 4096 },
-  idea:       { titulo: "2 · Idea", ayuda: "Tu idea o tu manuscrito, tal cual lo escribiste: se guarda entero, sin resumir ni corregir. Puedes desarrollarla con LM Studio a partir de los personajes ya fijados.", encargo: encargoIdea, maxTokens: 4096 },
-  escaleta:   { titulo: "3 · Estructura / escaleta", ayuda: "Una línea por capítulo, numerada. Edita cada punto aquí abajo (subir, bajar, añadir, quitar) o en el texto entero, y guarda antes de escribir: al escribir se usará tu escaleta, no la original.", encargo: encargoEscaleta, maxTokens: 4096 },
-  dialogo:    { titulo: "4 · Diálogo", ayuda: "Cómo habla cada personaje: voces distinguibles sin acotación y subtexto. Se repite en cada capítulo y se mide en la revisión.", encargo: encargoDialogo, maxTokens: 4096 },
-  biblia:     { titulo: "5 · Mundo / atmósfera (biblia y canon)", ayuda: "Las reglas fijas del mundo del libro y su atmósfera. Se repiten enteras en cada capítulo y en cada revisión, para que tu IA local no se contradiga.", encargo: encargoBiblia, maxTokens: 4096 },
-  estilo:     { titulo: "6 · Estilo", ayuda: "Voz, punto de vista, tiempo verbal y tono del libro. Se repite en cada capítulo y en cada revisión.", encargo: encargoEstilo, maxTokens: 4096 }
+  premisa: { titulo: "1 · Premisa y final definido", ayuda: "La pregunta que duele del libro: quién es el protagonista, qué quiere, qué se lo impide, qué pierde si no lo consigue y CÓMO TERMINA (el final, definido y concreto). La escribe el motor desde tu idea y tu género; si la escribes o la corriges tú, manda la tuya y la cola no la toca.", encargo: encargoPremisa, maxTokens: 4096 },
+  personajes: { titulo: "2 · Personajes", ayuda: "Van primero: con ellos se hace todo lo demás. Genera las fichas con LM Studio o escríbelas tú, edítalas una a una aquí abajo o en el texto entero, y guarda: lo guardado es lo que manda al crear la escaleta y los capítulos. Nadie inventa personajes por el camino.", encargo: encargoPersonajes, maxTokens: 4096 },
+  idea:       { titulo: "Tu idea, tal cual", ayuda: "Tu idea o tu manuscrito, tal cual lo escribiste: se guarda entero, sin resumir ni corregir. Puedes desarrollarla con LM Studio a partir de los personajes ya fijados.", encargo: encargoIdea, maxTokens: 4096 },
+  investigacion: { titulo: "4 · Investigación", ayuda: "Los hechos reales que la novela necesita: oficios, lugares, leyes, lenguaje de los grupos, detalles materiales. La crea el motor tras la biblia (para que la escaleta la aproveche) y entra como contexto en cada capítulo. Editable: lo que dejes aquí manda.", encargo: encargoInvestigacion, maxTokens: 4096 },
+  escaleta:   { titulo: "5 · Estructura / escaleta", ayuda: "Una línea por capítulo, numerada. Edita cada punto aquí abajo (subir, bajar, añadir, quitar) o en el texto entero, y guarda antes de escribir: al escribir se usará tu escaleta, no la original.", encargo: encargoEscaleta, maxTokens: 4096 },
+  dialogo:    { titulo: "6 · Diálogo", ayuda: "Cómo habla cada personaje: voces distinguibles sin acotación y subtexto. Se repite en cada capítulo y se mide en la revisión.", encargo: encargoDialogo, maxTokens: 4096 },
+  biblia:     { titulo: "3 · Mundo / atmósfera (biblia y canon)", ayuda: "Las reglas fijas del mundo del libro y su atmósfera. Se repiten enteras en cada capítulo y en cada revisión, para que tu IA local no se contradiga.", encargo: encargoBiblia, maxTokens: 4096 },
+  estilo:     { titulo: "7 · Estilo", ayuda: "Voz, punto de vista, tiempo verbal y tono del libro. Se repite en cada capítulo y en cada revisión.", encargo: encargoEstilo, maxTokens: 4096 },
+  prueba:     { titulo: "8 · Páginas de prueba de tono", ayuda: "Dos o tres páginas del arranque, escritas con todo lo anterior, para fijar el tono ANTES de los capítulos. En la cola llevan portero: el Lector 0 las mide y solo quedan como referencia si pasan (si no, se regeneran, hasta 3 intentos, y se guarda la mejor). Quedan guardadas y acompañan a cada capítulo como referencia de voz.", encargo: encargoPrueba, maxTokens: 4096 }
 };
 var pasoActual = "personajes";
 /* Editores por piezas: fichas de personajes y puntos de escaleta */
@@ -8128,6 +8394,17 @@ function dibujarPasoExtra(){
     });
     zona.appendChild(anadir);
     var hueco = document.createElement("div"); hueco.className = "hueco"; zona.appendChild(hueco);
+  }
+  if (pasoActual === "biblia"){
+    var cabC = document.createElement("p");
+    cabC.innerHTML = "<b>🕰 Cronología de este libro</b><br><span class='suave'>La línea de tiempo: qué pasa antes, qué pasa después y qué no puede contradecirse. La cola la crea sola tras la biblia; si la escribes o la corriges tú, manda la tuya y no se rehace.</span>";
+    zona.appendChild(cabC);
+    var taC = document.createElement("textarea");
+    taC.value = libro.cronologia || "";
+    taC.setAttribute("aria-label", "Cronología del libro");
+    taC.addEventListener("change", function(){ libro.cronologia = taC.value; guardarEstado(); });
+    zona.appendChild(taC);
+    var huecoC = document.createElement("div"); huecoC.className = "hueco"; zona.appendChild(huecoC);
   }
   if (pasoActual === "escaleta"){
     var lineas = $("paso-texto").value.split("\n").filter(function(l){ return l.trim(); });
@@ -8206,6 +8483,30 @@ $("paso-escaleta").addEventListener("click", function(){ abrirPaso("escaleta"); 
 $("paso-dialogo").addEventListener("click", function(){ abrirPaso("dialogo"); });
 $("paso-mundo").addEventListener("click", function(){ abrirPaso("biblia"); });
 $("paso-estilo").addEventListener("click", function(){ abrirPaso("estilo"); });
+$("btn-pausar-todo").addEventListener("click", pausarTodo);
+$("btn-prio-escribir").addEventListener("click", function(){ hacerPrimero(libroActual(), "escribir"); });
+$("btn-prio-revisar").addEventListener("click", function(){ hacerPrimero(libroActual(), "revisar"); });
+$("paso-premisa").addEventListener("click", function(){ abrirPaso("premisa"); });
+$("libro-topicos").addEventListener("change", function(){
+  var l = libroActual(); if (!l) return;
+  l.topicosEvitar = $("libro-topicos").value;
+  guardarEstado();
+  var m = $("mensaje-ritmo"); if (m) m.textContent = "Tópicos guardados: mandan en cada encargo de este libro.";
+});
+$("libro-ritmo").addEventListener("change", function(){
+  var l = libroActual(); if (!l) return;
+  l.ritmoSesion = parseInt($("libro-ritmo").value, 10) || 0;
+  guardarEstado();
+  var m = $("mensaje-ritmo"); if (m) m.textContent = "Ritmo guardado.";
+});
+$("libro-fecha-objetivo").addEventListener("change", function(){
+  var l = libroActual(); if (!l) return;
+  l.fechaObjetivo = $("libro-fecha-objetivo").value || "";
+  guardarEstado();
+  var m = $("mensaje-ritmo"); if (m) m.textContent = "Fecha objetivo guardada.";
+});
+$("paso-investigacion").addEventListener("click", function(){ abrirPaso("investigacion"); });
+$("paso-prueba").addEventListener("click", function(){ abrirPaso("prueba"); });
 $("btn-paso-guardar").addEventListener("click", function(){
   var libro = libroActual(); if (!libro) return;
   libro[pasoActual] = $("paso-texto").value;
@@ -8317,19 +8618,29 @@ function extraerTituloYTexto(respuesta){
    registro lo anota. La revisión de capítulos ya escritos NO pasa
    por aquí y no se bloquea. */
 var CANDADO_FASES = {
+  premisa: { nombre: "la premisa", aviso: "Falta la premisa con el final definido: no escribo hasta que exista." },
   personajes: { nombre: "los personajes", aviso: "Faltan los personajes: no escribo hasta que existan." },
   biblia: { nombre: "la biblia", aviso: "Falta la biblia: no escribo hasta que exista." },
   escaleta: { nombre: "la escaleta", aviso: "Falta la escaleta: no escribo hasta que exista." },
+  investigacion: { nombre: "la investigación", aviso: "Falta la investigación: no escribo hasta que exista." },
   dialogo: { nombre: "el diálogo", aviso: "" },
-  estilo: { nombre: "el estilo", aviso: "" }
+  estilo: { nombre: "el estilo", aviso: "" },
+  prueba: { nombre: "las páginas de prueba", aviso: "Faltan las páginas de prueba de tono: no escribo capítulos hasta que existan." }
 };
 /* La primera fase que falta, en el orden fijo personajes → biblia
    → escaleta; null si el libro las tiene las tres guardadas. */
 function faseQueFaltaCandado(libro){
-  if (!libro) return "personajes";
+  /* v100: la cadena entera de David, en su orden: premisa ->
+     personajes -> biblia -> investigación -> escaleta ->
+     páginas de prueba. Diálogo y estilo se crean en la misma
+     pasada pero no son candado (como hasta la v99). */
+  if (!libro) return "premisa";
+  if (!String(libro.premisa || "").trim()) return "premisa";
   if (!String(libro.personajes || "").trim()) return "personajes";
   if (!String(libro.biblia || "").trim()) return "biblia";
+  if (!String(libro.investigacion || "").trim()) return "investigacion";
   if (!String(libro.escaleta || "").trim()) return "escaleta";
+  if (!String(libro.prueba || "").trim()) return "prueba";
   return null;
 }
 /* Devuelve true si el libro puede escribir. Si falta una fase:
@@ -8345,7 +8656,7 @@ function candadoFases(libro){
   if (libro){
     window.__libroId = libro.id;
     abrirPaso(falta);
-    aviso($("mensaje-paso"), "mal", "<p><b>" + CANDADO_FASES[falta].aviso + "</b></p><p>Estás en esa fase: complétala (con «Generar con LM Studio» o escribiéndola tú) y pulsa «Guardar». El orden es personajes → biblia → escaleta, y solo con las tres fases guardadas se puede mandar escribir.</p>");
+    aviso($("mensaje-paso"), "mal", "<p><b>" + CANDADO_FASES[falta].aviso + "</b></p><p>Estás en esa fase: complétala (con «Generar con LM Studio» o escribiéndola tú) y pulsa «Guardar». El orden es premisa → personajes → biblia → investigación → escaleta → páginas de prueba, y solo con la cadena guardada se puede mandar escribir.</p>");
   }
   return false;
 }
@@ -12394,9 +12705,88 @@ $("btn-cola-quitar").addEventListener("click", function(){
    la cola ya no salta el libro sin fases: crea lo que falte y sigue.
    Devuelve true si al terminar el libro tiene las tres fases.
    Lanza el error de chatLM si una creacion falla. */
+
+/* v100: los tópicos a evitar de un libro nacen de su género
+   (el «Evita:» del prompt maestro de cada categoría suya) y
+   quedan guardados con el libro, editables en su ficha. */
+function topicosDeGenero(libro){
+  try {
+    var entradas = entradasPromptsGenero(libro.subgeneros || [], libro.tematicas || [], libro.tonoSexual || "");
+    var trozos = [];
+    (entradas || []).forEach(function(e){
+      var p = (e && e.prompt) || "";
+      var i = p.indexOf("Evita:");
+      if (i < 0) return;
+      var resto = p.slice(i + 6).trim();
+      var corte = resto.indexOf(". ");
+      var frase = corte > 40 ? resto.slice(0, corte + 1) : resto.slice(0, 400);
+      if (frase) trozos.push("• (" + (e.nombre || "género") + ") " + frase);
+    });
+    return trozos.join("\n");
+  } catch (e) { return ""; }
+}
+function sembrarTopicosSiFaltan(libro){
+  if (!libro || String(libro.topicosEvitar || "").trim()) return;
+  var t = topicosDeGenero(libro);
+  if (t) libro.topicosEvitar = t;
+}
+
+
+/* v100: el portero de tono. Las páginas de prueba se miden con
+   el Lector 0 (solo la nota) y solo quedan como referencia si
+   llegan a 4/5; si no, se regeneran (hasta 3 intentos) y se
+   guarda la mejor. Honesto: si el motor no da nota legible, se
+   guarda el texto y la nota queda sin medir, dicho en el
+   registro. */
+async function pedirNotaPrueba(libro, texto, chatLM){
+  try {
+    var resp = await chatLM([
+      { role: "system", content: SISTEMA_ESCRITORA },
+      { role: "user", content: "Eres el Lector 0 de la casa: lees como un lector real y cruel, sin inflar notas. Lee estas PÁGINAS DE PRUEBA del libro «" + (libro.titulo || "Sin título") + "» y di si su TONO es el que el libro necesita (voz, ritmo, género y promesa al lector). Responde SOLO con este formato, nada más:\nNOTA: X/5\nMOTIVO: una línea.\n\nPÁGINAS DE PRUEBA:\n" + String(texto || "").slice(0, 6000) }
+    ], 300, { pedir: "«Portero de tono» de «" + (libro.titulo || "Sin título") + "»" });
+    var m = String(resp || "").match(/NOTA:\s*([0-5](?:[.,]\d+)?)/i);
+    if (!m) return null;
+    var n = parseFloat(m[1].replace(",", "."));
+    return isNaN(n) ? null : Math.max(0, Math.min(5, n));
+  } catch (e) { return null; }
+}
+async function generarPruebaConPortero(libro, chatLM){
+  var mejorTexto = "", mejorNota = -1, ultimoTexto = "";
+  for (var intento = 1; intento <= 3; intento++){
+    if (window.__pararCola || window.__pararCrear) break;
+    var texto = await chatLM([
+      { role: "system", content: SISTEMA_ESCRITORA },
+      { role: "user", content: PASOS.prueba.encargo(libro) + (bloqueTaller(libro) ? "\n\n" + bloqueTaller(libro) : "") }
+    ], PASOS.prueba.maxTokens, { pedir: "«Páginas de prueba» de «" + (libro.titulo || "Sin título") + "» (intento " + intento + ")" });
+    texto = String(texto || "").trim();
+    if (!texto) continue;
+    ultimoTexto = texto;
+    var nota = await pedirNotaPrueba(libro, texto, chatLM);
+    registroAnadir("Páginas de prueba de «" + (libro.titulo || "Sin título") + "», intento " + intento + ": nota del portero " + (nota === null ? "sin nota legible" : (Math.round(nota * 10) / 10).toString().replace(".", ",") + "/5") + ".");
+    if (nota !== null && nota > mejorNota){ mejorNota = nota; mejorTexto = texto; }
+    if (nota !== null && nota >= 4) break;
+  }
+  var elegido = mejorTexto || ultimoTexto;
+  if (elegido) libro.pruebaNota = mejorNota >= 0 ? mejorNota : null;
+  return elegido;
+}
+
 async function crearFasesQueFaltan(libro){
   var chatLM = function(mensajes, maxTokens, opciones){ opciones = opciones || {}; if (typeof opciones.__rutaLibro === "undefined") opciones.__rutaLibro = (typeof rutaPorLibro !== "undefined") ? rutaPorLibro[libro.id] : undefined; return chatLMBase(mensajes, maxTokens, opciones); };
-  var ordenFases = ["personajes", "biblia", "escaleta", "dialogo", "estilo"];
+  /* v100: antes de las fases, la siembra sin motor: los tópicos
+     del género y, si la biblia ya existía sin cronología, la
+     cronología (tolerante: si falla, se anota y se sigue). */
+  sembrarTopicosSiFaltan(libro);
+  if (String(libro.biblia || "").trim() && !String(libro.cronologia || "").trim() && !window.__pararCola && !window.__pararCrear){
+    try {
+      var textoCrono0 = await chatLM([
+        { role: "system", content: SISTEMA_ESCRITORA },
+        { role: "user", content: encargoCronologia(libro) }
+      ], 2048, { pedir: "«Cronología» de «" + (libro.titulo || "Sin título") + "»" });
+      if (String(textoCrono0 || "").trim()){ libro.cronologia = String(textoCrono0).trim(); guardarEstado(); registroAnadir("Creada la cronología de «" + (libro.titulo || "Sin título") + "» y guardada con su biblia."); }
+    } catch (eCrono0) { registroAnadir("La cronología de «" + (libro.titulo || "Sin título") + "» no se ha podido crear ahora; se puede escribir a mano en el paso de la biblia."); }
+  }
+  var ordenFases = ["premisa", "personajes", "biblia", "investigacion", "escaleta", "dialogo", "estilo", "prueba"];
   for (var i = 0; i < ordenFases.length; i++){
     if (window.__pararCola) return false;
     var claveF = ordenFases[i];
@@ -12410,11 +12800,16 @@ async function crearFasesQueFaltan(libro){
     marcarTrabajoEnMarcha({ tipo: "cola", libroId: libro.id, capitulo: 0, fase: "Creando " + CANDADO_FASES[claveF].nombre });
     var textoF = "";
     try {
-      textoF = await chatLM([
-        { role: "system", content: SISTEMA_ESCRITORA },
-        { role: "user", content: PASOS[claveF].encargo(libro) + (bloqueTaller(libro) ? "\n\n" + bloqueTaller(libro) : "") }
-      ], PASOS[claveF].maxTokens, { pedir: "\u00ab" + PASOS[claveF].titulo + "\u00bb de \u00ab" + (libro.titulo || "Sin título") + "\u00bb" });
-      if (!String(textoF || "").trim()) throw new Error("LM Studio ha devuelto vacío " + CANDADO_FASES[claveF].nombre + " de \u00ab" + (libro.titulo || "Sin título") + "\u00bb.");
+      if (claveF === "prueba"){
+        textoF = await generarPruebaConPortero(libro, chatLM);
+        if (!String(textoF || "").trim()) throw new Error("No se han podido escribir las páginas de prueba de «" + (libro.titulo || "Sin título") + "».");
+      } else {
+        textoF = await chatLM([
+          { role: "system", content: SISTEMA_ESCRITORA },
+          { role: "user", content: PASOS[claveF].encargo(libro) + (bloqueTaller(libro) ? "\n\n" + bloqueTaller(libro) : "") }
+        ], PASOS[claveF].maxTokens, { pedir: "«" + PASOS[claveF].titulo + "» de «" + (libro.titulo || "Sin título") + "»" });
+        if (!String(textoF || "").trim()) throw new Error("LM Studio ha devuelto vacío " + CANDADO_FASES[claveF].nombre + " de «" + (libro.titulo || "Sin título") + "».");
+      }
     } catch (eFase) {
       if (eFase && eFase.timeoutAgotado) throw eFase;
       if (claveF === "dialogo" || claveF === "estilo"){
@@ -12425,6 +12820,15 @@ async function crearFasesQueFaltan(libro){
     }
     libro[claveF] = String(textoF || "").trim();
     guardarEstado();
+    if (claveF === "biblia" && !String(libro.cronologia || "").trim()){
+      try {
+        var textoCrono = await chatLM([
+          { role: "system", content: SISTEMA_ESCRITORA },
+          { role: "user", content: encargoCronologia(libro) }
+        ], 2048, { pedir: "«Cronología» de «" + (libro.titulo || "Sin título") + "»" });
+        if (String(textoCrono || "").trim()){ libro.cronologia = String(textoCrono).trim(); guardarEstado(); registroAnadir("Creada la cronología de «" + (libro.titulo || "Sin título") + "» y guardada con su biblia."); }
+      } catch (eCrono) { registroAnadir("La cronología de «" + (libro.titulo || "Sin título") + "» no se ha podido crear ahora; se puede escribir a mano en el paso de la biblia."); }
+    }
     registroAnadir("Creada " + CANDADO_FASES[claveF].nombre + " de \u00ab" + (libro.titulo || "Sin título") + "\u00bb (" + palabras(libro[claveF]).toLocaleString("es-ES") + " palabras) y guardada: sigo con el libro");
   }
   return !faseQueFaltaCandado(libro);
@@ -12453,6 +12857,16 @@ function vigiaCola(){
     location.replace(location.href.split("#")[0].split("?")[0] + "?v=" + Date.now());
     return;
   }
+  /* v100: la prioridad de David manda en el vigía. Si su carril
+     quedó libre (las colas viejas se estaban parando), arranca
+     con el libro prioritario; y la prioridad terminada se
+     cierra también aquí. */
+  if (estado.prioridad && !corriendoCarril.crear && !corriendoCarril.revisar){
+    var carrilPr = estado.prioridad.tarea === "escribir" ? "crear" : "revisar";
+    var colaPr = carrilPr === "crear" ? estado.colaEscribir : estado.colaRevisar;
+    if (colaPr && colaPr.librosIds.length === 1 && colaPr.librosIds[0] === estado.prioridad.libroId) ejecutarCola(carrilPr);
+  }
+  finalizarPrioridadSiHecha();
   var cola = (estado.colaEscribir && estado.colaEscribir.enMarcha) ? estado.colaEscribir : (estado.colaRevisar && estado.colaRevisar.enMarcha) ? estado.colaRevisar : estado.colaContinuar;
   if (!cola || !cola.enMarcha) return;
   if (motorVivo.activo){ ultimaActividadCola = Date.now(); return; }
@@ -12551,7 +12965,16 @@ function revisarHecho(l){
   return !!l && l.capitulos.length > 0 &&
     l.capitulos.every(function(c){ return palabras(c.texto) === 0 || (typeof c.nota === "number" && correctorLimpio(c)); });
 }
-function lanzarCarriles(){ ejecutarCola("crear"); ejecutarCola("revisar"); }
+function lanzarCarriles(){
+  /* v100: con la pausa total de David, lanzarCarriles no mueve
+     nada; con una prioridad activa, solo arranca su carril. El
+     único camino de vuelta es «Reanudar todo». */
+  if (estado.pausaTotal){
+    if (estado.prioridad) ejecutarCola(estado.prioridad.tarea === "escribir" ? "crear" : "revisar");
+    return;
+  }
+  ejecutarCola("crear"); ejecutarCola("revisar");
+}
 
 async function ejecutarCola(carril){
   carril = carril === "revisar" ? "revisar" : "crear";
@@ -12713,6 +13136,22 @@ async function ejecutarCola(carril){
        deja: no hay nada que hacer con él. */
     if (((carril === "revisar" && modoM !== "escribir") || (carril === "crear" && modoM === "revisar")) && !miParar()){
       var conTextoLibro = libro.capitulos.some(function(c){ return palabras(c.texto) > 0; });
+      if (conTextoLibro && (!String(libro.premisa || "").trim() || !String(libro.investigacion || "").trim()) && !contextoIntentadoSesion[libro.id + "-pi"]){
+        contextoIntentadoSesion[libro.id + "-pi"] = true;
+        try {
+          await piezaConRuta(rutaRevM, async function(){
+            var chatP = function(mensajes, maxTokens, opciones){ opciones = opciones || {}; if (typeof opciones.__rutaLibro === "undefined") opciones.__rutaLibro = (typeof rutaPorLibro !== "undefined") ? rutaPorLibro[libro.id] : undefined; return chatLMBase(mensajes, maxTokens, opciones); };
+            if (!String(libro.premisa || "").trim()){
+              var tPr = await chatP([{ role: "system", content: SISTEMA_ESCRITORA }, { role: "user", content: encargoPremisa(libro) }], PASOS.premisa.maxTokens, { pedir: "«Premisa» de «" + (libro.titulo || "Sin título") + "»" });
+              if (String(tPr || "").trim()){ libro.premisa = String(tPr).trim(); guardarEstado(); registroAnadir("Creada la premisa de «" + (libro.titulo || "Sin título") + "» antes de revisar: la revisión ya sabe hacia qué final va el libro."); }
+            }
+            if (!String(libro.investigacion || "").trim()){
+              var tIn = await chatP([{ role: "system", content: SISTEMA_ESCRITORA }, { role: "user", content: encargoInvestigacion(libro) }], PASOS.investigacion.maxTokens, { pedir: "«Investigación» de «" + (libro.titulo || "Sin título") + "»" });
+              if (String(tIn || "").trim()){ libro.investigacion = String(tIn).trim(); guardarEstado(); registroAnadir("Creada la investigación de «" + (libro.titulo || "Sin título") + "» antes de revisar."); }
+            }
+          }, carril, libro.id);
+        } catch (ePI) { registroAnadir("«" + (libro.titulo || "Sin título") + "»: su premisa/investigación no se ha podido crear (" + (ePI && ePI.message ? ePI.message : "error") + "); la revisión sigue sin ella."); }
+      }
       if (conTextoLibro && contextoQueFalta(libro).length && !contextoIntentadoSesion[libro.id]){
         contextoIntentadoSesion[libro.id] = true;
         try { await piezaConRuta(rutaRevM, function(){ return reconstruirContextoDesdeCapitulos(libro); }, carril, libro.id); }
@@ -12834,6 +13273,7 @@ async function ejecutarCola(carril){
   } else if (miParar()){
     aviso($("mensaje-cola"), "info", "<p>Cola en pausa. Todo lo hecho queda guardado en tu archivo de trabajo: toca «Seguir» cuando quieras y continuará por el mismo libro y el mismo capítulo.</p>");
   }
+  finalizarPrioridadSiHecha();
 }
 
 /* ================= Hibernar y retomar ================= */
@@ -13147,6 +13587,10 @@ function motorGenerando(){
   return !!((typeof motorVivo !== "undefined" && motorVivo.activo) || (typeof motorVivoRev !== "undefined" && motorVivoRev.activo));
 }
 function arranqueAutomaticoTrasMotor(){
+  if (estado.pausaTotal){
+    registroAnadir("Arranque automático en espera: todo está pausado por tu orden («Pausar todo»). Nada se mueve hasta que toques «Reanudar todo».");
+    return;
+  }
   if (window.__arranqueDesdeCache){
     registroAnadir("Arranque automático en espera: estoy con la copia de emergencia del navegador, que puede no ser tu biblioteca de verdad. Cuando reconectes tu archivo de trabajo, reviso tus libros y me pongo con lo pendiente sin que toques nada.");
     return;

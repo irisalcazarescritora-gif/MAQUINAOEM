@@ -1,5 +1,59 @@
-MÁQUINA DE ESCRIBIR THE 80s — v99-2026-12-28-the80s
+MÁQUINA DE ESCRIBIR THE 80s — v101-2026-12-28-the80s
 ====================================================
+
+NOVEDAD v101 (28-12-2026) — LA BIBLIOTECA: TU PLAN,
+EN EL INICIO (sustituye a la v100)
+El inicio ya no mezcla todos los libros en una sola lista:
+ahora es TU BIBLIOTECA, con cada libro en su estante y en el
+orden de tu planteamiento de siempre:
+- 💡 Ideas (sin empezar): solo la idea, a falta de todo.
+- 🧭 En planificación (creando su mundo): premisa,
+  personajes, biblia, investigación, escaleta… en marcha.
+- ✒ Escribiéndose: capítulos a medias.
+- 🔍 Escritos: a falta de revisar: el libro entero escrito,
+  con su revisión pendiente o a medias.
+- ✅ Terminados: escritos y revisados; su taller de
+  publicación sigue en «★ Libros terminados».
+Cada tarjeta dice por dónde va el libro (capítulos, revisados,
+palabras, notas) y su botón «Continuar donde iba» te lleva al
+paso exacto: si falta una fase, a esa fase; si falta un
+capítulo, a escribirlo; si falta revisar, a la revisión. El
+flujo no cambia: crear el mundo -> escribir -> revisar ->
+sinopsis y carátula. Lo que cambia es que ahora SE VE.
+
+NOVEDAD v100 (28-12-2026) — LOS 16 PASOS, EL MANDO DE
+PRIORIDAD Y LA VENTANA FUERA (sustituye a la v99: si aún no
+la subiste, salta directo a esta)
+- LOS 16 PASOS DE ARRANQUE, TODOS AUTOMÁTICOS: la cola crea
+  las fases en este orden y sin que toques nada: 1) PREMISA
+  con el final definido, 2) personajes, 3) biblia con su
+  CRONOLOGÍA, 4) INVESTIGACIÓN (hechos reales: oficios,
+  lugares, leyes, lenguaje), 5) escaleta, 6) diálogo,
+  7) estilo y 8) PÁGINAS DE PRUEBA de tono, que llevan
+  portero: el Lector 0 las mide y solo quedan como referencia
+  si llegan a 4/5 (si no, se regeneran hasta 3 veces y se
+  guarda la mejor). Después, los capítulos. Todo queda
+  visible y editable en la ficha (botones numerados del 1 al
+  10): lo que escribas o corrijas tú, manda y no se rehace.
+  Los libros viejos reciben las fases nuevas cuando la cola
+  llegue a ellos, sin rehacer nada de lo hecho.
+- TÓPICOS A EVITAR por libro: se rellenan solos desde el
+  género y viajan como prohibición en cada encargo; se editan
+  en el panel «🚫 Tópicos a evitar y ritmo» de la ficha, junto
+  a las palabras por sesión y la fecha objetivo (que salen en
+  el «¿Cómo va?»).
+- «⏸ PAUSAR TODO» y «⏩ HAZ PRIMERO ESTO»: el botón de pausar
+  todo está en el inicio y para las dos colas; en cada libro,
+  «Escribir este libro primero» y «Revisar este libro
+  primero» pausan todo lo demás y la Máquina se pone solo
+  con ese. Al terminar, todo sigue pausado y el cartel de
+  arriba lo dice: «▶ Reanudar todo» restaura las colas y
+  sigue. Ni el arranque automático mueve nada con la pausa
+  puesta.
+- LA VENTANA DEL TEXTO, FUERA DE TODAS PARTES: ningún panel
+  enseña ya el texto que se está generando ni la línea de
+  «generando…». Quedan las líneas del registro, el avance y
+  las notas al terminar cada pieza.
 
 NOVEDAD v99 (28-12-2026) — UNA SOLA PANTALLA Y EL TALLER
 DE PUBLICACIÓN (sustituye a la v98: sube solo esta)
