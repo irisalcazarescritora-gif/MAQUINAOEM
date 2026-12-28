@@ -9,7 +9,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="icono-192.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="icono-180.png" />
     <meta name="theme-color" content="#0d1b2e" />
-    <meta name="maquina-version" content="v98-2026-12-28-the80s" />
+    <meta name="maquina-version" content="v99-2026-12-28-the80s" />
     <meta name="color-scheme" content="dark" />
     <link rel="icon" href="data:," />
     <title>Máquina de escribir de los 80</title>
@@ -575,6 +575,7 @@
          de escribir y a la derecha el Revisor, cada una con su scroll
          y su navegación. En estrecho se quedan las pestañas de siempre. */
       body.modo-columnas #columnas{ display:flex; gap:14px; align-items:flex-start; }
+      body.una-pantalla #pestanas{ display:none; }
       body.modo-columnas .columna{ flex:1 1 0; min-width:0; height:calc(100dvh - 168px); overflow-y:auto; padding:0 4px 90px 0; }
       body.modo-columnas #pestanas .pestana{ cursor:default; }
       .titulo-columna{ margin:2px 0 10px; font-size:1.3rem; }
@@ -668,7 +669,7 @@
 
         <div class="cab-seccion">
           <h3 id="titulo-en-curso">Mis libros en curso (0)</h3>
-          <button type="button" class="btn-pequeno btn-plegar" id="btn-plegar-curso" aria-expanded="true">▾ Minimizar</button>
+
           <button type="button" class="btn-pequeno" id="btn-huecos">🧹 Buscar libros huecos</button>
           <button type="button" class="btn-pequeno" id="btn-duplicados">🧹 Buscar libros duplicados</button>
           <button type="button" class="btn-pequeno" id="btn-auditar">🔍 Revisar toda la biblioteca</button>
@@ -681,7 +682,7 @@
 
         <div class="cab-seccion">
           <h3 id="titulo-terminados-inicio">★ Libros terminados (0)</h3>
-          <button type="button" class="btn-pequeno btn-plegar" id="btn-plegar-terminados" aria-expanded="true">▾ Minimizar</button>
+
         </div>
         <div id="bloque-terminados-inicio">
           <div id="lista-terminados-inicio"></div>
@@ -3112,6 +3113,11 @@ function tarjetaFichaExportada(rec){
     });
   }
   div.appendChild(bPack);
+  bloqueNotasCorreccion(div, rec, guardarEstado);
+  bloqueCaratulasAuto(div, { titulo: rec.titulo || "Sin título", autores: "Iris Alcázar y David Fernández", sinopsis: (function(){ var pp = pubDeRec(rec); return pp.sinopsisCorta || pp.sinopsisLarga || ""; })(), obj: rec,
+    portadaFn: (function(){ var f = function(){ return rec.portadaAlta || rec.portadaAuto || ""; }; f.esAlta = !!rec.portadaAlta; return f; })(),
+    alSubir: function(mini, alta){ rec.portadaAuto = mini; rec.portadaAlta = alta; },
+    alGuardar: guardarEstado });
   return div;
 }
 
@@ -3455,7 +3461,7 @@ var PANTALLAS = ["inicio", "inicio-rev", "motor", "crear-tipo", "crear", "guia",
 /* Pantallas de trabajo: en ellas se ve el panel lateral del motor
    (docked en pantalla ancha; con botón «📊 Motor» en estrecha). */
 var PANTALLAS_TRABAJO = ["paso", "capitulos", "capitulo", "revision", "cola", "dividida", "saga-ver", "libro"];
-var CARRIL_PANTALLA = { "inicio-rev": "der", "revision": "der", "terminados": "der" };
+var CARRIL_PANTALLA = { "inicio-rev": "der", "revision": "der", "terminados": "der", "subir": "der" };
 var pantallaColumna = { izq: "inicio", der: "inicio-rev" };
 function irColumna(pantalla){
   var carril = CARRIL_PANTALLA[pantalla] || "izq";
@@ -4360,12 +4366,18 @@ function crearPanelesRegistro(){
     if (!sec || sec.querySelector(".registro-panel")) return;
     var panel = document.createElement("div");
     panel.className = "registro-panel";
+    /* v99 (orden de David): en la ficha del libro NO se muestra la
+       ventana de lo que se está generando (enseñaba la pieza de
+       otro libro y confundía). Su panel lleva solo las líneas del
+       registro; el texto en vivo se queda en el monitor de cada
+       columna y en el panel de motores. */
+    var esFichaLibro = d.scr === "scr-libro";
     panel.innerHTML = '<div class="registro-cab"><h3>📟 Registro en vivo</h3><button type="button" class="btn-pequeno registro-como-va">📋 ¿Cómo va?</button><button type="button" class="btn-pequeno registro-descargar">📥 Descargar registros por día</button><button type="button" class="btn-pequeno registro-borrar">Borrar vista</button></div>' +
       '<p class="ayuda">Lo que tu LM Studio va haciendo, segundo a segundo, estilo los registros de Bionic. Sin llamadas extra: solo enseña lo que ya está pasando.</p>' +
       '<p class="registro-despierto wake-estado">Modo despierto: desactivado</p>' +
       '<p class="modelo-estado" style="font-weight:700;margin:4px 0">Modelo: sin comprobar</p>' +
-      '<div class="registro-vivo oculto" aria-live="polite"></div>' +
-      '<div class="vivo-preview oculto" aria-live="polite"></div>' +
+      (esFichaLibro ? '' : '<div class="registro-vivo oculto" aria-live="polite"></div>' +
+      '<div class="vivo-preview oculto" aria-live="polite"></div>') +
       '<div class="registro-lineas"></div>';
     panel.querySelector(".registro-borrar").addEventListener("click", registroBorrar);
     panel.querySelector(".registro-como-va").addEventListener("click", abrirComoVa);
@@ -5211,7 +5223,13 @@ function botonEliminarLibro(libro, alTerminar){
 }
 /* ================= Secciones plegables del inicio ================= */
 function librosTerminadosPropios(){
-  return estado.libros.filter(function(l){ return l.estadoLibro === "Listo para KDP" || l.estadoLibro === "Publicado"; });
+  /* v99 (lo pidió David): un libro completo y revisado entero ES un
+     terminado aunque nadie le haya tocado el estado a mano. Antes
+     solo contaban «Listo para KDP»/«Publicado» y los demás no
+     salían en ninguna lista: ni en curso, ni en terminados. */
+  return estado.libros.filter(function(l){
+    return l.estadoLibro === "Listo para KDP" || l.estadoLibro === "Publicado" || (crearHecho(l) && revisarHecho(l));
+  });
 }
 function librosEnCurso(){
   /* v98 (orden de David): en la parte de ESCRIBIR van los libros
@@ -5243,23 +5261,15 @@ function aplicarPlegados(){
   estado.ui = ui;
   var tituloCurso = $("titulo-en-curso");
   if (tituloCurso) tituloCurso.textContent = "Mis libros en curso (" + librosEnCurso().length + ")";
+  /* v99 (orden de David): fuera los botones de minimizar y todo
+     siempre a la vista. Los bloques ya no se pliegan nunca. */
   var bloqueCurso = $("bloque-en-curso");
-  if (bloqueCurso) bloqueCurso.classList.toggle("oculto", !!ui.enCursoPlegado);
-  var btnCurso = $("btn-plegar-curso");
-  if (btnCurso){
-    btnCurso.textContent = ui.enCursoPlegado ? "▸ Mostrar" : "▾ Minimizar";
-    btnCurso.setAttribute("aria-expanded", ui.enCursoPlegado ? "false" : "true");
-  }
+  if (bloqueCurso) bloqueCurso.classList.remove("oculto");
   var propios = librosTerminadosPropios();
   var tituloTerm = $("titulo-terminados-inicio");
   if (tituloTerm) tituloTerm.textContent = "★ Libros terminados (" + (propios.length + (estado.terminadosExportados || []).length) + ")";
   var bloqueTerm = $("bloque-terminados-inicio");
-  if (bloqueTerm) bloqueTerm.classList.toggle("oculto", !!ui.terminadosPlegado);
-  var btnTerm = $("btn-plegar-terminados");
-  if (btnTerm){
-    btnTerm.textContent = ui.terminadosPlegado ? "▸ Mostrar" : "▾ Minimizar";
-    btnTerm.setAttribute("aria-expanded", ui.terminadosPlegado ? "false" : "true");
-  }
+  if (bloqueTerm) bloqueTerm.classList.remove("oculto");
 }
 function dibujarTerminadosInicio(){
   /* En el inicio, de los terminados solo se ven los NOMBRES (orden de
@@ -5446,6 +5456,15 @@ function montarPestanas(){
       var b = $(id);
       if (b) z.appendChild(b);
     });
+    /* v99 (orden de David): «Subir libro y arreglar» es trabajo
+       del Revisor; su botón (y su ayuda) vive en esta zona, no
+       en el inicio de escribir. */
+    var bSubir = $("btn-ir-subir");
+    if (bSubir){
+      var aySubir = bSubir.nextElementSibling;
+      z.appendChild(bSubir);
+      if (aySubir && aySubir.classList && aySubir.classList.contains("ayuda")) z.appendChild(aySubir);
+    }
     $("btn-revisar-todo").addEventListener("click", revisarTodoPendiente);
     $("btn-ir-terminados-2").addEventListener("click", function(){ ir("terminados"); });
   }
@@ -5456,15 +5475,15 @@ function aplicarPestana(){
   var te = $("tab-escribir"), tr = $("tab-revisar");
   if (te) te.classList.toggle("activa", p === "escribir");
   if (tr) tr.classList.toggle("activa", p === "revisar");
-  var esRev = p === "revisar";
-  ["zona-cola", "btn-ir-cola", "btn-ir-crear", "titulo-en-curso", "bloque-en-curso"].forEach(function(id){
-    var e = $(id);
-    if (e && !e.classList.contains("oculto")) e.style.display = esRev ? "none" : "";
-  });
+  /* v99 (orden de David: «muestra todo»): las pestañas ya NO
+     esconden los botones de escribir. En la v98, con la pestaña
+     del Revisor activa, «Crear paso a paso», «Continuar todo» y
+     «Mis libros en curso» desaparecían del inicio y David lo
+     vivió como opciones borradas. Ahora el inicio entero se ve
+     en las dos pestañas y la zona del Revisor se suma sin tapar
+     nada. */
   var zr = $("zona-revisor");
-  if (zr) zr.style.display = esRev ? "" : "none";
-  var bt2 = $("bloque-terminados-inicio");
-  if (bt2) bt2.style.display = esRev ? "" : "none";
+  if (zr) zr.style.display = "";
   pintarPestanas();
 }
 function textoCarril(L){
@@ -5654,8 +5673,13 @@ function independenciaV98(){
 }
 var columnasMontadas = false;
 function montarColumnas(){
-  if (columnasMontadas) return;
+  /* v99 (orden de David): UNA SOLA PANTALLA. «Las dos no va
+     bien»: las columnas no se montan nunca, a ningún ancho.
+     Primero escribir y después todo lo de revisar, en la misma
+     pantalla (ordenarUnaPantalla). La función queda como no-op
+     porque dibujarInicio la sigue llamando. */
   columnasMontadas = true;
+  return;
   if (window.innerWidth < 1150) return; /* estrecho: pestañas de siempre */
   var app = $("app"), scrIni = $("scr-inicio"), scrRev = $("scr-inicio-rev");
   if (!app || !scrIni || !scrRev) return;
@@ -5665,8 +5689,8 @@ function montarColumnas(){
   var colD = document.createElement("div"); colD.id = "col-der"; colD.className = "columna";
   cols.appendChild(colI); cols.appendChild(colD);
   app.insertBefore(cols, scrIni);
-  ["inicio", "motor", "guia", "crear-tipo", "crear", "saga-crear", "saga-ver", "cola", "libro", "paso", "capitulos", "capitulo", "voz", "subir", "pegar", "vivo"].forEach(function(p){ var s = $("scr-" + p); if (s) colI.appendChild(s); });
-  ["inicio-rev", "revision", "terminados"].forEach(function(p){ var s = $("scr-" + p); if (s) colD.appendChild(s); });
+  ["inicio", "motor", "guia", "crear-tipo", "crear", "saga-crear", "saga-ver", "cola", "libro", "paso", "capitulos", "capitulo", "voz", "pegar", "vivo"].forEach(function(p){ var s = $("scr-" + p); if (s) colI.appendChild(s); });
+  ["inicio-rev", "revision", "terminados", "subir"].forEach(function(p){ var s = $("scr-" + p); if (s) colD.appendChild(s); });
   var zr = $("zona-revisor"), bt = $("bloque-terminados-inicio");
   if (zr) scrRev.appendChild(zr);
   if (bt) scrRev.appendChild(bt);
@@ -5690,6 +5714,18 @@ function montarColumnas(){
   if (scrRev.firstChild) scrRev.insertBefore(titD2, scrRev.firstChild); else scrRev.appendChild(titD2);
   pintarPestanas();
 }
+function ordenarUnaPantalla(){
+  /* v99: la vista única de David. La zona del Revisor (su cola,
+     «Revisar todo lo pendiente», «Subir libro y arreglar» y las
+     herramientas que ya vivían ahí) se coloca AL FINAL del
+     inicio: primero todo lo de escribir, después todo lo de
+     revisar, en una sola pantalla que se recorre bajando. */
+  document.body.classList.add("una-pantalla");
+  var scrIni = $("scr-inicio"), zr = $("zona-revisor");
+  if (scrIni && zr) scrIni.appendChild(zr);
+  var bid = $("btn-ir-dividida");
+  if (bid) bid.style.display = "none";
+}
 function dibujarInicio(){
   dibujarEstadoMotor();
   montarPestanas();
@@ -5697,6 +5733,7 @@ function dibujarInicio(){
   aplicarPestana();
   independenciaV98();
   montarColumnas();
+  ordenarUnaPantalla();
   if (typeof pintarEstadoModelo === "function") pintarEstadoModelo();
   /* El botón principal dice lo que va a pasar: si hay una cola a
      medias, «Continuar donde iba»; si no, «Continuar todo lo
@@ -5758,18 +5795,8 @@ function dibujarInicio(){
   try { aplicarPlegados(); } catch (e) {}
   try { dibujarColaInicio(); } catch (e) {}
 }
-$("btn-plegar-curso").addEventListener("click", function(){
-  estado.ui = uiDe(estado);
-  estado.ui.enCursoPlegado = !estado.ui.enCursoPlegado;
-  guardarEstado();
-  aplicarPlegados();
-});
-$("btn-plegar-terminados").addEventListener("click", function(){
-  estado.ui = uiDe(estado);
-  estado.ui.terminadosPlegado = !estado.ui.terminadosPlegado;
-  guardarEstado();
-  aplicarPlegados();
-});
+/* v99: los botones de plegar ya no existen (orden de David:
+   todo siempre a la vista); sus escuchas se retiran con ellos. */
 $("btn-huecos").addEventListener("click", abrirHuecos);
 
 /* ============ Títulos para los libros sin título (v68) ====
@@ -10297,6 +10324,367 @@ function bloquePackCaratula(contenedor, datos, promptInicial, sinopsisInicial){
   contenedor.appendChild(div);
   return div;
 }
+
+/* ================= v99: cuaderno de correcciones =================
+   En cada libro terminado: la lista de «qué hay que corregir» que
+   David pidió. Se escribe a mano, se guarda con el libro (o con su
+   ficha) y cada cosa se marca hecha cuando esté. Sin motor: 0
+   tokens. Corregir el texto en vivo es el botón «✏ Abrir el libro
+   y corregir» de la misma tarjeta. */
+function notasDe(obj){
+  if (!Array.isArray(obj.notasCorreccion)) obj.notasCorreccion = [];
+  return obj.notasCorreccion;
+}
+function bloqueNotasCorreccion(div, obj, alGuardar){
+  var bloque = document.createElement("div");
+  bloque.className = "pub-bloque";
+  var h = document.createElement("h4");
+  h.textContent = "📝 Qué hay que corregir en este libro";
+  bloque.appendChild(h);
+  var ay = document.createElement("p");
+  ay.className = "ayuda";
+  ay.textContent = "Apunta aquí los fallos que veas (una cosa en cada apunte) y márcalos hechos al corregirlos. Se guarda solo, con el libro.";
+  bloque.appendChild(ay);
+  var lista = document.createElement("div");
+  bloque.appendChild(lista);
+  function pintar(){
+    lista.innerHTML = "";
+    var ns = notasDe(obj);
+    if (!ns.length){
+      var p0 = document.createElement("p");
+      p0.className = "suave pequeno";
+      p0.textContent = "Nada apuntado todavía.";
+      lista.appendChild(p0);
+    }
+    ns.forEach(function(n, i){
+      var fila = document.createElement("div");
+      fila.className = "fila";
+      fila.style.alignItems = "center";
+      var cb = document.createElement("input");
+      cb.type = "checkbox";
+      cb.checked = !!n.hecha;
+      cb.setAttribute("aria-label", "Marcar hecho: " + n.texto);
+      cb.addEventListener("change", function(){ n.hecha = cb.checked; alGuardar(); pintar(); });
+      var tx = document.createElement("span");
+      tx.textContent = n.texto;
+      if (n.hecha){ tx.style.textDecoration = "line-through"; tx.className = "suave"; }
+      var bB = document.createElement("button");
+      bB.type = "button";
+      bB.className = "btn-pequeno";
+      bB.textContent = "🗑";
+      bB.setAttribute("aria-label", "Borrar el apunte: " + n.texto);
+      bB.addEventListener("click", function(){ ns.splice(i, 1); alGuardar(); pintar(); });
+      fila.appendChild(cb); fila.appendChild(tx); fila.appendChild(bB);
+      lista.appendChild(fila);
+    });
+  }
+  var filaIn = document.createElement("div");
+  filaIn.className = "fila";
+  filaIn.style.marginTop = "8px";
+  var inp = document.createElement("input");
+  inp.type = "text";
+  inp.placeholder = "Escribe qué hay que corregir…";
+  inp.style.flex = "1";
+  inp.setAttribute("aria-label", "Nuevo apunte de corrección");
+  var bAn = document.createElement("button");
+  bAn.type = "button";
+  bAn.className = "btn-pequeno";
+  bAn.textContent = "Añadir";
+  bAn.addEventListener("click", function(){
+    var t = inp.value.trim();
+    if (!t) return;
+    notasDe(obj).push({ texto: t, hecha: false });
+    inp.value = "";
+    alGuardar();
+    pintar();
+  });
+  filaIn.appendChild(inp); filaIn.appendChild(bAn);
+  bloque.appendChild(filaIn);
+  pintar();
+  div.appendChild(bloque);
+}
+
+/* ================= v99: carátulas automáticas =================
+   La app no dibuja la imagen (eso lo hacen las IA de David fuera),
+   pero con la imagen ya subida compone las DOS carátulas en la
+   medida exacta de KDP, sin motor y sin tokens:
+   - Kindle: JPG de 1600 x 2560 px con la portada.
+   - Tapa blanda: PDF de una página con portada + lomo (ancho según
+     las páginas y el papel) + contraportada (sinopsis, autores y el
+     hueco libre del código de barras), con sangrado de 3,2 mm y
+     todos los textos a 10 mm o más del borde de corte (la lección
+     de los rechazos de KDP). */
+var TRIM_PAPEL = {
+  "152x229": { nombre: "15,24 x 22,86 cm (6 x 9 in)", w: 152.4, h: 228.6 },
+  "127x203": { nombre: "12,7 x 20,32 cm (5 x 8 in)", w: 127.0, h: 203.2 },
+  "140x216": { nombre: "13,97 x 21,59 cm (5,5 x 8,5 in)", w: 139.7, h: 215.9 },
+  "156x234": { nombre: "15,6 x 23,39 cm", w: 156.0, h: 233.9 }
+};
+function cargarImagen(src){
+  return new Promise(function(res, rej){
+    var im = new Image();
+    im.onload = function(){ res(im); };
+    im.onerror = function(){ rej(new Error("la imagen de portada no se ha podido leer")); };
+    im.src = src;
+  });
+}
+function pintarPortadaCubriendo(ctx, img, x, y, w, h){
+  var esc = Math.max(w / img.width, h / img.height);
+  var dw = img.width * esc, dh = img.height * esc;
+  ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+}
+function colorMedioDe(img){
+  try {
+    var cv = document.createElement("canvas");
+    cv.width = 1; cv.height = 1;
+    var c = cv.getContext("2d");
+    c.drawImage(img, 0, 0, 1, 1);
+    var d = c.getImageData(0, 0, 1, 1).data;
+    return { r: d[0], g: d[1], b: d[2] };
+  } catch (e) { return { r: 43, g: 27, b: 36 }; }
+}
+function textoEnvuelto(ctx, texto, x, y, ancho, altoLinea, maxLineas){
+  var palabrasT = String(texto || "").split(/\s+/).filter(Boolean);
+  var lineas = [], lin = "";
+  palabrasT.forEach(function(w){
+    var prueba = lin ? lin + " " + w : w;
+    if (ctx.measureText(prueba).width > ancho && lin){ lineas.push(lin); lin = w; }
+    else lin = prueba;
+  });
+  if (lin) lineas.push(lin);
+  lineas.slice(0, maxLineas).forEach(function(l, i){ ctx.fillText(l, x, y + i * altoLinea); });
+  return Math.min(lineas.length, maxLineas);
+}
+function pdfImagenUnaPagina(jpegBuf, pxW, pxH, anchoMm, altoMm, nombre){
+  var W = (anchoMm * 72 / 25.4).toFixed(2), H = (altoMm * 72 / 25.4).toFixed(2);
+  var contenido = "q " + W + " 0 0 " + H + " 0 0 cm /Im1 Do Q";
+  var enc = new TextEncoder();
+  var partes = [], pos = 0, offsets = [0];
+  function meteTxt(s){ var b = enc.encode(s); partes.push(b); pos += b.length; }
+  function meteObj(n, s){ offsets[n] = pos; meteTxt(n + " 0 obj\n" + s + "\nendobj\n"); }
+  meteTxt("%PDF-1.4\n%\u00e2\u00e3\u00cf\u00d3\n");
+  meteObj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+  meteObj(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+  meteObj(3, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + W + " " + H + "] /Resources << /XObject << /Im1 5 0 R >> >> /Contents 4 0 R >>");
+  offsets[4] = pos;
+  meteTxt("4 0 obj\n<< /Length " + enc.encode(contenido).length + " >>\nstream\n" + contenido + "\nendstream\nendobj\n");
+  offsets[5] = pos;
+  meteTxt("5 0 obj\n<< /Type /XObject /Subtype /Image /Width " + pxW + " /Height " + pxH + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + jpegBuf.byteLength + " >>\nstream\n");
+  partes.push(new Uint8Array(jpegBuf)); pos += jpegBuf.byteLength;
+  meteTxt("\nendstream\nendobj\n");
+  var xrefPos = pos;
+  var xref = "xref\n0 6\n0000000000 65535 f \n";
+  for (var i = 1; i <= 5; i++) xref += ("0000000000" + offsets[i]).slice(-10) + " 00000 n \n";
+  meteTxt(xref + "trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n" + xrefPos + "\n%%EOF");
+  descargar(nombre, new Blob(partes, { type: "application/pdf" }));
+}
+function bloqueCaratulasAuto(div, cfg){
+  var obj = cfg.obj;
+  if (!obj.caratulaAuto) obj.caratulaAuto = { isbn: "", paginas: "", trim: "152x229", papel: "blanco" };
+  var ca = obj.caratulaAuto;
+  var bloque = document.createElement("div");
+  bloque.className = "pub-bloque";
+  var h = document.createElement("h4");
+  h.textContent = "🖨 Carátulas automáticas (Kindle y tapa blanda)";
+  bloque.appendChild(h);
+  var ay = document.createElement("p");
+  ay.className = "ayuda";
+  ay.textContent = "Con la imagen de la portada, la app compone las dos carátulas en la medida exacta de Amazon, sin salir de aquí: la de Kindle en JPG y la de tapa blanda entera en PDF (portada, lomo según las páginas y contraportada con la sinopsis y el hueco del código de barras). Los textos quedan a 10 mm o más de los bordes, que es lo que KDP pide.";
+  bloque.appendChild(ay);
+  var fuente = cfg.portadaFn();
+  var pF = document.createElement("p");
+  pF.className = "suave pequeno";
+  pF.textContent = fuente
+    ? (cfg.portadaFn.esAlta ? "Imagen de portada: la de alta calidad guardada para carátulas." : "Imagen de portada: la guardada en el libro. Si la subes otra vez con el botón de abajo, se guarda además en alta calidad y el papel sale más nítido.")
+    : "Este libro aún no tiene imagen de portada guardada: genera la imagen con el prompt de arriba y súbela aquí.";
+  bloque.appendChild(pF);
+  var filaSub = document.createElement("div");
+  filaSub.className = "fila";
+  var bSub = document.createElement("button");
+  bSub.type = "button";
+  bSub.className = "btn-pequeno";
+  bSub.textContent = "⬆ Subir la imagen de portada (se guarda en alta calidad)";
+  bSub.addEventListener("click", function(){
+    var inp = document.createElement("input");
+    inp.type = "file"; inp.accept = "image/*";
+    inp.addEventListener("change", function(){
+      var f = inp.files && inp.files[0];
+      if (!f) return;
+      var fr = new FileReader();
+      fr.onload = function(){
+        cargarImagen(fr.result).then(function(img){
+          function version(maxAncho, calidad){
+            var esc = Math.min(1, maxAncho / img.width);
+            var cv = document.createElement("canvas");
+            cv.width = Math.round(img.width * esc);
+            cv.height = Math.round(img.height * esc);
+            cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+            return cv.toDataURL("image/jpeg", calidad);
+          }
+          cfg.alSubir(version(1000, 0.85), version(2000, 0.92));
+          cfg.alGuardar();
+          registroAnadir("Imagen de portada guardada para las carátulas de «" + (cfg.titulo || "Sin título") + "» (con su copia en alta calidad).");
+          dibujarTerminados();
+        }).catch(function(){ mostrarModal("No se ha podido leer la imagen", "El archivo elegido no se ha podido abrir como imagen. Prueba con el JPG o PNG de la portada.", [{ texto: "Vale", clase: "btn-dorado" }]); });
+      };
+      fr.readAsDataURL(f);
+    });
+    inp.click();
+  });
+  filaSub.appendChild(bSub);
+  bloque.appendChild(filaSub);
+  var filaCampos = document.createElement("div");
+  filaCampos.className = "fila";
+  filaCampos.style.flexWrap = "wrap";
+  function campo(etiqueta, control){
+    var lab = document.createElement("label");
+    lab.className = "pequeno";
+    lab.textContent = etiqueta + " ";
+    lab.appendChild(control);
+    filaCampos.appendChild(lab);
+    return control;
+  }
+  var inIsbn = document.createElement("input");
+  inIsbn.type = "text"; inIsbn.value = ca.isbn || ""; inIsbn.placeholder = "ISBN del papel (si lo tienes)";
+  inIsbn.addEventListener("change", function(){ ca.isbn = inIsbn.value.trim(); cfg.alGuardar(); });
+  campo("ISBN", inIsbn);
+  var inPag = document.createElement("input");
+  inPag.type = "number"; inPag.min = "24"; inPag.value = ca.paginas || ""; inPag.placeholder = "Páginas del interior";
+  inPag.style.width = "130px";
+  inPag.addEventListener("change", function(){ ca.paginas = inPag.value; cfg.alGuardar(); });
+  campo("Páginas", inPag);
+  var selTrim = document.createElement("select");
+  Object.keys(TRIM_PAPEL).forEach(function(k){
+    var op = document.createElement("option");
+    op.value = k; op.textContent = TRIM_PAPEL[k].nombre;
+    if (ca.trim === k) op.selected = true;
+    selTrim.appendChild(op);
+  });
+  selTrim.addEventListener("change", function(){ ca.trim = selTrim.value; cfg.alGuardar(); });
+  campo("Tamaño", selTrim);
+  var selPapel = document.createElement("select");
+  [["blanco", "Papel blanco"], ["crema", "Papel crema"]].forEach(function(par){
+    var op = document.createElement("option");
+    op.value = par[0]; op.textContent = par[1];
+    if (ca.papel === par[0]) op.selected = true;
+    selPapel.appendChild(op);
+  });
+  selPapel.addEventListener("change", function(){ ca.papel = selPapel.value; cfg.alGuardar(); });
+  campo("Papel", selPapel);
+  bloque.appendChild(filaCampos);
+  var filaBtns = document.createElement("div");
+  filaBtns.className = "fila";
+  filaBtns.style.marginTop = "8px";
+  var bKindle = document.createElement("button");
+  bKindle.type = "button";
+  bKindle.className = "btn-dorado";
+  bKindle.textContent = "📱 Crear la carátula Kindle (JPG)";
+  bKindle.addEventListener("click", async function(){
+    var srcK = cfg.portadaFn();
+    if (!srcK){ mostrarModal("Falta la imagen de portada", "Primero sube la imagen de la portada con el botón de arriba y luego crea las carátulas.", [{ texto: "Vale", clase: "btn-dorado" }]); return; }
+    bKindle.disabled = true; bKindle.textContent = "Componiendo…";
+    try {
+      var imgK = await cargarImagen(srcK);
+      var cvK = document.createElement("canvas");
+      cvK.width = 1600; cvK.height = 2560;
+      pintarPortadaCubriendo(cvK.getContext("2d"), imgK, 0, 0, 1600, 2560);
+      var blobK = await new Promise(function(res){ cvK.toBlob(res, "image/jpeg", 0.92); });
+      descargar("caratula-kindle-" + nombreArchivo(cfg.titulo || "libro", "jpg"), blobK);
+      registroAnadir("Carátula Kindle creada para «" + (cfg.titulo || "Sin título") + "» (JPG 1600 x 2560).");
+    } catch (eK) {
+      mostrarModal("No se ha podido crear", "La carátula Kindle no ha salido: " + (eK && eK.message ? eK.message : eK), [{ texto: "Vale", clase: "btn-dorado" }]);
+    }
+    bKindle.disabled = false; bKindle.textContent = "📱 Crear la carátula Kindle (JPG)";
+  });
+  var bPapel = document.createElement("button");
+  bPapel.type = "button";
+  bPapel.className = "btn-dorado";
+  bPapel.textContent = "📕 Crear la carátula de tapa blanda (PDF)";
+  bPapel.addEventListener("click", async function(){
+    var srcP = cfg.portadaFn();
+    if (!srcP){ mostrarModal("Falta la imagen de portada", "Primero sube la imagen de la portada con el botón de arriba y luego crea las carátulas.", [{ texto: "Vale", clase: "btn-dorado" }]); return; }
+    var pags = parseInt(ca.paginas, 10);
+    if (!pags || pags < 24){ mostrarModal("Faltan las páginas", "Escribe en el campo «Páginas» cuántas páginas tiene tu interior de papel (el PDF que subes a KDP): el lomo se calcula con ese número y sin él la carátula saldría torcida.", [{ texto: "Vale", clase: "btn-dorado" }]); return; }
+    bPapel.disabled = true; bPapel.textContent = "Componiendo…";
+    try {
+      var imgP = await cargarImagen(srcP);
+      componerTapaBlanda(imgP, cfg, pags);
+      registroAnadir("Carátula de tapa blanda creada para «" + (cfg.titulo || "Sin título") + "» (" + pags + " páginas, lomo calculado, sangrado de 3,2 mm).");
+    } catch (eP) {
+      mostrarModal("No se ha podido crear", "La carátula de tapa blanda no ha salido: " + (eP && eP.message ? eP.message : eP), [{ texto: "Vale", clase: "btn-dorado" }]);
+    }
+    bPapel.disabled = false; bPapel.textContent = "📕 Crear la carátula de tapa blanda (PDF)";
+  });
+  filaBtns.appendChild(bKindle); filaBtns.appendChild(bPapel);
+  bloque.appendChild(filaBtns);
+  div.appendChild(bloque);
+}
+function componerTapaBlanda(img, cfg, pags){
+  var ca = cfg.obj.caratulaAuto;
+  var trim = TRIM_PAPEL[ca.trim] || TRIM_PAPEL["152x229"];
+  var grosor = ca.papel === "crema" ? 0.0635 : 0.0572;
+  var lomo = Math.max(2, pags * grosor);
+  var sang = 3.2, seg = 10;
+  var W = 2 * trim.w + lomo + 2 * sang;
+  var H = trim.h + 2 * sang;
+  var PX = 300 / 25.4;
+  var cv = document.createElement("canvas");
+  cv.width = Math.round(W * PX); cv.height = Math.round(H * PX);
+  var ctx = cv.getContext("2d");
+  function X(mm){ return mm * PX; }
+  var medio = colorMedioDe(img);
+  ctx.fillStyle = "rgb(" + medio.r + "," + medio.g + "," + medio.b + ")";
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  var lum = (0.299 * medio.r + 0.587 * medio.g + 0.114 * medio.b) / 255;
+  var tinta = lum > 0.6 ? "#241a12" : "#f7efdd";
+  /* Portada (derecha), con su sangrado por arriba, abajo y fuera. */
+  pintarPortadaCubriendo(ctx, img, X(sang + trim.w + lomo), 0, X(trim.w + sang), cv.height);
+  /* Contraportada (izquierda): sinopsis dentro de la zona segura. */
+  var xT = sang + seg, anchoT = trim.w - 2 * seg;
+  ctx.fillStyle = tinta;
+  ctx.textAlign = "left";
+  ctx.font = "600 " + X(5.4) + "px Georgia, serif";
+  textoEnvuelto(ctx, cfg.titulo || "", X(xT), X(sang + 16), X(anchoT), X(7), 3);
+  ctx.font = X(4.1) + "px Georgia, serif";
+  var lineasSin = textoEnvuelto(ctx, cfg.sinopsis || "", X(xT), X(sang + 34), X(anchoT), X(6), 26);
+  ctx.font = "italic " + X(4.1) + "px Georgia, serif";
+  ctx.fillText(cfg.autores || "", X(xT), X(sang + 34 + (lineasSin + 1.6) * 6));
+  /* Hueco del código de barras: blanco y vacío, abajo a la derecha
+     de la contraportada, lejos de los bordes. */
+  var bw = 51, bh = 31;
+  var bx = sang + trim.w - seg - bw, by = H - sang - seg - bh;
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(X(bx), X(by), X(bw), X(bh));
+  if (ca.isbn){
+    ctx.fillStyle = tinta;
+    ctx.font = X(3.4) + "px Georgia, serif";
+    ctx.textAlign = "right";
+    ctx.fillText("ISBN " + ca.isbn, X(bx + bw), X(by - 3));
+    ctx.textAlign = "left";
+  }
+  /* Lomo: texto solo si el lomo da para letras legibles. */
+  if (lomo >= 8){
+    ctx.save();
+    ctx.translate(X(sang + trim.w + lomo / 2), cv.height / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillStyle = tinta;
+    ctx.textAlign = "center";
+    ctx.font = "600 " + X(Math.min(4.4, lomo * 0.52)) + "px Georgia, serif";
+    var textoLomo = (cfg.titulo || "") + "    " + (cfg.autores || "");
+    while (textoLomo.length > 4 && ctx.measureText(textoLomo).width > X(trim.h - 24)) textoLomo = textoLomo.slice(0, -2);
+    ctx.fillText(textoLomo, 0, X(Math.min(4.4, lomo * 0.52)) * 0.35);
+    ctx.restore();
+  }
+  return new Promise(function(res){
+    cv.toBlob(function(blob){
+      blob.arrayBuffer().then(function(buf){
+        pdfImagenUnaPagina(buf, cv.width, cv.height, W, H, "caratula-tapa-blanda-" + nombreArchivo(cfg.titulo || "libro", "pdf"));
+        res();
+      });
+    }, "image/jpeg", 0.92);
+  });
+}
+
 function dibujarTerminados(){
   var zona = $("lista-terminados");
   zona.innerHTML = "";
@@ -10376,11 +10764,17 @@ function dibujarTerminados(){
     div.appendChild(fila);
     bloquePackCaratula(div, { titulo: t.titulo, genero: t.genero, tono: t.tono, escena: t.escena, exacto: t.caratulaExacta || "", analizarCaratula: function(){ return analizarCaratulaDeLibro({ titulo: t.titulo, clasificacion: "Género: " + (t.genero || "") + " · Tono: " + (t.tono || ""), sinopsis: t.sinopsis || "", biblia: "", escaleta: "", personajes: "", arranque: "", escena: t.escena || "" }).then(function(x){ if (x) t.caratulaExacta = x; return x; }); } },
       construirPromptCaratula({ titulo: t.titulo, genero: t.genero, tono: t.tono, escena: t.escena, exacto: t.caratulaExacta || "" }), t.sinopsis);
+    if (!Array.isArray(t.notasCorreccion)){ try { t.notasCorreccion = JSON.parse(localStorage.getItem("notas-casa-" + (t.archivo || t.titulo)) || "[]"); } catch (eN) { t.notasCorreccion = []; } }
+    bloqueNotasCorreccion(div, t, function(){ try { localStorage.setItem("notas-casa-" + (t.archivo || t.titulo), JSON.stringify(t.notasCorreccion || [])); } catch (eN2) {} });
+    bloqueCaratulasAuto(div, { titulo: t.titulo, autores: "Iris Alcázar y David Fernández", sinopsis: t.sinopsis || "", obj: t,
+      portadaFn: (function(){ var f = function(){ return t.portadaAlta || t.portada || ""; }; f.esAlta = !!t.portadaAlta; return f; })(),
+      alSubir: function(mini, alta){ t.portada = mini; t.portadaAlta = alta; guardarCaratulaCasa(t.archivo, mini); },
+      alGuardar: function(){} });
     zona.appendChild(div);
   });
   var zonaP = $("lista-terminados-propios");
   zonaP.innerHTML = "";
-  var propios = estado.libros.filter(function(l){ return l.estadoLibro === "Listo para KDP" || l.estadoLibro === "Publicado"; });
+  var propios = librosTerminadosPropios();
   $("sin-terminados-propios").style.display = (propios.length || (estado.terminadosExportados || []).length) ? "none" : "block";
   propios.forEach(function(l){
     var m = metricasLibro(l);
@@ -10418,7 +10812,7 @@ function dibujarTerminados(){
     });
     fila.appendChild(bE);
     var bA = document.createElement("button");
-    bA.textContent = "Abrir el libro";
+    bA.textContent = "✏ Abrir el libro y corregir";
     bA.addEventListener("click", function(){ window.__libroId = l.id; dibujarLibro(); ir("libro"); });
     fila.appendChild(bA);
     var bR = document.createElement("button");
@@ -10466,6 +10860,11 @@ function dibujarTerminados(){
     }
     bloquePackCaratula(div, { titulo: l.titulo || "Sin título", genero: (l.generos || []).concat(l.subgeneros || []).join(", "), tono: l.tonoSexual || "", escena: extracto(l.idea, 500), libro: l, exacto: l.caratulaExacta || "", analizarCaratula: function(){ return analizarCaratulaDeLibro(datosCaratulaDeLibro(l)).then(function(x){ if (x){ l.caratulaExacta = x; guardarEstado(); } return x; }); } },
       l.coverPrompt || promptDeLibro(l), l.sinopsis || sinopsisDeLibro(l));
+    bloqueNotasCorreccion(div, l, guardarEstado);
+    bloqueCaratulasAuto(div, { titulo: l.titulo || "Sin título", autores: "Iris Alcázar y David Fernández", sinopsis: l.sinopsis || "", obj: l,
+      portadaFn: (function(){ var f = function(){ return l.portadaAlta || l.portada || ""; }; f.esAlta = !!l.portadaAlta; return f; })(),
+      alSubir: function(mini, alta){ l.portada = mini; l.portadaAlta = alta; },
+      alGuardar: guardarEstado });
     div.appendChild(botonEliminarLibro(l, function(){ dibujarTerminados(); dibujarInicio(); }));
     zonaP.appendChild(div);
   });

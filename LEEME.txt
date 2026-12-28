@@ -1,5 +1,39 @@
-MÁQUINA DE ESCRIBIR THE 80s — v98-2026-12-28-the80s
+MÁQUINA DE ESCRIBIR THE 80s — v99-2026-12-28-the80s
 ====================================================
+
+NOVEDAD v99 (28-12-2026) — UNA SOLA PANTALLA Y EL TALLER
+DE PUBLICACIÓN (sustituye a la v98: sube solo esta)
+- UNA SOLA PANTALLA, como mandó David: fuera las dos columnas.
+  El inicio es una sola pantalla que se recorre bajando: primero
+  todo lo de ESCRIBIR y después, al final, todo lo de REVISAR
+  (su cola, «Revisar todo lo pendiente» y «Subir libro y
+  arreglar», que se ha mudado ahí). Los dos motores y las dos
+  colas siguen trabajando igual por detrás: son carriles de
+  trabajo, no pantallas. La barra de pestañas y el botón de la
+  pantalla dividida desaparecen.
+- LOS TERMINADOS YA SE VEN: un libro completo y revisado entero
+  cuenta como terminado aunque no le hayas tocado el estado a
+  mano, y sale en «★ Libros terminados» con todo su taller.
+- CORREGIR Y ANOTAR: cada terminado lleva su cuaderno «📝 Qué
+  hay que corregir en este libro» (apuntas, marcas hecho, se
+  guarda solo) y su botón «✏ Abrir el libro y corregir» para
+  tocar el texto en vivo.
+- CARÁTULAS AUTOMÁTICAS: en cada terminado, el bloque «🖨
+  Carátulas automáticas» compone con la imagen de portada la
+  carátula Kindle (JPG 1600 x 2560) y la de tapa blanda entera
+  (PDF: portada + lomo calculado con las páginas + contraportada
+  con la sinopsis y el hueco del código de barras), con
+  sangrado de 3,2 mm y los textos a 10 mm o más de los bordes.
+  Rellena ISBN, páginas, tamaño y papel en el propio bloque; si
+  subes la imagen desde ahí, se guarda también en alta calidad
+  para que el papel salga nítido.
+- LA FICHA SIN VENTANA: la ficha del libro ya no enseña la
+  ventana de lo que se está generando (mostraba la pieza de
+  otro libro). El texto en vivo se queda en el monitor de la
+  cola y en el panel de motores; el registro de la ficha sigue.
+- TODO A LA VISTA: fuera los dos botones de «Minimizar» del
+  inicio (no funcionaban) y fuera la ocultación por pestañas:
+  ningún botón desaparece por estar en el lado del Revisor.
 
 NOVEDAD v98 (28-12-2026) — DOS PROGRAMAS INDEPENDIENTES
 (Esta v98 sustituye a la v97: sube solo esta.)
